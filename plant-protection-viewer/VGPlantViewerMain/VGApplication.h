@@ -24,8 +24,8 @@ class MAVLinkProtocol;
 class VGBluetoothManager;
 class VGController;
 class VGFriendsManager;
-class APMCompassCal;
-
+class VGMainPage;
+class SensorsMgr;
 class VGApplication : public QApplication, public Application
 {
     Q_OBJECT
@@ -50,11 +50,12 @@ public:
     VGVehicleManager        *vehicleManager()const;
     VGQXManager             *qxManager()const;
     VGBluetoothManager      *bluetoothManager()const;
-    ParametersMgr         *parameters()const;
+    ParametersMgr           *parameters()const;
     VGPlantEvents           *plantEvents()const;
     VGController            *controller()const;
     VGFriendsManager        *friendsManager() const;
-    APMCompassCal           *getCompassCalibrate()const;
+    VGMainPage              *mainPage()const;
+    SensorsMgr              *getSensorsMgr()const;
 
     int                     getNetConnectStat()const;
 	QString					GetUserId()const;
@@ -88,7 +89,7 @@ private:
 	QThread         *m_threadDb;
     QSettings       *m_setting;
     VGQXManager     *m_qxMgr;
-    ParametersMgr *m_paramsLimit;
+    ParametersMgr   *m_paramsLimit;
     VGPlantEvents   *m_plantEvents;
     VGController    *m_controller;
 	QString         m_defualtPath;

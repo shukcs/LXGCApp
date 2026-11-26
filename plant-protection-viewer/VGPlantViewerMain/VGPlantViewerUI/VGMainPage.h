@@ -35,6 +35,7 @@ public:
     ~VGMainPage();
 
     Q_INVOKABLE QFont  font(bool bBold = false);
+    Q_INVOKABLE QString getImageProviderUrl(const QString &name, bool enable = true, bool press = false);
 public:
     void setFont(const QFont &font);
 
@@ -76,7 +77,6 @@ protected:
     Q_INVOKABLE bool    isCurQmlChild(QObject *qmlPage)const;
     Q_INVOKABLE void    addQmlObject(QObject *qmlPage, QObject *parenPage = NULL);
     Q_INVOKABLE void    destroyQmlObject(QObject *qmlPage);
-    Q_INVOKABLE QString getImageProviderUrl(const QString &name, bool enable = true, bool press = false);
     Q_INVOKABLE qreal fontHeight(const QFont &f);
     Q_INVOKABLE qreal stringWidth(const QFont &f, const QString &str);
     //overload

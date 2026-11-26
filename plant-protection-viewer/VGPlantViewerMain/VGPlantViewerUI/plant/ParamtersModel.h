@@ -6,7 +6,6 @@
 
 class ParamtersModel : public QAbstractListModel
 {
-    Q_OBJECT
 public:
     ParamtersModel(QObject* parent = nullptr);
     ~ParamtersModel();
@@ -21,15 +20,13 @@ public:
     const QMap<QString, QVariant> &AllQObject()const;
     void Update();
 protected:
-    QVariant getValue(const QString &key)const;
-protected:
     int	rowCount(const QModelIndex & parent = QModelIndex())const override;
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole)const override;
     QHash<int, QByteArray> roleNames(void) const override;
     //bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole)override;
 private:
-    QMap<QString, QVariant>         m_parameters;
-    QList<QPair<QString, QVariant>> m_visParameters;
+    QMap<QString, QVariant>             m_parameters;
+    QVector<QPair<QString, QVariant>>   m_visParameters;
     int m_maxItem = 1;
 };
 

@@ -1774,30 +1774,30 @@ void VGPlantInformation::loadMission()
     }
 }
 
-void VGPlantInformation::sendCommand(int cmd, float f1, float f2, float f3, float f4, float f5, float f6, float f7)
+void VGPlantInformation::sendCommand(MAV_CMD cmd, float f1, float f2, float f3, float f4, float f5, float f6, float f7)
 {
     if (m_directLink)
     {
-        m_directLink->sendMavCommand((MAV_CMD)cmd, f1, f2, f3, f4, f5, f6, f7);
+        m_directLink->sendMavCommand(cmd, f1, f2, f3, f4, f5, f6, f7);
     }
     else if (VGNetManager *nm = qvgApp->netManager())
     {
         mavlink_message_t msg;
-        VGMavLinkCode::EncodeCommandSt(msg, 0, (MAV_CMD)cmd, 0, 0, f1, f2, f3, f4, f5, f6, f7);
+        VGMavLinkCode::EncodeCommandSt(msg, 0, cmd, 0, 0, f1, f2, f3, f4, f5, f6, f7);
         nm->SendControlUav(m_planeId, msg);
     }
 }
 
-void VGPlantInformation::sendCommandInt(int cmd, float f1, float f2, float f3, float f4, int x, int y, float z)
+void VGPlantInformation::sendCommandInt(MAV_CMD cmd, float f1, float f2, float f3, float f4, int x, int y, float z)
 {
     if (m_directLink)
     {
-        m_directLink->sendMavCommandInt((MAV_CMD)cmd, f1, f2, f3, f4, x, y, z);
+        m_directLink->sendMavCommandInt(cmd, f1, f2, f3, f4, x, y, z);
     }
     else if (VGNetManager *nm = qvgApp->netManager())
     {
         mavlink_message_t msg;
-        VGMavLinkCode::EncodeCommandInt(msg, 0, (MAV_CMD)cmd, 0, 0, f1, f2, f3, f4, x, y, z);
+        VGMavLinkCode::EncodeCommandInt(msg, 0, cmd, 0, 0, f1, f2, f3, f4, x, y, z);
         nm->SendControlUav(m_planeId, msg);
     }
 }
@@ -2046,4 +2046,18 @@ void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)
     auto spE = xmtStat.speed_E * 200.0 / (0xffff);
     SetSpeedHor(sqrt(spN*spN + spE*spN));
     SetSpeedVer(xmtStat.speed_G * 200.0 / (0xffff));
+}
+
+void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
+{
+    mavlink_fpv_status_t st;
+    mavlink_msg_fpv_status_decode(&msg, &st);
+    auto lat = st.lat / 10e-7;
+    auto lon = st.lon / 10e-7;
+    auto alt = st.altitude*.1 - 500.0;
+    setCoordinate(QGeoCoordinate(lat, lon, alt));
+    auto spN = st.speed_N * 200.0 / (0xffff);
+    auto spE = st.speed_E * 200.0 / (0xffff);
+    SetSpeedHor(sqrt(spN*spN + spE*spN));
+    SetSpeedVer(st.speed_G * 200.0 / (0xffff));
 }

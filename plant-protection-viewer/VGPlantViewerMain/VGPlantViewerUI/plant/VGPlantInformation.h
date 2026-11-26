@@ -24,6 +24,7 @@ class ParamtersModel;
 class QAbstractItemModel;
 typedef struct __mavlink_message mavlink_message_t;
 typedef enum MAV_DATA_STREAM MAV_DATA_STREAM;
+typedef enum MAV_CMD MAV_CMD;
 class VGPlantInformation : public MapAbstractItem
 {
     Q_OBJECT
@@ -224,6 +225,9 @@ public:
     void SetVihevleMisson(const QList<MissionItem*> &item);
     ParamtersModel *paramModel()const;
     void requestDataStream(MAV_DATA_STREAM tp, uint16_t rate);
+
+    void sendCommand(MAV_CMD cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, float f5 = 0, float f6 = 0, float f7 = 0);
+    void sendCommandInt(MAV_CMD cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, int x = 0, int y = 0, float z = 0);
 public:
     static QString GetFlightModeDscb(const QString &str);
     static QString GetQxStatDscb(int stat);
@@ -306,8 +310,6 @@ private:
     void setParameter(const QString &str, const QVariant &var=QVariant(), bool doAnyway=false);
     void saveMission();
     void loadMission();
-    void sendCommand(int cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, float f5 = 0, float f6 = 0, float f7 = 0);
-    void sendCommandInt(int cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, int x = 0, int y = 0, float z=0);
     void sendSetHome(bool uav, const QGeoCoordinate &c=QGeoCoordinate());
     void prcsSupportAndHome();
     void requestFromUav(uint32_t mavType);
@@ -325,6 +327,7 @@ private:
     void _prcsSysStatus(const mavlink_message_t &msg);
     void _prcsBattaryStatus(const mavlink_message_t &msg);
     void _prcsXMT_STATUS(const mavlink_message_t &msg);
+    void _prcsFPV_STATUS(const mavlink_message_t &msg);
 private:
     friend class VGPlantManager;
     friend class CalWorkerThread;

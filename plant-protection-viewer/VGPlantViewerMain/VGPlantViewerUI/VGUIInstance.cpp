@@ -39,8 +39,8 @@
 #include "friends/VGFriendsManager.h"
 #include "friends/VGFriend.h"
 #include "VGMissionHistory.h"
-#include "ParamtersModel.h"
-#include "APMCompassCal.h"
+#include "SensorsMgr.h"
+#include "AcceleratMeterCal.h"
 
 VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
 , m_mapManager(new VGMapManager(this)), m_vgMainPage(new VGMainPage(this))
@@ -48,7 +48,7 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
 , m_landManager(new VGLandManager(this)), m_vgNetManager(new VGNetManager)
 , m_qmlEngine(new QQmlApplicationEngine(this)), m_surveyMonitor(new VGSurveyMonitor(this))
 , m_friendsManager(new VGFriendsManager(this)), m_missionHistory(new VGMissionHistory(this))
-, m_compassCal(new APMCompassCal)
+, m_sensorCals(new SensorsMgr(this))
 {
     qmlRegisterType<VGPolylineMapItem>("VGGroundControl", 1, 0, "VGPolylineMapItem");
 
@@ -65,7 +65,6 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
     qmlRegisterUncreatableType<VGLandInformation>("VGGroundControl", 1, 0, "VGLandInformation", "Reference only");
     qmlRegisterUncreatableType<VGVehicle>("VGGroundControl", 1, 0, "VGVehicle", "Reference only");
     qmlRegisterUncreatableType<QmlObjectListModel>("VGGroundControl", 1, 0, "QmlObjectListModel", "Reference only");
-    qmlRegisterUncreatableType<ParamtersModel>("VGGroundControl", 1, 0, "ParamtersModel", "Reference only");
     qmlRegisterUncreatableType<MapAbstractItem>("VGGroundControl", 1, 0, "MapAbstractItem", "Reference only");
     qmlRegisterUncreatableType<VGCoordinate>("VGGroundControl", 1, 0, "VGCoordinate", "Reference only");
     qmlRegisterUncreatableType<VGLandPolyline>("VGGroundControl", 1, 0, "VGLandPolyline", "Reference only");
@@ -89,7 +88,8 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
     qmlRegisterUncreatableType<VGFriend>("VGGroundControl", 1, 0, "VGFriend", "Reference only");
     qmlRegisterUncreatableType<VGGSMessage>("VGGroundControl", 1, 0, "VGGSMessage", "Reference only");
     qmlRegisterUncreatableType<VGMissionHistory>("VGGroundControl", 1, 0, "VGMissionHistory", "Reference only");
-    qmlRegisterUncreatableType<APMCompassCal>("VGGroundControl", 1, 0, "APMCompassCal", "Reference only");
+    qmlRegisterUncreatableType<SensorsMgr>("VGGroundControl", 1, 0, "SensorsMgr", "Reference only");
+    qmlRegisterUncreatableType<AcceleratMeterCal>("VGGroundControl", 1, 0, "AcceleratMeterCal", "Reference only");
 
     qRegisterMetaType<QList<double>>("QList<double>");
 
@@ -140,7 +140,7 @@ void VGUIInstance::createQml()
     m_qmlEngine->rootContext()->setContextProperty("plantEvents", qvgApp->plantEvents());
     m_qmlEngine->rootContext()->setContextProperty("controller", qvgApp->controller());
     m_qmlEngine->rootContext()->setContextProperty("missionHistory", m_missionHistory);
-    m_qmlEngine->rootContext()->setContextProperty("compassCalibrate", m_compassCal);
+    m_qmlEngine->rootContext()->setContextProperty("sensorsMgr", m_sensorCals);
 
 	m_qmlEngine->load(QUrl("qrc:/qml/main.qml"));
 
@@ -232,9 +232,9 @@ VGMissionHistory * VGUIInstance::missionHistory() const
     return m_missionHistory;
 }
 
-APMCompassCal * VGUIInstance::getAPMCompassCal() const
+SensorsMgr * VGUIInstance::getSensorsMgr() const
 {
-    return m_compassCal;
+    return m_sensorCals;
 }
 
 void VGUIInstance::sltSetUIErrorInfo(const QString &title, const QString &notes)

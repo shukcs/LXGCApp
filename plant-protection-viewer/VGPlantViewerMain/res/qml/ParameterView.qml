@@ -60,7 +60,11 @@ Rectangle {
             width:  parent.width
         }
     }
-
+    SensorCalibrate{
+        id:                     sensors
+        anchors {top: rctHeader.bottom; bottom: rowBtn.top; left: parent.left; right: parent.right; margins: 10}
+        visible: tabFunc.currentIndex == 2
+    }
     AllParametersView {
         id:                     rctAllParams
         anchors {top: rctHeader.bottom; bottom: rowBtn.top; left: parent.left; right: parent.right; margins: 10}

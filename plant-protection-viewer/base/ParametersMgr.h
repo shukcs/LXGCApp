@@ -9,13 +9,14 @@
 class QDomElement;
 class QVariant;
 class ParamtersModel;
+class QAbstractItemModel;
 class ParametersMgr : public QObject
 {
     Q_OBJECT
     Q_ENUMS(ParamType)
     Q_PROPERTY(QStringList groups READ GetGroups CONSTANT)
     Q_PROPERTY(QStringList labels READ GetLables NOTIFY labelsChanged)
-    Q_PROPERTY(ParamtersModel *params READ GetParasModel NOTIFY parasChanged)
+    Q_PROPERTY(QAbstractItemModel *params READ GetParasModel NOTIFY parasChanged)
     Q_PROPERTY(QString button READ GetButton WRITE SetButton NOTIFY buttonChanged)
     Q_PROPERTY(QString search READ GetSearch WRITE SetSearch NOTIFY searchChanged)
 public:
@@ -62,7 +63,7 @@ protected:
     Q_INVOKABLE QString getBiggest(const QString &id)const;
     Q_INVOKABLE QStringList getDscribes(const QString &id)const;
 
-    ParamtersModel *GetParasModel()const;
+    QAbstractItemModel *GetParasModel()const;
     QString GetButton()const;
     void SetButton(const QString &str);
     QString GetSearch()const;

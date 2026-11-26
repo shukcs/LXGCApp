@@ -127,6 +127,7 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
     case MAVLINK_MSG_ID_SCALED_IMU3:
     case MAVLINK_MSG_ID_PARAM_VALUE:
     case MAVLINK_MSG_ID_XMT_STATUS:
+    case MAVLINK_MSG_ID_FPV_STATUS:
         emit recvMavlink(this, message); return;
     case MAVLINK_MSG_ID_VFR_HUD://HUD速率等
         _handleVfrHud(message); return;

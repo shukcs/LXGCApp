@@ -2,6 +2,7 @@
     <qresource prefix="/qml">
         <file alias="AllParametersView.qml">res/qml/AllParametersView.qml</file>
         <file alias="BluetoothGPS.qml">res/qml/BluetoothGPS.qml</file>
+        <file alias="BluetoothSettings.qml">res/qml/BluetoothSettings.qml</file>
         <file alias="DeviceOption.qml">res/qml/DeviceOption.qml</file>
         <file alias="FriendsManager.qml">res/qml/FriendsManager.qml</file>
         <file alias="GroundSetting.qml">res/qml/GroundSetting.qml</file>
@@ -21,7 +22,7 @@
         <file alias="QXWZSetting.qml">res/qml/QXWZSetting.qml</file>
         <file alias="RegisterPage.qml">res/qml/RegisterPage.qml</file>
         <file alias="RouteInfoEdit.qml">res/qml/RouteInfoEdit.qml</file>
-        <file alias="BluetoothSettings.qml">res/qml/BluetoothSettings.qml</file>
+        <file alias="SensorCalibrate.qml">res/qml/SensorCalibrate.qml</file>
         <file alias="SerialSettings.qml">res/qml/SerialSettings.qml</file>
         <file alias="TcpSettings.qml">res/qml/TcpSettings.qml</file>
         <file alias="UdpSettings.qml">res/qml/UdpSettings.qml</file>

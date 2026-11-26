@@ -1,9 +1,9 @@
-#pragma once
+﻿#pragma once
 // MESSAGE XMT_STATUS PACKING
 
 #include <stdint.h>
 
-#define MAVLINK_MSG_ID_XMT_STATUS 385
+#define MAVLINK_MSG_ID_XMT_STATUS 13003
 
 
 typedef struct __mavlink_xmt_status_t {
@@ -41,17 +41,17 @@ typedef struct __mavlink_xmt_status_t {
 
 #define MAVLINK_MSG_ID_XMT_STATUS_LEN 72
 #define MAVLINK_MSG_ID_XMT_STATUS_MIN_LEN 72
-#define MAVLINK_MSG_ID_385_LEN 72
-#define MAVLINK_MSG_ID_385_MIN_LEN 72
+#define MAVLINK_MSG_ID_13003_LEN 72
+#define MAVLINK_MSG_ID_13003_MIN_LEN 72
 
 #define MAVLINK_MSG_ID_XMT_STATUS_CRC 9
-#define MAVLINK_MSG_ID_385_CRC 9
+#define MAVLINK_MSG_ID_13003_CRC 9
 
 
 
 #if MAVLINK_COMMAND_24BIT
 #define MAVLINK_MESSAGE_INFO_XMT_STATUS { \
-    385, \
+    13003, \
     "XMT_STATUS", \
     30, \
     {  { "time_boot_ms", NULL, MAVLINK_TYPE_UINT32_T, 0, 0, offsetof(mavlink_xmt_status_t, time_boot_ms) }, \

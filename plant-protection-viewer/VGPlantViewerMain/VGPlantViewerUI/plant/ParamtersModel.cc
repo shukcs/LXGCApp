@@ -116,11 +116,6 @@ void ParamtersModel::Update()
     }
 }
 
-QVariant ParamtersModel::getValue(const QString &key) const
-{
-    return Value(key);
-}
-
 int ParamtersModel::rowCount(const QModelIndex &/*= QModelIndex()*/) const
 {
     return m_visParameters.size();

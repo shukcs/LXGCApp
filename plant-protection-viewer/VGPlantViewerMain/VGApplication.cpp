@@ -214,12 +214,17 @@ VGFriendsManager *VGApplication::friendsManager() const
 {
     if (m_pMainUIInterface)
         return m_pMainUIInterface->friendsManager();
-    return NULL;
+    return nullptr;
 }
 
-APMCompassCal * VGApplication::getCompassCalibrate() const
+VGMainPage * VGApplication::mainPage() const
 {
-    return m_pMainUIInterface->getAPMCompassCal();
+    return m_pMainUIInterface ? m_pMainUIInterface->vgMainPage() : nullptr;
+}
+
+SensorsMgr *VGApplication::getSensorsMgr() const
+{
+    return m_pMainUIInterface->getSensorsMgr();
 }
 
 int VGApplication::getNetConnectStat() const

@@ -237,7 +237,7 @@ QStringList ParametersMgr::getDscribes(const QString &id) const
     return QStringList();
 }
 
-ParamtersModel * ParametersMgr::GetParasModel() const
+QAbstractItemModel * ParametersMgr::GetParasModel() const
 {
     return m_curParams;
 }

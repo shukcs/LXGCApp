@@ -24,7 +24,7 @@ Rectangle{
         anchors.centerIn:           parent
         font:                       vgMainPage.font()
         text:                       strText
-        color:                      boardCol
+        color:                      border.color
     }
     MouseArea{
         anchors.fill:       parent

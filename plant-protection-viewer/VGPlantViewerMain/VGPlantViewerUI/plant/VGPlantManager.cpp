@@ -1,7 +1,7 @@
 ﻿#include "VGPlantManager.h"
 #include <QSettings>
 #include <QDateTime>
-#include <QStandardItemModel>
+#include <QAbstractListModel>
 #include <QtCore/private/qnumeric_p.h>
 
 #include "VGApplication.h"
@@ -73,26 +73,30 @@ static void _parseGPS(QGeoCoordinate &coor, const GpsInformation &gpsInfo)
     coor.setAltitude(altitude);
 }
 
-class FlyModesModel : public QStringListModel
+class FlyModesModel : public QAbstractListModel
 {
 public:
-    FlyModesModel(QObject *parent = nullptr) : QStringListModel(parent)
+    FlyModesModel(QObject *parent = nullptr) : QAbstractListModel(parent)
     {
-        m_flyType = { APM::STABILIZE, APM::AUTO, APM::POSHOLD, APM::GUIDED, APM::GUIDED_NOGPS };
-        for (auto itr : m_flyType)
+        static QVector<int> sSpMode = { APM::STABILIZE, APM::AUTO, APM::POSHOLD, APM::GUIDED, APM::GUIDED_NOGPS };
+        for (auto itr : sSpMode)
         {
-            auto row = rowCount();
-            insertRow(row);
-            setData(index(row), VGPlantInformation::GetFlightModeDscb(VGMavLinkCode::GetFlightModeName(itr)));
-            setData(index(row), itr, Qt::UserRole + 1);
+            m_flyType << QPair<QString, int>(VGPlantInformation::GetFlightModeDscb(VGMavLinkCode::GetFlightModeName(itr)), itr);
         }
     }
 protected:
+    int rowCount(const QModelIndex &parent = QModelIndex())const override
+    {
+        return m_flyType.size();
+    }
     QVariant data(const QModelIndex &index, int role)const override
     {
-        if (Qt::UserRole + 1 == role)
-            return m_flyType[index.row()];
-        return QStringListModel::data(index, role);
+        if (Qt::DisplayRole == role)
+            return m_flyType[index.row()].first;
+        else if (Qt::UserRole + 1 == role)
+            return m_flyType[index.row()].second;
+
+        return QVariant();
     }
     QHash<int, QByteArray> roleNames(void) const override
     {
@@ -100,7 +104,7 @@ protected:
         return hash;
     }
 private:
-    QVector<int> m_flyType;
+    QVector<QPair<QString, int> > m_flyType;
 };
 /*
 *VGPlantManager
@@ -843,8 +847,10 @@ void VGPlantManager::prcsUavMavlink(VGPlantInformation *info, const mavlink_mess
     //    _prcsSprayVal(*info, msg); break;
     case MAVLINK_MSG_ID_STATUSTEXT:
         _prcsStatustext(info->planeId(), msg); break;
+    case MAVLINK_MSG_ID_FPV_STATUS:
+        info->_prcsFPV_STATUS(msg); break;
     case MAVLINK_MSG_ID_XMT_STATUS:
-        info->_prcsXMT_STATUS(msg);
+        info->_prcsXMT_STATUS(msg); break;
     default:
         break;
     }

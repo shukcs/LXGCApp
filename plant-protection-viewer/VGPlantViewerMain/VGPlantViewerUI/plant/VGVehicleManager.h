@@ -14,7 +14,7 @@ public:
     explicit VGVehicleManager(QObject *parent = 0);
 
 public:
-    VGVehicle* getVehicleById(int vehicleId);
+    VGVehicle* getVehicleById(int vehicleId, int fw);
     VGVehicle* activeVehicle()const;
     VGVehicle* surveyVehicle()const;
 private:

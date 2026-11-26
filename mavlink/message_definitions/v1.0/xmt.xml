@@ -3,7 +3,59 @@
   <include>common.xml</include>
   <dialect>2</dialect>
   <messages>
-    <message id="385" name="XMT_STATUS">
+      <message id="13000" name="FPV_STATUS">
+      <description>FPV飞控数据帧</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">系统时标（字节 1~4）</field>
+      <field type="int32_t" name="lon" units="degree">经度（字节 5~8），[-180,180]，LSB：180/(2^31-1)</field>
+      <field type="int32_t" name="lat" units="degree">纬度（字节 9~12），[-90,90]，LSB：90/(2^31-1)</field>
+      <field type="uint16_t" name="altitude" units="m">高度（字节 13~14），[-500,5000]，LSB：0.1，零偏：-500</field>
+      <field type="int16_t" name="speed_N" units="m/s">北向速度（字节 15~16），[-100,100]，LSB：100/(2^15-1)</field>
+      <field type="int16_t" name="speed_E" units="m/s">东向速度（字节 17~18），[-100,100]，LSB：100/(2^15-1)</field>
+      <field type="int16_t" name="speed_G" units="m/s">地向速度（字节 19~20），[-100,100]，LSB：100/(2^15-1)</field>
+      <field type="int16_t" name="roll" units="degree">滚转角（字节 21~22），[-180,180]，LSB：180/(2^15-1)</field>
+      <field type="int16_t" name="pitch" units="degree">俯仰角（字节 23~24），[-90,90]，LSB：180/(2^15-1)</field>
+      <field type="int16_t" name="yaw" units="degree">偏航角（字节 25~26），[-180,180]，LSB：180/(2^15-1)</field>
+      <field type="int16_t" name="acc_X" units="m/s^2">加速度X（字节 27~28），[-160,160]，LSB：160/(2^15-1)</field>
+      <field type="int16_t" name="acc_Y" units="m/s^2">加速度Y（字节 29~30），[-160,160]，LSB：160/(2^15-1)</field>
+      <field type="int16_t" name="acc_Z" units="m/s^2">加速度Z（字节 31~32），[-160,160]，LSB：160/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_X" units="degree/s">角速度X（字节 33~34），[-400,400]，LSB：400/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_Y" units="degree/s">角速度Y（字节 35~36），[-400,400]，LSB：400/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_Z" units="degree/s">角速度Z（字节 37~38），[-400,400]，LSB：400/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_1" units="degree">电机控1（字节 39~40），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_2" units="degree">电机控2（字节 41~42），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_3" units="degree">电机控3（字节 43~44），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_4" units="degree">电机控4（字节 45~46），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_1" units="degree">电机控反馈1（字节 47~48），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_2" units="degree">电机控反馈2（字节 49~50），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_3" units="degree">电机控反馈3（字节 51~52），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_4" units="degree">电机控反馈4（字节 53~54），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="attack_angu" units="degree">攻角（字节 55~56），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="int16_t" name="side_slip_angu" units="degree">侧滑角（字节 57~58），[-30,30]，LSB：30/(2^15-1)</field>
+      <field type="uint16_t" name="throttle">油门（字节 59~60），[0,1]，LSB：0.0001</field>
+      <field type="uint32_t" name="target_dis" units="m">机目距离（字节 61~64），[0, 4294967295]，LSB：0.01</field>
+      <field type="uint32_t" name="sys_stat">系统状态字（字节 65~68）</field>
+      <field type="uint32_t" name="sys_data">系统数据字（字节 69~72）</field>
+    </message>
+	<message id="13001" name="TASK_STATUS">
+      <description>XMT Task frame</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field>
+      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB：180/(2^31-1)</field>
+      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB：90 /(2^31-1)</field>
+      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB：0.1，offset： -500</field>
+      <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
+      <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
+    </message>
+	<message id="13002" name="TASK_STATUS_ACK">
+      <description>XMT task frame ack, </description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field> 
+      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB：180/(2^31-1)</field>
+      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB：90 /(2^31-1)</field>
+      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB：0.1，offset： -500</field>
+      <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
+      <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
+      <field type="uint8_t" name="result" units="m/s">trigger condition</field>
+    </message>
+    <message id="13003" name="XMT_STATUS">
       <description>XMT飞控数据帧, </description>
       <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field>
       <field type="int32_t" name="lat" units="degree" >latitude of vehicle, [-180,180], LSB：10e-7)</field>
@@ -35,25 +87,6 @@
       <field type="uint32_t" name="target_dis" units="m">distance between target and vehicle, LSB: 0.01</field>
       <field type="uint32_t" name="sys_stat" units="m">system status</field>
       <field type="uint32_t" name="sys_data" units="m">system data</field>
-    </message>
-	<message id="13001" name="TASK_STATUS">
-      <description>XMT Task frame</description>
-      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field>
-      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB：180/(2^31-1)</field>
-      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB：90 /(2^31-1)</field>
-      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB：0.1，offset： -500</field>
-      <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
-      <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
-    </message>
-	<message id="13002" name="TASK_STATUS_ACK">
-      <description>XMT task frame ack, </description>
-      <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field> 
-      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB：180/(2^31-1)</field>
-      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB：90 /(2^31-1)</field>
-      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB：0.1，offset： -500</field>
-      <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
-      <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
-      <field type="uint8_t" name="result" units="m/s">trigger condition</field>
     </message>
   </messages>
 </mavlink>

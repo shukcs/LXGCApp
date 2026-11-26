@@ -9,11 +9,13 @@
 #include "APMCompassCal.h"
 #include <QVector3D>
 #include <QDateTime>
+#include <QThread>
 #include "VGApplication.h"
 #include "ParametersMgr.h"
 #include "VGPlantInformation.h"
 #include "VGVehicle.h"
 #include "ParamtersModel.h"
+#include "mavlink.h"
 
 class CalWorkerThread : public QThread
 {
@@ -46,17 +48,7 @@ private:
     static const unsigned int calibration_sides;			///< The total number of sides
     static const unsigned int calibration_total_points;     ///< The total points per magnetometer
     static const unsigned int calibraton_duration_seconds;  ///< The total duration the routine is allowed to take
-
     // The order of these cannot change since the calibration calculations depend on them in this order
-    enum detect_orientation_return {
-        DETECT_ORIENTATION_TAIL_DOWN,
-        DETECT_ORIENTATION_NOSE_DOWN,
-        DETECT_ORIENTATION_LEFT,
-        DETECT_ORIENTATION_RIGHT,
-        DETECT_ORIENTATION_UPSIDE_DOWN,
-        DETECT_ORIENTATION_RIGHTSIDE_UP,
-        DETECT_ORIENTATION_ERROR
-    };
     static const unsigned detect_orientation_side_count = 6;
 
     // Data passed to calibration worker routine
@@ -396,7 +388,7 @@ CalWorkerThread::calibrate_return CalWorkerThread::calibrate_from_orientation(
     return result;
 }
 
-enum CalWorkerThread::detect_orientation_return CalWorkerThread::detect_orientation(void)
+enum detect_orientation_return CalWorkerThread::detect_orientation(void)
 {
     bool    stillDetected = false;
     quint64 stillDetectTime;
@@ -667,8 +659,8 @@ int CalWorkerThread::sphere_fit_least_squares(const float x[], const float y[], 
 /*****************************************************************************************
 *APMCompassCal
 *****************************************************************************************/
-APMCompassCal::APMCompassCal()
-: _vehicle(nullptr) , _calWorkerThread(nullptr)
+APMCompassCal::APMCompassCal(QObject *p): QObject(p), _vehicle(nullptr)
+, _calWorkerThread(nullptr)
 {
 }
 

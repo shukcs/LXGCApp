@@ -12,12 +12,15 @@ set(VG_SOURCES
     VGToolBox.cpp
     srcload/VGIconEngine.cpp
     srcload/VGImageProvider.cpp
+    ../base/JQChecksum.cpp
     ../base/logHelper.cpp
     ../base/VGGlobalFun.cpp
     ../base/VGMavLinkCode.cpp
     ../base/ParameterLimit.cpp
     ../base/ParametersMgr.cpp
     ../base/APMCompassCal.cpp
+    ../base/AcceleratMeterCal.cpp
+    ../base/SensorsMgr.cpp
 )
 
 set(VG_HEADERS
@@ -29,12 +32,15 @@ set(VG_HEADERS
     srcload/VGIconEngine.h
     srcload/VGImageProvider.h
     ../base/VGMavLinkCode.h
+    ../base/JQChecksum.h
     ../base/logHelper.h
     ../base/QLog.h
     ../base/VGGlobalFun.h
     ../base/ParameterLimit.h
     ../base/ParametersMgr.h
     ../base/APMCompassCal.h
+    ../base/AcceleratMeterCal.h
+    ../base/SensorsMgr.h
 )
 
 #----------------------------------------------------------------------

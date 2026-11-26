@@ -33,7 +33,7 @@ VGVehicleManager::VGVehicleManager(QObject *parent) : QObject(parent)
 void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int vehicleFirmwareType, int vehicleType)
 {
     bool bVehivle = vehicleType != MAVTYPESURVEY;
-    if (auto v = getVehicleById(vehicleId))
+    if (auto v = getVehicleById(vehicleId, vehicleFirmwareType))
     {
         if (bVehivle)
             setActiveVehicle(v);
@@ -80,11 +80,11 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     link->SetActive(true);
 }
 
-VGVehicle* VGVehicleManager::getVehicleById(int vehicleId)
+VGVehicle *VGVehicleManager::getVehicleById(int vehicleId, int fw)
 {
-    for(VGVehicle* vehicle : _vehicles)
+    for(auto vehicle : _vehicles)
     {
-        if (vehicle->sysID() == vehicleId)
+        if (vehicle->sysID() == vehicleId && vehicle->firewareType()==fw)
             return vehicle;
     }
 
