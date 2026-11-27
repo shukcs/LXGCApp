@@ -23,6 +23,7 @@ class VGMissionItem :public MapAbstractItem
     Q_PROPERTY(quint16 command READ GetCommand WRITE SetCommand NOTIFY commandChanged)
     Q_PROPERTY(QString cmdName READ GetCommandName WRITE SetCommandName NOTIFY commandChanged)
     Q_PROPERTY(quint16 frame READ GetFrame WRITE SetFrame NOTIFY frameChanged)
+    Q_PROPERTY(QString frameName READ GetFrameName WRITE SetFrameName NOTIFY frameChanged)
     Q_PROPERTY(int sequence READ GetSequence  NOTIFY sequenceChanged)
     Q_PROPERTY(QVariant param1 READ GetParam1 WRITE SetParam1 NOTIFY param1Changed)
     Q_PROPERTY(QVariant param2 READ GetParam2 WRITE SetParam2 NOTIFY param2Changed)
@@ -47,6 +48,8 @@ public:
     void SetCommandName(const QString &str);
     quint16 GetFrame()const;
     void SetFrame(quint16 fr);
+    QString GetFrameName()const;
+    void SetFrameName(const QString &fr);
     int GetSequence()const;
     void SetSequence(int seq);
     QVariant GetParam1()const;
@@ -73,7 +76,7 @@ public:
 private:
 signals :
     void commandChanged();
-    void frameChanged(quint16 f);
+    void frameChanged();
     void coordinateChanged();
     void latitudeChanged();
     void longitudeChanged();

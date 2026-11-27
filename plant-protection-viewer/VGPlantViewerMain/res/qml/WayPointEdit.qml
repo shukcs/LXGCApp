@@ -12,6 +12,15 @@ Rectangle{
     property var curItem: null
     property var curMission: null
     onVisibleChanged:   mapManager.centVis = visible
+    function addWayPoint(co) {
+        var idx = -1
+        if (curItem) {
+            idx = curItem.sequence
+            if (!cbBehind.checked)
+                idx = idx-1
+        }
+        curItem = landManager.curWPPlan.addWayPoint(co, idx)
+    }
     Flickable{
         id:                 flick
         anchors {top: rowPoints.bottom; topMargin: 12; left: rowPoints.left; bottom: parent.bottom; bottomMargin: 12}
@@ -59,42 +68,6 @@ Rectangle{
         id: rowPoints
         anchors {left: parent.left; leftMargin: 15; top: parent.top; topMargin: 5}
         spacing: 10
-        VGComboBox {
-            id: cmdWPType
-            anchors.verticalCenter: parent.verticalCenter
-            model: landManager.missionTypeNames()
-            width: 120
-            onCurrentTextChanged: landManager.curWPPlan.addType = currentText
-        }
-        VGToolButton {
-            width: 30
-            height: 30
-            iconName: "add"
-            colNormal: transparent
-            onBtnClicked: {
-                var c = mapManager.mapCenter
-                var idx = -1
-                if (curItem){
-                    idx = curItem.sequence
-                    if (!cbBehind.checked)
-                        idx = idx-1
-                }
-                curItem = landManager.curWPPlan.addWayPoint(c, idx)
-            }
-        }
-        VGToolButton {
-            anchors {left: flick.right; leftMargin: 15; top: flick.top;}
-            width: 30
-            height: 30
-            iconName: "minus"
-            colNormal: transparent
-            enabled: curItem
-            onBtnClicked: {
-                if (curItem)
-                    curItem.releaseSafe()
-                curItem = null
-            }
-        }
         VGCheckBox {
             id:     cbBehind
             anchors.verticalCenter: parent.verticalCenter
@@ -113,9 +86,29 @@ Rectangle{
                 width: parent.width/3
                 text: qsTr("Command")
             }
-            Text {
-                width: parent.width*2/3-10
-                text: curItem.cmdName
+            VGComboBox {
+                id: cmdWPType
+                anchors.verticalCenter: parent.verticalCenter
+                model: landManager.missionTypeNames()
+                width: parent.width*2/3-20
+                currentIndex: find(curItem.cmdName)
+                onCurrentTextChanged: curItem.cmdName = currentText
+            }
+        }
+        Row {
+            width: parent.width
+            spacing: 10
+            Text{
+                width: parent.width/3
+                text: qsTr("Frame")
+            }
+            VGComboBox {
+                id: cmdWPFrame
+                anchors.verticalCenter: parent.verticalCenter
+                model: landManager.missionFrameNames()
+                width: parent.width*2/3-20
+                currentIndex: find(curItem.frameName)
+                onCurrentTextChanged: curItem.frameName = currentText
             }
         }
         Row {

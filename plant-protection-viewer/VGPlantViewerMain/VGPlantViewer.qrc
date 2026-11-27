@@ -139,6 +139,7 @@
         <file alias="height.png">res/image/height.png</file>
         <file alias="height2.png">res/image/height2.png</file>
         <file alias="hold.png">res/image/hold.png</file>
+        <file alias="land.png">res/image/land.png</file>
         <file alias="imitateGround.png">res/image/imitateGround.png</file>
         <file alias="linked.png">res/image/linked.png</file>
         <file alias="lock.png">res/image/lock.png</file>

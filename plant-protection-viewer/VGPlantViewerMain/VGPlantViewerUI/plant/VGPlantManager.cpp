@@ -1309,7 +1309,7 @@ void VGPlantManager::_prcsHome(VGPlantInformation &p, const mavlink_message_t &m
 {
     QGeoCoordinate c;
     if (VGMavLinkCode::DecodeHomePos(msg, c))
-        p.SetHome(VGGlobalFunc::gpsCorrect(c), true);
+        p.SetHome(c, true);
 }
 
 void VGPlantManager::_prcsUavEvent(const QString &id, const mavlink_message_t &msg)

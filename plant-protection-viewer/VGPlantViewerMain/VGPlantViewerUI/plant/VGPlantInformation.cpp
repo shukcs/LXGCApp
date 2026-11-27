@@ -584,13 +584,14 @@ void VGPlantInformation::SetHome(const QGeoCoordinate &c, bool bRcv)
         return;
 
     if (!m_homeCoor)
-        m_homeCoor = new VGCoordinate(c, VGCoordinate::Home, this);
-
-    if (!m_homeCoor)
-        return;
-
-    m_homeCoor->SetId(bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet);
-    m_homeCoor->SetCoordinate(c);
+    {
+        m_homeCoor = new VGCoordinate(c, bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet, this);
+    }
+    else
+    {
+        m_homeCoor->SetId(bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet);
+        m_homeCoor->SetCoordinate(c);
+    }
 
     if (m_homeCoor && GetSelected())
         m_homeCoor->Show(true);
@@ -943,7 +944,7 @@ void VGPlantInformation::SendSetHome(const QGeoCoordinate &c)
     bool bValid = c.isValid();
     if(bValid)
     {
-        SetHome(VGGlobalFunc::gpsCorrect(c));
+        SetHome(c);
         if (m_homeCoor)
             m_homeCoor->SetId(VGCoordinate::HomeSet);
     }

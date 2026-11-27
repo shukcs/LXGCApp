@@ -314,7 +314,7 @@ void VGLandManager::quitOperation()
         wp->SetSelected(false);
 }
 
-const QMap<QString, uint16_t> &VGLandManager::getDiscsItem()
+const QMap<QString, uint16_t> &VGLandManager::getMissionCmdDiscs()
 {
     static QMap<QString, uint16_t> sDscs = { { tr("WAYPOINT"), MAV_CMD_NAV_WAYPOINT },
         { tr("LoiterTime"), MAV_CMD_NAV_LOITER_TIME },
@@ -328,11 +328,35 @@ const QMap<QString, uint16_t> &VGLandManager::getDiscsItem()
 
 QStringList VGLandManager::missionTypeNames()const
 {
-    static QStringList strLs = { getDiscsItem().key(MAV_CMD_NAV_WAYPOINT), getDiscsItem().key(MAV_CMD_NAV_LOITER_TIME),
-        getDiscsItem().key(MAV_CMD_NAV_RETURN_TO_LAUNCH), getDiscsItem().key(MAV_CMD_NAV_LAND),
-        getDiscsItem().key(MAV_CMD_NAV_TAKEOFF), getDiscsItem().key(MAV_CMD_NAV_LAND_LOCAL), 
-        getDiscsItem().key(MAV_CMD_NAV_FOLLOW) };
+    static QStringList strLs = { getMissionCmdDiscs().key(MAV_CMD_NAV_WAYPOINT), getMissionCmdDiscs().key(MAV_CMD_NAV_LOITER_TIME),
+        getMissionCmdDiscs().key(MAV_CMD_NAV_RETURN_TO_LAUNCH), getMissionCmdDiscs().key(MAV_CMD_NAV_LAND),
+        getMissionCmdDiscs().key(MAV_CMD_NAV_TAKEOFF), getMissionCmdDiscs().key(MAV_CMD_NAV_LAND_LOCAL), 
+        getMissionCmdDiscs().key(MAV_CMD_NAV_FOLLOW) };
     return strLs;
+}
+
+const QMap<QString, uint16_t> &VGLandManager::getMissionFrameDiscs()
+{
+    static QMap<QString, uint16_t> sDscs = { { VGLandManager::tr("MAV_FRAME_GLOBAL"), MAV_FRAME_GLOBAL }
+        , { VGLandManager::tr("MAV_FRAME_LOCAL_NED"), MAV_FRAME_LOCAL_NED }
+        , { VGLandManager::tr("MAV_FRAME_MISSION"), MAV_FRAME_MISSION }
+        , { VGLandManager::tr("MAV_FRAME_GLOBAL_RELATIVE_ALT"), MAV_FRAME_GLOBAL_RELATIVE_ALT }
+        , { VGLandManager::tr("MAV_FRAME_LOCAL_ENU"), MAV_FRAME_LOCAL_ENU }
+        , { VGLandManager::tr("MAV_FRAME_GLOBAL_INT"), MAV_FRAME_GLOBAL_INT }
+        , { VGLandManager::tr("MAV_FRAME_GLOBAL_RELATIVE_ALT_INT"), MAV_FRAME_GLOBAL_RELATIVE_ALT_INT }
+        , { VGLandManager::tr("MAV_FRAME_LOCAL_OFFSET_NED"), MAV_FRAME_LOCAL_OFFSET_NED }
+        , { VGLandManager::tr("MAV_FRAME_BODY_NED"), MAV_FRAME_BODY_NED }
+        , { VGLandManager::tr("MAV_FRAME_BODY_OFFSET_NED"), MAV_FRAME_BODY_OFFSET_NED }
+        , { VGLandManager::tr("MAV_FRAME_GLOBAL_TERRAIN_ALT"), MAV_FRAME_GLOBAL_TERRAIN_ALT }
+        , { VGLandManager::tr("MAV_FRAME_GLOBAL_TERRAIN_ALT_INT"), MAV_FRAME_GLOBAL_TERRAIN_ALT_INT }
+        , { VGLandManager::tr("MAV_FRAME_BODY_FRD"), MAV_FRAME_BODY_FRD }
+    };
+    return sDscs;
+}
+
+QStringList VGLandManager::missionFrameNames() const
+{
+    return getMissionFrameDiscs().keys();
 }
 
 void VGLandManager::onEditFinished(VGLandBoundary *bd)

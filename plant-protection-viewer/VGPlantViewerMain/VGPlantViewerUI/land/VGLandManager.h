@@ -63,10 +63,12 @@ public:
     static VGGetGpsLocation *GetGps();
     static void PreparePlanRoute(VGMissionPlan *fr);
     static VGPlanningWorker *PlanningWorker();
-    static const QMap<QString, uint16_t> &getDiscsItem();
-    Q_INVOKABLE QStringList missionTypeNames()const;
+    static const QMap<QString, uint16_t> &getMissionCmdDiscs();
+    static const QMap<QString, uint16_t> &getMissionFrameDiscs();
 protected:
     //只允许Qml调用
+    Q_INVOKABLE QStringList missionTypeNames()const;
+    Q_INVOKABLE QStringList missionFrameNames()const;
     Q_INVOKABLE  VGMissionPlan *preparePlanRoute(VGLandBoundary *bdy);
     Q_INVOKABLE  VGWayPointPlan *preparePlanWayPoint();
     Q_INVOKABLE VGLandInformation *surveyLand();

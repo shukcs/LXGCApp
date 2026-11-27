@@ -8,27 +8,17 @@
 class SensorCalModel : public QAbstractListModel
 {
     struct SensorCalStruct {
-        QString calName;
         QObject *cal;
         SensorsMgr::SensorType type;
-        SensorCalStruct(const QString &name=QString(), QObject *c=nullptr, SensorsMgr::SensorType t=SensorsMgr::Sensor_AcceleratMeter) : calName(name), cal(c), type(t) {}
+        SensorCalStruct(QObject *c=nullptr, SensorsMgr::SensorType t=SensorsMgr::Sensor_AcceleratMeter) :  cal(c), type(t) {}
     };
 public:
     SensorCalModel(SensorsMgr *parent = nullptr) : QAbstractListModel(parent)
     {
         m_cals = {
-            SensorCalStruct(tr("Accelerate meter"), new AcceleratMeterCal(parent), SensorsMgr::Sensor_AcceleratMeter)
-          , SensorCalStruct(tr("Compass"), new APMCompassCal(parent), SensorsMgr::Sensor_Compass)
+            SensorCalStruct(new AcceleratMeterCal(parent), SensorsMgr::Sensor_AcceleratMeter)
+            , SensorCalStruct(new APMCompassCal(parent), SensorsMgr::Sensor_Compass)
         };
-    }
-    QObject *SensorCal(const QString &name)const
-    {
-        for (auto &itr : m_cals)
-        {
-            if (name == itr.calName)
-                return itr.cal;
-        }
-        return nullptr;
     }
 protected:
     int rowCount(const QModelIndex &parent = QModelIndex()) const override
@@ -38,9 +28,9 @@ protected:
     QVariant data(const QModelIndex &index, int role)const override
     {
         if (Qt::DisplayRole == role)
-            return m_cals[index.row()].calName;
+            return SensorsMgr::allSensors().value(m_cals[index.row()].type);
         else if (Qt::UserRole + 1 == role)
-            return QVariant::fromValue(m_cals[index.row()].calName);
+            return QVariant::fromValue(m_cals[index.row()].cal);
         else if (Qt::UserRole + 2 == role)
             return m_cals[index.row()].type;
         return QVariant();
@@ -102,7 +92,7 @@ void SensorsMgr::doNext()
 
     for (auto &itr : m_SensorCals->m_cals)
     {
-        if (itr.calName == m_curCalName)
+        if (itr.type == allSensors().key(m_curCalName, Sensor_Num))
         {
             if (auto s = SensorsMgr::Sensor_Compass == itr.type ? (APMCompassCal*)itr.cal : nullptr)
                 s;
@@ -116,7 +106,7 @@ void SensorsMgr::stopCalibration()
         return;
     for (auto &itr : m_SensorCals->m_cals)
     {
-        if (itr.calName == m_curCalName)
+        if (itr.type == allSensors().key(m_curCalName, Sensor_Num))
         {
             if (auto s = SensorsMgr::Sensor_AcceleratMeter == itr.type ? (AcceleratMeterCal*)itr.cal : nullptr)
                 s->stopCalibration();
@@ -132,7 +122,7 @@ void SensorsMgr::cancelCalibration()
         return;
     for (auto &itr : m_SensorCals->m_cals)
     {
-        if (itr.calName == m_curCalName)
+        if (itr.type == allSensors().key(m_curCalName, Sensor_Num))
         {
             if (auto s = SensorsMgr::Sensor_AcceleratMeter == itr.type ? (AcceleratMeterCal*)itr.cal : nullptr)
                 s->cancelCalibration();
@@ -149,7 +139,7 @@ QString SensorsMgr::GetCurSensorCal() const
 
 void SensorsMgr::SetCurSensorCal(const QString &name)
 {
-    if (m_curCalName != name && ((m_SensorCals && m_SensorCals->SensorCal(name)) || name.isEmpty()))
+    if (m_curCalName!=name && (name.isEmpty() || allSensors().key(name, Sensor_Num)!=Sensor_Num))
     {
         m_curCalName = name;
         emit curCalChanged();
@@ -161,4 +151,13 @@ QAbstractItemModel *SensorsMgr::GetAccCalStatModel() const
     if (auto sc = GetAcceleratMeterCal())
         return sc->GetStatModel();
     return nullptr;
+}
+
+const QMap<SensorsMgr::SensorType, QString> & SensorsMgr::allSensors()
+{
+    static QMap<SensorType, QString> s_allSensors = {
+        { Sensor_AcceleratMeter, tr("Accelerate meter") },
+        { Sensor_Compass,  tr("Compass") }
+    };
+    return s_allSensors;
 }

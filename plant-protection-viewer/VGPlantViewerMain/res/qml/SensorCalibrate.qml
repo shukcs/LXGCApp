@@ -37,7 +37,7 @@ Rectangle{
         visible: sensorTp === SensorsMgr.Sensor_AcceleratMeter
         color: "transparent"
         Grid {
-            anchors {left: parent.left; top: parent.top; bottom: parent.bottom; right: colBtn.left; rightMargin: 10}
+            anchors {left: parent.left; top: parent.top; bottom: parent.bottom; right: comment.left; rightMargin: 10}
             columns: 3
             spacing: 6
             Repeater {
@@ -46,10 +46,10 @@ Rectangle{
                     width: 256
                     height: width
                     radius: 5
-                    border {width: 2; color: boardCol}
+                    border {width: 3; color: boardCol}
                     VGImage {
                         anchors.centerIn:   parent
-                        width:              240
+                        width:              248
                         height:             width
                         bMosEnable:         false
                         source:             icName
@@ -60,7 +60,7 @@ Rectangle{
                         width:              24
                         height:             width
                         radius:             width/2
-                        border {width: 2; color: "green"}
+                        border {width: 2; color: boardCol}
                         VGImage {
                             anchors.centerIn: parent
                             width:              20
@@ -70,6 +70,13 @@ Rectangle{
                     }
                 }
             }
+        }
+        Label {
+            id: comment
+            anchors {right: colBtn.left; rightMargin: 15; bottom: parent.verticalCenter; topMargin: 6}
+            width: 200
+            wrapMode: Text.WordWrap
+            text: qsTr("Rotate the body to each side as shown in the diagram and wait for each side to display an orange box.")
         }
         Column {
             id: colBtn

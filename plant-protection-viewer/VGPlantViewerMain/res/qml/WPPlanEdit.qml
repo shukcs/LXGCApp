@@ -26,6 +26,9 @@ Rectangle{
         if (wplan)
             wplan.selected = true
     }
+    function addWayPoint(c) {
+        idWpEd.addWayPoint(c)
+    }
     Rectangle{
         id: rectHeader
         anchors     {left: parent.left; right: parent.right; top: parent.top}

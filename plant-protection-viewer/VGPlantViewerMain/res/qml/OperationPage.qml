@@ -209,6 +209,10 @@ Page {
                 if (curPlant)
                     curPlant.flightMode = "POSHOLD"
             }
+            else if (txt === qsTr("Land")) {//"迫降"
+                if (curPlant)
+                    curPlant.flightMode = "LAND"
+            }
             else if (txt === qsTr("Parameter setting")) {//参数设置
                 finish(true, 4)
             }
@@ -797,21 +801,43 @@ Page {
         Component.onCompleted: {
             addBtn("blueTooth", "")
             addBtn("clear", "clear")
-            addBtn("mission", "plant")
-            addBtn("operation", "routePlan")
+            //addBtn("mission", "plant")
+            //addBtn("operation", "routePlan")
             addBtn("shutdown", "shutdown")
             //addOptionBtn(qsTr("Test pump"), "pump")
             addOptionBtn(qsTr("Test motor"), "motor")
             addOptionBtn(qsTr("Disarm"), "lock")
             addOptionBtn(qsTr("Return"), "return")
             addOptionBtn(qsTr("Hold"), "hold")
+            addOptionBtn(qsTr("Land"), "land")
             //addOptionBtn(qsTr("Imitation setting"), "imitateGround")
             //addOptionBtn(qsTr("Auto magic correct"), "magnetic")
             addOptionBtn(qsTr("Parameter setting"), "dataSetting")
             setBtnVisible("operation", false)
         }
+        MouseArea {
+            anchors.fill: parent
+            Timer{
+                id: tmAdd
+                property bool bAdd: false
+                interval:           500
+                onTriggered: {
+                    bAdd = false
+                    stop()
+                }
+            }
+            enabled: landManager.curWPPlan && mapManager.wpEdit
+            onPressed: {
+                tmAdd.bAdd = true
+                tmAdd.start()
+            }
+            onClicked: {
+                if (!tmAdd.bAdd) return;
+                var coord = mapRect.toCoordinate(Qt.point(mouseX, mouseY), false)
+                wpPlanCtrl.addWayPoint(coord)
+            }
+        }
     }
-
     Connections{
         target: vgMainPage
         onSigBack: {

@@ -160,10 +160,10 @@ void VGMavLinkCode::EncodeMissionItem(mavlink_message_t &msg, const MissionItem 
     missionItem.target_component = MAV_COMP_ID_MISSIONPLANNER;
     missionItem.seq = item.sequenceNumber();
     missionItem.command = item.command();
-    missionItem.param1 = item.param1().toDouble();
-    missionItem.param2 = item.param2().toDouble();
-    missionItem.param3 = item.param3().toDouble();
-    missionItem.param4 = item.param4().toDouble();
+    missionItem.param1 = item.param1().toFloat();
+    missionItem.param2 = item.param2().toFloat();
+    missionItem.param3 = item.param3().toFloat();
+    missionItem.param4 = item.param4().toFloat();
 
     missionItem.x = item.param5().toDouble();
     missionItem.y = item.param6().toDouble();
@@ -190,10 +190,10 @@ void VGMavLinkCode::EncodeMissionItemInt(mavlink_message_t &msg, const MissionIt
     missionItem.target_component = MAV_COMP_ID_MISSIONPLANNER;
     missionItem.seq = item.sequenceNumber();
     missionItem.command = item.command();
-    missionItem.param1 = item.param1().toDouble();
-    missionItem.param2 = item.param2().toDouble();
-    missionItem.param3 = item.param3().toDouble();
-    missionItem.param4 = item.param4().toDouble();
+    missionItem.param1 = item.param1().toFloat();
+    missionItem.param2 = item.param2().toFloat();
+    missionItem.param3 = item.param3().toFloat();
+    missionItem.param4 = item.param4().toFloat();
 
     missionItem.x = item.param5().toDouble() * 1e7;
     missionItem.y = item.param6().toDouble()  * 1e7;
@@ -412,10 +412,10 @@ bool VGMavLinkCode::DecodeMissionItem(const mavlink_message_t &msg, MissionItem 
         item.setFrame((MAV_FRAME)missionItem.frame);
         item.setParam1(missionItem.param1);
         item.setParam2(missionItem.param2);
-        item.setParam3(missionItem.param3 == 1.0);
+        item.setParam3(missionItem.param3);
         item.setParam4(missionItem.param4);
-        item.setParam5(double(missionItem.x) / 1e7);
-        item.setParam6(double(missionItem.y) / 1e7);
+        item.setParam5(missionItem.x / 1e7);
+        item.setParam6(missionItem.y / 1e7);
         item.setParam7(double(missionItem.z));
         item.setAutoContinue(missionItem.autocontinue);
         item.setIsCurrentItem(missionItem.current);

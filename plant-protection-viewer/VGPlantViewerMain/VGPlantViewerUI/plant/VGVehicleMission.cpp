@@ -83,12 +83,12 @@ void VGMissionItem::SetCommand(quint16 cmd)
 
 QString VGMissionItem::GetCommandName() const
 {
-    return VGLandManager::getDiscsItem().key(GetCommand());
+    return VGLandManager::getMissionCmdDiscs().key(GetCommand());
 }
 
 void VGMissionItem::SetCommandName(const QString &str)
 {
-    SetCommand(VGLandManager::getDiscsItem().value(str, MAV_CMD_ENUM_END));
+    SetCommand(VGLandManager::getMissionCmdDiscs().value(str, MAV_CMD_ENUM_END));
 }
 
 quint16 VGMissionItem::GetFrame() const
@@ -101,8 +101,21 @@ quint16 VGMissionItem::GetFrame() const
 
 void VGMissionItem::SetFrame(quint16 fr)
 {
-    if (m_item)
+    if (m_item && m_item->frame()!=fr)
+    {
         m_item->setFrame((MAV_FRAME)fr);
+        emit frameChanged();
+    }
+}
+
+QString VGMissionItem::GetFrameName() const
+{
+    return VGLandManager::getMissionFrameDiscs().key(GetFrame());
+}
+
+void VGMissionItem::SetFrameName(const QString &fr)
+{
+    SetFrame(VGLandManager::getMissionFrameDiscs().value(fr, MAV_FRAME_ENUM_END));
 }
 
 int VGMissionItem::GetSequence() const

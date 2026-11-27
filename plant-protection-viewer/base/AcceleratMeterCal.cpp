@@ -45,7 +45,7 @@ public:
     {
         for (auto &itr : m_cals)
         {
-            itr.boardCol = bFinish ? QColor("#01ff0f") : Qt::transparent;
+            itr.boardCol = bFinish ? QColor("#01ef0f") : Qt::transparent;
             itr.stat = bFinish ? 2 : 0;
         }
         emit dataChanged(index(0), index(5));
@@ -65,7 +65,7 @@ public:
             if (itr != m_cals.end() && itr->stat < 1)
             {
                 itr->stat = 1;
-                itr->boardCol = QColor("#ffef00");
+                itr->boardCol = QColor("#ff9f00");
                 auto idx = itr - m_cals.begin();
                 emit dataChanged(index(idx), index(idx));
                 ((AcceleratMeterCal*)parent())->canStartChanged();

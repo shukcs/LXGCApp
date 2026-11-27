@@ -26,6 +26,7 @@ public:
 
     QAbstractItemModel *GetSensorCals()const;
     AcceleratMeterCal *GetAcceleratMeterCal()const;
+    static const QMap<SensorType, QString> &allSensors();
 protected:
     Q_INVOKABLE void startCalibration(uint8_t ss);
     Q_INVOKABLE void doNext();

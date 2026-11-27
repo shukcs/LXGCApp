@@ -19,7 +19,7 @@ VGWayPointPlan::VGWayPointPlan(QObject *p, const QString &n) : SingleTriggerItem
 , m_name(n), m_time(0), m_route(new VGVehicleMission(this))
 {
     connect(m_route->GetWayPoints(), &QmlObjectListModel::countChanged, this, &VGWayPointPlan::wpCountChanged);
-    SetAddType(VGLandManager::getDiscsItem().key(MAV_CMD_NAV_WAYPOINT));
+    SetAddType(VGLandManager::getMissionCmdDiscs().key(MAV_CMD_NAV_WAYPOINT));
     connect(m_route, &QObject::destroyed, this, [=] { m_route = nullptr;  deleteLater(); });
 }
 
@@ -51,7 +51,7 @@ void VGWayPointPlan::endEdit()
 
 VGMissionItem *VGWayPointPlan::addWayPoint(const QGeoCoordinate &c, int idx /*= -1*/)
 {
-    if (auto cmd = m_route ? VGLandManager::getDiscsItem().value(m_addType, 0) : 0)
+    if (auto cmd = m_route ? VGLandManager::getMissionCmdDiscs().value(m_addType, 0) : 0)
         return m_route->AddWayPoint(idx, VGGlobalFunc::toGps(c), cmd);
 
     return nullptr;
@@ -105,7 +105,7 @@ QString VGWayPointPlan::GetAddType() const
 
 void VGWayPointPlan::SetAddType(const QString &str)
 {
-    if (m_addType != str && VGLandManager::getDiscsItem().value(str, 0))
+    if (m_addType != str && VGLandManager::getMissionCmdDiscs().value(str, 0))
     {
         m_addType = str;
         emit addTypeChanged();
