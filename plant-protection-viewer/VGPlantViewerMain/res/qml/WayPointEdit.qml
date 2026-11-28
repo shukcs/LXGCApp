@@ -37,7 +37,7 @@ Rectangle{
             Repeater {
                 model: curMission.waypoints
                 Rectangle {
-                    width: 30
+                    width: 24
                     height: width
                     radius:                 width/2
                     border {width:1; color: "#600000"}
@@ -75,38 +75,61 @@ Rectangle{
             text:   qsTr("Insert behind current waypoint")
         }
     }
+
+    Row {
+        anchors {right: parent.right; rightMargin: 25; verticalCenter: rowPoints.verticalCenter}
+        spacing: 8
+        Text{
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("Defualt fly height:")///默认飞行高度:
+        }
+        SpinBox {
+            width: vgMainPage.stringWidth(font, "9999.99")+height+5
+            height: vgMainPage.fontHeight(font)+6
+            font: vgMainPage.littleFont()
+            decimals: 2
+            maximumValue: 5000
+            minimumValue: -10
+            value: curMission.opHeight
+            onValueChanged: curMission.opHeight = value
+        }
+    }
     Column {
         visible: curItem
         anchors {left: flick.right; leftMargin: 15; top: flick.top; right: parent.right; rightMargin: 15}
         spacing: 8
         Row {
             width: parent.width
-            spacing: 10
+            spacing: 15
             Text{
+                anchors.verticalCenter: parent.verticalCenter
                 width: parent.width/3
                 text: qsTr("Command")
             }
             VGComboBox {
                 id: cmdWPType
+                colBorder : "#787878"
                 anchors.verticalCenter: parent.verticalCenter
                 model: landManager.missionTypeNames()
-                width: parent.width*2/3-20
+                width: parent.width*2/3-25
                 currentIndex: find(curItem.cmdName)
                 onCurrentTextChanged: curItem.cmdName = currentText
             }
         }
         Row {
             width: parent.width
-            spacing: 10
+            spacing: 15
             Text{
+                anchors.verticalCenter: parent.verticalCenter
                 width: parent.width/3
                 text: qsTr("Frame")
             }
             VGComboBox {
                 id: cmdWPFrame
+                colBorder : "#787878"
                 anchors.verticalCenter: parent.verticalCenter
                 model: landManager.missionFrameNames()
-                width: parent.width*2/3-20
+                width: parent.width*2/3-25
                 currentIndex: find(curItem.frameName)
                 onCurrentTextChanged: curItem.frameName = currentText
             }
@@ -115,11 +138,15 @@ Rectangle{
             width: parent.width
             spacing: 15
             Text{
+                anchors.verticalCenter: parent.verticalCenter
                 width: parent.width/3
+                font: vgMainPage.littleFont()
                 text: qsTr("param1")
             }
             SpinBox {
-                width: parent.width*2/3-10
+                width: parent.width*2/3-15
+                height: vgMainPage.fontHeight(font)+6
+                font: vgMainPage.littleFont()
                 decimals: 7
                 maximumValue: 1e7
                 minimumValue: -1e7
@@ -131,11 +158,15 @@ Rectangle{
             width: parent.width
             spacing: 15
             Text{
+                anchors.verticalCenter: parent.verticalCenter
+                font: vgMainPage.littleFont()
                 width: parent.width/3
                 text: qsTr("param2")
             }
             SpinBox {
-                width: parent.width*2/3-10
+                width: parent.width*2/3-15
+                height: vgMainPage.fontHeight(font)+6
+                font: vgMainPage.littleFont()
                 decimals: 7
                 maximumValue: 1e7
                 minimumValue: -1e7
@@ -147,11 +178,15 @@ Rectangle{
             width: parent.width
             spacing: 15
             Text{
+                anchors.verticalCenter: parent.verticalCenter
+                font: vgMainPage.littleFont()
                 width: parent.width/3
                 text: qsTr("param3")
             }
             SpinBox {
-                width: parent.width*2/3-10
+                width: parent.width*2/3-15
+                height: vgMainPage.fontHeight(font)+6
+                font: vgMainPage.littleFont()
                 decimals: 7
                 maximumValue: 1e7
                 minimumValue: -1e7
@@ -163,11 +198,15 @@ Rectangle{
             width: parent.width
             spacing: 15
             Text{
+                anchors.verticalCenter: parent.verticalCenter
+                font: vgMainPage.littleFont()
                 width: parent.width/3
                 text: qsTr("param4")
             }
             SpinBox {
-                width: parent.width*2/3-10
+                width: parent.width*2/3-15
+                height: vgMainPage.fontHeight(font)+6
+                font: vgMainPage.littleFont()
                 decimals: 7
                 maximumValue: 1e7
                 minimumValue: -1e7
@@ -180,11 +219,15 @@ Rectangle{
             spacing: 15
             visible: curItem.cmdName===qsTr("WAYPOINT")
             Text{
+                anchors.verticalCenter: parent.verticalCenter
+                font: vgMainPage.littleFont()
                 width: parent.width/3
                 text: qsTr("latitude")
             }
             SpinBox {
-                width: parent.width*2/3-10
+                width: parent.width*2/3-15
+                height: vgMainPage.fontHeight(font)+6
+                font: vgMainPage.littleFont()
                 decimals: 7
                 maximumValue: 90
                 minimumValue: -90
@@ -197,11 +240,15 @@ Rectangle{
             spacing: 15
             visible: curItem.cmdName===qsTr("WAYPOINT")
             Text{
+                anchors.verticalCenter: parent.verticalCenter
+                font: vgMainPage.littleFont()
                 width: parent.width/3
                 text: qsTr("longitude")
             }
             SpinBox {
-                width: parent.width*2/3-10
+                width: parent.width*2/3-15
+                height: vgMainPage.fontHeight(font)+6
+                font: vgMainPage.littleFont()
                 decimals: 7
                 maximumValue: 180
                 minimumValue: -180
@@ -214,11 +261,15 @@ Rectangle{
             spacing: 15
             visible: curItem.cmdName===qsTr("WAYPOINT")
             Text{
+                anchors.verticalCenter: parent.verticalCenter
+                font: vgMainPage.littleFont()
                 width: parent.width/3
                 text: qsTr("altitude")
             }
             SpinBox {
-                width: parent.width*2/3-10
+                width: parent.width*2/3-15
+                height: vgMainPage.fontHeight(font)+6
+                font: vgMainPage.littleFont()
                 decimals: 7
                 maximumValue: 1e7
                 value: curItem.rlAlt

@@ -151,6 +151,7 @@ private:
 AcceleratMeterCal::AcceleratMeterCal(SensorsMgr *p) : QObject(p)
 , m_vehicle(nullptr), m_statModel(new QAccCalStatModel(this))
 {
+    connect(this, &AcceleratMeterCal::canCancelChanged, this, &AcceleratMeterCal::detectAllChanged);
 }
 
 AcceleratMeterCal::~AcceleratMeterCal()
@@ -172,14 +173,6 @@ void AcceleratMeterCal::startCalibration(VGPlantInformation *v)
     connect(veh, &VGVehicle::recvMavlink, this, &AcceleratMeterCal::prcsMavlink, Qt::UniqueConnection);
     connect(veh, &VGVehicle::mavCommandResult, this, &AcceleratMeterCal::_handleCommandAck, Qt::UniqueConnection);
     _setSensorTransmissionSpeed(true);
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 6; j++) {
-            const char* offsetParam = rgCompassParams[i][j];
-            if (m_vehicle->paramModel()->Contains(offsetParam)) {
-                m_rgSavedAccMetParams[i][j] = m_vehicle->paramModel()->Value(offsetParam);
-            }
-        }
-    }
     if (m_vehicle)
         m_vehicle->sendCommand(MAV_CMD_PREFLIGHT_CALIBRATION, 0, 0, 0, 0, 1);
 
@@ -200,15 +193,6 @@ void AcceleratMeterCal::stopCalibration(void)
 void AcceleratMeterCal::cancelCalibration(void)
 {
     _stopCalibration();
-    // Put the original back
-    for (int i=0; i<3; i++) {
-        for (int j=0; j<6; j++) {
-            const char* offsetParam = rgCompassParams[i][j];
-            auto &val = m_rgSavedAccMetParams[i][j];
-            if (val.isValid())
-                m_vehicle->SetPlantParammeter(offsetParam, val);
-        }
-    }
     m_statModel->SetStat(Step_Cancle);
     emit canStartChanged();
     emit canFinishChanged();
@@ -244,6 +228,11 @@ bool AcceleratMeterCal::CanFinish() const
 bool AcceleratMeterCal::CanCancel() const
 {
     return m_bStart && m_statModel->CanDo(Step_Cancle);
+}
+
+bool AcceleratMeterCal::IsDetectAll() const
+{
+    return m_bStart && m_statModel->CanDo(Step_Finish);
 }
 
 void AcceleratMeterCal::_handleMavlinkRawImu(const mavlink_message_t &message)
@@ -293,7 +282,7 @@ void AcceleratMeterCal::_handleMavlinkRawImu(const mavlink_message_t &message)
         emit canFinishChanged();
 }
 
-void AcceleratMeterCal::_handleCommandAck(MAV_CMD cmd, bool bSuc)
+void AcceleratMeterCal::_handleCommandAck(int cmd, bool bSuc)
 {
     if (MAV_CMD_PREFLIGHT_CALIBRATION == cmd)
     {

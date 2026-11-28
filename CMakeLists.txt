@@ -30,6 +30,8 @@ endif()
 # 平台宏 (对应 libs.pri 的平台判定)
 add_compile_definitions(__STDC_LIMIT_MACROS _TTY_NOWARN_)
 if(ANDROID)
+    # Qt for Android 的主程序是共享库, 其依赖的静态库必须 -fPIC
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
     add_compile_definitions(__android__ __mobile__)
 elseif(IOS)
     add_compile_definitions(__ios__ __mobile__)

@@ -110,7 +110,9 @@ void VGMissionItem::SetFrame(quint16 fr)
 
 QString VGMissionItem::GetFrameName() const
 {
-    return VGLandManager::getMissionFrameDiscs().key(GetFrame());
+    auto &frames = VGLandManager::getMissionFrameDiscs();
+    auto fr = (MAV_FRAME)GetFrame();
+    return frames.key(fr);
 }
 
 void VGMissionItem::SetFrameName(const QString &fr)
@@ -297,7 +299,7 @@ bool VGMissionItem::operator==(const MapAbstractItem &item) const
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 VGVehicleMission::VGVehicleMission(VGWayPointPlan *wpp) : MapAbstractItem(wpp), m_bExecute(false), m_hasSuspend(false)
 , m_msSuspend(false), m_supportEnter(NULL), m_supportReturn(NULL), m_beg(0), m_end(-1), m_begTip(NULL), m_enterHeight(5.)
-, m_returnHeight(5.), m_curRidge(0), m_segEnter(NULL), m_endTip(NULL), m_opHeight(-1), m_segReturn(NULL), m_length(-1)
+, m_returnHeight(5.), m_curRidge(0), m_segEnter(NULL), m_endTip(NULL), m_opHeight(5), m_segReturn(NULL), m_length(-1)
 , m_dOpVoyage(-1), m_speed(5), m_return(new MissionItem(0, MAV_CMD_NAV_RETURN_TO_LAUNCH, MAV_FRAME_MISSION, 0, 0, 0, 0, 0, 0, 0, false))
 , m_bShowSeq(false), m_bdrStruct(NULL), m_missionItems(new QmlObjectListModel(this))
 {
@@ -451,7 +453,10 @@ VGMissionItem *VGVehicleMission::AddWayPoint(int pos, const QGeoCoordinate &c, u
     auto item = new VGMissionItem(MissionItem(), this);
     m_missionItems->insert(pos, item);
     if (tp==MAV_CMD_NAV_WAYPOINT)
+    {
         item->SetCoordinate(c);
+        item->SetRelativeAtitude(m_opHeight);
+    }
 
     item->Show(GetVisible());
     item->SetSelected(true);
@@ -680,7 +685,7 @@ void VGVehicleMission::SetOpHeight(double f)
     if (m_opHeight == f)
         return;
 
-    if (f > m_returnHeight || f > m_returnHeight)
+    if (GetMissionPlan() && (f > m_returnHeight || f > m_returnHeight))
     {
         qvgApp->SetQmlTip(tr("Operation height mast be lower than support height"), true);//"作业高度不能大于辅助点高度！"
         return;
@@ -689,14 +694,15 @@ void VGVehicleMission::SetOpHeight(double f)
     m_opHeight = f;
     emit opHeightChanged(f);
     if (VGMissionPlan *fr = GetMissionPlan())
-        fr->SetOperationHeight(f);
-
-    for (auto it : m_missionItems->AllQObject())
     {
-        auto itr = (VGMissionItem*)it;
-        int id = itr->GetId();
-        if (id >= VGCoordinate::RouteBegin && id<=VGCoordinate::RouteEnd)
-            itr->SetRelativeAtitude(f);
+        fr->SetOperationHeight(f);
+        for (auto it : m_missionItems->AllQObject())
+        {
+            auto itr = (VGMissionItem*)it;
+            int id = itr->GetId();
+            if (id >= VGCoordinate::RouteBegin && id <= VGCoordinate::RouteEnd)
+                itr->SetRelativeAtitude(f);
+        }
     }
 }
 

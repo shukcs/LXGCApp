@@ -10,12 +10,17 @@
 #define MAVTYPESURVEY   MAV_TYPE_VTOL_RESERVED2
 #define PARAM_UAV_ID "SYS_UAV_ID"
 
+#ifdef _WIN32
 typedef enum MAV_TYPE MAV_TYPE;
 typedef enum MAV_CMD MAV_CMD;
 typedef enum MAV_AUTOPILOT MAV_AUTOPILOT;
 typedef enum MAV_MISSION_TYPE MAV_MISSION_TYPE;
 typedef enum MAV_DATA_STREAM MAV_DATA_STREAM;
 typedef struct __mavlink_message mavlink_message_t;
+# else
+#include "mavlink.h"
+#endif
+
 class MissionManager;
 class VGVehicleMission;
 class VGLandPolyline;
@@ -137,7 +142,7 @@ signals:
     void    altitudeChanged(VGVehicle* vehicle, double altitude);
     void    gndHeightChanged(VGVehicle* vehicle, double height);
     void    precisionChanged(VGVehicle* vehicle, double pre);
-    void    mavCommandResult(MAV_CMD command, bool bSuc);
+    void    mavCommandResult(int command, bool bSuc);
     //断开链接
     void    connectionLostChanged(bool connectionLost);
     //飞控返回的日志查询信号；

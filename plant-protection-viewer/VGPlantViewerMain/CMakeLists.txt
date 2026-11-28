@@ -138,9 +138,15 @@ list(APPEND VG_HEADERS
 )
 
 #----------------------------------------------------------------------
-# 可执行目标 (qmake app 模板, Windows 下为窗口程序)
+# 目标 (qmake app 模板, Windows 下为窗口程序)
+#   Android: 与 qmake android.prf 一致, 产物为 libVGPlantViewerMain.so
+#   (AndroidManifest.xml 中 android.app.lib_name = VGPlantViewerMain)
 #----------------------------------------------------------------------
-if(WIN32)
+if(ANDROID)
+    add_library(VGPlantViewerMain SHARED ${VG_SOURCES} ${VG_HEADERS} VGPlantViewer.qrc)
+    set_target_properties(VGPlantViewerMain PROPERTIES OUTPUT_NAME VGPlantViewerMain)
+    target_link_libraries(VGPlantViewerMain PRIVATE log z)
+elseif(WIN32)
     add_executable(VGPlantViewerMain WIN32 ${VG_SOURCES} ${VG_HEADERS} VGPlantViewer.qrc VGPantViewerMain.rc)
 elseif(APPLE)
     add_executable(VGPlantViewerMain MACOSX_BUNDLE ${VG_SOURCES} ${VG_HEADERS} VGPlantViewer.qrc)
@@ -216,13 +222,147 @@ endif()
 
 #----------------------------------------------------------------------
 # 部署辅助: 将运行时所需文件复制到可执行文件目录
-#   (对应原 .pro 中 Android INSTALLS; 桌面端需与 exe 同目录)
+#   (桌面端需与 exe 同目录; Android 见下方 androiddeployqt 打包)
 #----------------------------------------------------------------------
-add_custom_command(TARGET VGPlantViewerMain POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_CURRENT_SOURCE_DIR}/UavParamsAndEvents.xml
-        $<TARGET_FILE_DIR:VGPlantViewerMain>/UavParamsAndEvents.xml
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_CURRENT_SOURCE_DIR}/VigaApp.qm
-        $<TARGET_FILE_DIR:VGPlantViewerMain>/VigaApp.qm
-)
+if(NOT ANDROID)
+    add_custom_command(TARGET VGPlantViewerMain POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/UavParamsAndEvents.xml
+            $<TARGET_FILE_DIR:VGPlantViewerMain>/UavParamsAndEvents.xml
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/VigaApp.qm
+            $<TARGET_FILE_DIR:VGPlantViewerMain>/VigaApp.qm
+    )
+endif()
+
+#----------------------------------------------------------------------
+# Android 打包 (对应 .pro 的 AndroidBuild 段)
+#   Qt Creator 4.7 的 CMake 插件没有 Android 部署步骤, 所以由 CMake 自己调用
+#   androiddeployqt 生成 APK:
+#       cmake --build <build目录> --target apk
+#   需先配置以下缓存变量(可在 Qt Creator 的 CMake 配置里加 -D 或直接改环境变量):
+#       ANDROID_NDK_ROOT / VG_ANDROID_SDK_ROOT / VG_ANDROID_JDK_ROOT
+#----------------------------------------------------------------------
+if(ANDROID)
+    # --- 工具链参数 (默认值对应 Qt5.11.3 android_armv7 + NDK r11c) ---
+    if(CMAKE_ANDROID_ARCH_ABI)
+        set(_vg_def_abi ${CMAKE_ANDROID_ARCH_ABI})
+    else()
+        set(_vg_def_abi "armeabi-v7a")
+    endif()
+    set(VG_ANDROID_ABI "${_vg_def_abi}" CACHE STRING "Android 目标 ABI")
+    # SDK / NDK / JDK: 取值顺序为 环境变量 -> 同名缓存变量(-D 传入)
+    set(_vg_def_sdk "$ENV{ANDROID_SDK_ROOT}")
+    if(NOT _vg_def_sdk)
+        set(_vg_def_sdk "$ENV{ANDROID_HOME}")
+    endif()
+    if(NOT _vg_def_sdk AND ANDROID_SDK_ROOT)
+        set(_vg_def_sdk "${ANDROID_SDK_ROOT}")
+    endif()
+    set(VG_ANDROID_SDK_ROOT "${_vg_def_sdk}" CACHE PATH "Android SDK 根目录")
+
+    set(_vg_def_ndk "$ENV{ANDROID_NDK_ROOT}")
+    if(NOT _vg_def_ndk AND ANDROID_NDK_ROOT)
+        set(_vg_def_ndk "${ANDROID_NDK_ROOT}")
+    endif()
+    set(VG_ANDROID_NDK_ROOT "${_vg_def_ndk}" CACHE PATH "Android NDK 根目录")
+
+    set(_vg_def_jdk "$ENV{JAVA_HOME}")
+    if(NOT _vg_def_jdk AND JAVA_HOME)
+        set(_vg_def_jdk "${JAVA_HOME}")
+    endif()
+    set(VG_ANDROID_JDK_ROOT "${_vg_def_jdk}" CACHE PATH "JDK 根目录")
+    set(VG_ANDROID_NDK_HOST "windows" CACHE STRING "NDK host 目录名")
+    set(VG_ANDROID_TOOLCHAIN_PREFIX "arm-linux-androideabi" CACHE STRING "NDK toolchain 前缀")
+    set(VG_ANDROID_TOOL_PREFIX "arm-linux-androideabi" CACHE STRING "NDK 目标工具前缀")
+    set(VG_ANDROID_TOOLCHAIN_VERSION "4.9" CACHE STRING "NDK GCC 版本")
+    set(VG_ANDROID_STDCPP_PATH
+        "${VG_ANDROID_NDK_ROOT}/sources/cxx-stl/gnu-libstdc++/${VG_ANDROID_TOOLCHAIN_VERSION}/libs/${VG_ANDROID_ABI}/libgnustl_shared.so"
+        CACHE FILEPATH "libgnustl_shared.so 路径")
+    set(VG_ANDROID_SDK_BUILD_TOOLS "$ENV{ANDROID_SDK_BUILD_TOOLS_REVISION}" CACHE STRING "SDK build-tools 版本")
+    set(VG_ANDROID_SDK_PLATFORM "" CACHE STRING "SDK platform 版本(留空则自动取最高)")
+    option(VG_ANDROID_USE_GRADLE "使用 gradle 打包(Qt5.11 默认用 ant)" OFF)
+    option(VG_ANDROID_BUILD_APK "把 apk 目标挂到 ALL, 每次构建都生成 APK" ON)
+
+    # --- 定位 androiddeployqt (与当前 Qt 同目录) ---
+    if(TARGET Qt5::qmake)
+        get_target_property(_vg_qmake Qt5::qmake IMPORTED_LOCATION)
+        get_filename_component(_vg_qt_bin_dir "${_vg_qmake}" DIRECTORY)
+        get_filename_component(_vg_qt_prefix "${_vg_qt_bin_dir}" DIRECTORY)
+    endif()
+    find_program(VG_ANDROIDDEPLOYQT_EXECUTABLE androiddeployqt HINTS "${_vg_qt_bin_dir}")
+
+    set(VG_ANDROID_PACKAGE_DIR ${CMAKE_CURRENT_BINARY_DIR}/android-package)
+    set(VG_ANDROID_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR}/android-build)
+    set(_vg_deploy_json ${CMAKE_CURRENT_BINARY_DIR}/android-libVGPlantViewerMain-$<CONFIG>.json)
+
+    if(NOT VG_ANDROID_NDK_ROOT OR NOT VG_ANDROID_SDK_ROOT)
+        message(WARNING "Android 打包缺少路径: 请设置环境变量 ANDROID_NDK_ROOT, "
+                        "以及缓存变量 VG_ANDROID_SDK_ROOT / VG_ANDROID_JDK_ROOT")
+    endif()
+
+    if(NOT VG_ANDROIDDEPLOYQT_EXECUTABLE)
+        message(WARNING "未找到 androiddeployqt (应位于 ${_vg_qt_bin_dir}), 无法生成 APK")
+    else()
+        # 生成 androiddeployqt 所需的部署描述文件
+        file(GENERATE OUTPUT ${_vg_deploy_json} CONTENT
+"{
+    \"description\": \"Generated by CMake for libVGPlantViewerMain.so\",
+    \"qt\": \"${_vg_qt_prefix}\",
+    \"sdk\": \"${VG_ANDROID_SDK_ROOT}\",
+    \"sdkBuildToolsRevision\": \"${VG_ANDROID_SDK_BUILD_TOOLS}\",
+    \"ndk\": \"${VG_ANDROID_NDK_ROOT}\",
+    \"toolchain-prefix\": \"${VG_ANDROID_TOOLCHAIN_PREFIX}\",
+    \"tool-prefix\": \"${VG_ANDROID_TOOL_PREFIX}\",
+    \"toolchain-version\": \"${VG_ANDROID_TOOLCHAIN_VERSION}\",
+    \"ndk-host\": \"${VG_ANDROID_NDK_HOST}\",
+    \"target-architecture\": \"${VG_ANDROID_ABI}\",
+    \"application-binary\": \"$<TARGET_FILE:VGPlantViewerMain>\",
+    \"android-package-source-directory\": \"${VG_ANDROID_PACKAGE_DIR}\",
+    \"qml-root-path\": \"\",
+    \"stdcpp-path\": \"${VG_ANDROID_STDCPP_PATH}\"
+}
+")
+
+        # androiddeployqt 可选参数
+        set(_vg_deploy_args)
+        if(VG_ANDROID_SDK_PLATFORM)
+            list(APPEND _vg_deploy_args --android-platform ${VG_ANDROID_SDK_PLATFORM})
+        endif()
+        if(VG_ANDROID_JDK_ROOT)
+            list(APPEND _vg_deploy_args --jdk ${VG_ANDROID_JDK_ROOT})
+        endif()
+        if(VG_ANDROID_USE_GRADLE)
+            list(APPEND _vg_deploy_args --gradle)
+        endif()
+
+        set(_vg_apk_all)
+        if(VG_ANDROID_BUILD_APK)
+            set(_vg_apk_all ALL)
+        endif()
+
+        # 准备 android 包源目录: 清单/res/src + .pro 中 INSTALLS 的资源文件
+        #   xml.files=UavParamsAndEvents.xml  xml.path=/assets/res
+        #   lng.files=VigaApp.qm              lng.path=/assets/lng
+        add_custom_target(apk ${_vg_apk_all}
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                    ${CMAKE_CURRENT_SOURCE_DIR}/android ${VG_ANDROID_PACKAGE_DIR}
+            COMMAND ${CMAKE_COMMAND} -E make_directory
+                    ${VG_ANDROID_PACKAGE_DIR}/assets/res ${VG_ANDROID_PACKAGE_DIR}/assets/lng
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${CMAKE_CURRENT_SOURCE_DIR}/UavParamsAndEvents.xml
+                    ${VG_ANDROID_PACKAGE_DIR}/assets/res/UavParamsAndEvents.xml
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${CMAKE_CURRENT_SOURCE_DIR}/VigaApp.qm
+                    ${VG_ANDROID_PACKAGE_DIR}/assets/lng/VigaApp.qm
+            COMMAND ${VG_ANDROIDDEPLOYQT_EXECUTABLE}
+                    --input ${_vg_deploy_json}
+                    --output ${VG_ANDROID_BUILD_DIR}
+                    ${_vg_deploy_args}
+            DEPENDS VGPlantViewerMain
+            WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+            COMMENT "生成 Android APK (androiddeployqt)"
+            VERBATIM
+        )
+    endif()
+endif()

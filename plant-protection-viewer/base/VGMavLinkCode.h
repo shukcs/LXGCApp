@@ -37,10 +37,14 @@
 class MissionItem;
 class QVariant;
 class QGeoCoordinate;
+#ifdef _WIN32
 typedef struct __mavlink_message mavlink_message_t;
 typedef enum MAV_RESULT MAV_RESULT;
 typedef enum MAV_CMD MAV_CMD;
 typedef enum MAV_MISSION_TYPE MAV_MISSION_TYPE;
+#else
+#include "mavlink.h"
+#endif
 
 namespace VGMavLinkCode {
     uint32_t GetFlightModeByString(const QString &mode); 

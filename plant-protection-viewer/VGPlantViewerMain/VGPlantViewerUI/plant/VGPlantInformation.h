@@ -1,16 +1,16 @@
-﻿#ifndef __VGMYPLANEINFORMATION_H__
-#define __VGMYPLANEINFORMATION_H__
+﻿#ifndef __VGPLANEINFORMATION_H__
+#define __VGPLANEINFORMATION_H__
 
 #include <QObject>
 #include <QGeoCoordinate>
 #include <QDateTime>
 #include <MapAbstractItem.h>
+#include <VGVehicle.h>
 
 #define Imitation_Mode      "MPC_ALT_MODE"
 #define Imitation_Precision "MPC_Z_P"
 #define SPS_Permision       "COM_ARM_SPS"
 #define QX_UserSdk          "RTCM_SOURCE"
-class VGVehicle;
 class VGMissionPlan;
 class VGVehicleMission;
 class VGCoordinate;
@@ -22,9 +22,6 @@ class VGSupportPolyline;
 class VGBlock;
 class ParamtersModel;
 class QAbstractItemModel;
-typedef struct __mavlink_message mavlink_message_t;
-typedef enum MAV_DATA_STREAM MAV_DATA_STREAM;
-typedef enum MAV_CMD MAV_CMD;
 class VGPlantInformation : public MapAbstractItem
 {
     Q_OBJECT
@@ -399,4 +396,4 @@ private:
     int                     m_idTimer;
 };
 
-#endif // VGMYPLANEINFORMATION_H
+#endif // VGPLANEINFORMATION_H

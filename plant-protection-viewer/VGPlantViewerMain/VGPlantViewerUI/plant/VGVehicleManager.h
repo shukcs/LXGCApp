@@ -48,7 +48,7 @@ private slots:
     void onNewMissionItemsAvailable(bool b, MAV_MISSION_TYPE tp);
     void onSysAvalibleChange(bool b);
     void onModeChanged(const QString &mode);
-    void onMavCommandResult(MAV_CMD cmd, bool res);
+    void onMavCommandResult(int cmd, bool res);
     void onMissionPrcs(double par, bool b);
     void onSyschFinish(bool error);
     void onSysStatus(uint8_t st);

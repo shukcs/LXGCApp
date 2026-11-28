@@ -132,7 +132,7 @@ void SerialPortInfo::_loadJsonData()
     if (!boardInfo.isArray())
         return;
 
-    for (auto &itr : boardInfo.toArray())
+    for (const auto &itr : boardInfo.toArray())
     {
         auto item = itr.toObject();
         BoardInfo_t boardInfo;
@@ -146,7 +146,7 @@ void SerialPortInfo::_loadJsonData()
     if (!adapt->isArray())
         return;
 
-    for (auto &itr : adapt->toArray())
+    for (const auto &itr : adapt->toArray())
     {
         auto item = itr.toObject();
         BoardRegExpApapt_t regApapt;

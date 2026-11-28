@@ -873,7 +873,7 @@ void VGVehicle::_handleCommandAck(const mavlink_message_t& message)
     MAV_RESULT result = MAV_RESULT_ACCEPTED;
     if (VGMavLinkCode::DecodeCommandAck(message, cmd, result))
     {
-        emit mavCommandResult((MAV_CMD)cmd, result == MAV_RESULT_ACCEPTED);
+        emit mavCommandResult(cmd, result == MAV_RESULT_ACCEPTED);
         if (m_mavCommandQueue.size() > 0)
             m_mavCommandQueue.removeFirst();
 

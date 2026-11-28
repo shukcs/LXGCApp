@@ -10,6 +10,7 @@
 #include <QVector3D>
 #include <QDateTime>
 #include <QThread>
+#include <QMutex>
 #include "VGApplication.h"
 #include "ParametersMgr.h"
 #include "VGPlantInformation.h"

@@ -13,7 +13,6 @@
 #include <QVariant>
 
 typedef struct __mavlink_message mavlink_message_t;
-typedef enum MAV_CMD MAV_CMD;
 class VGPlantInformation;
 class CalWorkerThread;
 class VGVehicle;
@@ -29,6 +28,7 @@ class AcceleratMeterCal : public QObject
     Q_PROPERTY(bool canStart READ CanStart NOTIFY canStartChanged)
     Q_PROPERTY(bool canFinish READ CanFinish NOTIFY canFinishChanged)
     Q_PROPERTY(bool canCancel READ CanCancel NOTIFY canCancelChanged)
+    Q_PROPERTY(bool detectAll READ IsDetectAll NOTIFY detectAllChanged)
 public:
     enum CalStep {
         Step_Start,
@@ -50,20 +50,21 @@ protected:
     bool CanStart()const;
     bool CanFinish()const;
     bool CanCancel()const;
+    bool IsDetectAll()const;
 signals:
     void canStartChanged();
     void canFinishChanged();
     void canCancelChanged();
+    void detectAllChanged();
 private:
     void _handleMavlinkRawImu(const mavlink_message_t &message);
-    void _handleCommandAck(MAV_CMD command, bool bSuc);
+    void _handleCommandAck(int cmd, bool bSuc);
 private:
     void _stopCalibration();
     void _setSensorTransmissionSpeed(bool fast);
 private:
     VGPlantInformation  *m_vehicle;
     QAccCalStatModel    *m_statModel;
-    QVariant            m_rgSavedAccMetParams[3][6];
     int64_t             m_stillDetectTime = 0;
     bool                m_bStart = false;
     bool                m_bDetect = false;

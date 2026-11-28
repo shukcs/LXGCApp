@@ -6,10 +6,12 @@ import QtQuick.Controls.Styles 1.4
 ComboBox {
     id: root
     property alias colText: txtItem.color
+    property color colBorder: "transparent"
 
     clip:           true
-    implicitHeight: contentItem.contentHeight*1.5
-    implicitWidth:  txtItem.contentWidth + implicitHeight + 2
+    implicitHeight: txtItem.contentHeight*1.5
+    implicitWidth:  txtItem.contentWidth + implicitHeight + 4
+    font:   vgMainPage.littleFont()
     indicator:  Rectangle{
         anchors {right: root.right; rightMargin: 1; verticalCenter: root.verticalCenter}
         height: root.height-2
@@ -43,12 +45,15 @@ ComboBox {
         }
     }
     background: Rectangle {
+        id: box
+        border {width: 1; color: colBorder}
         implicitWidth: root.width-2
         implicitHeight: root.height-2
         color: root.pressed ? "lightgray" : "white"
         radius: 2
     }
     delegate: ItemDelegate{
+        id: dlgt
         width: root.width-2
         height: txt.contentHeight + 4
         contentItem: Text {
@@ -56,13 +61,19 @@ ComboBox {
             anchors.centerIn:       parent.centerIn
             width:                  parent.width
             text:                   modelData
-            color:                  colText
+            color:                  (root.currentIndex===index||dlgt.highlighted) ? "white" : colText
             font:                   root.font
             elide:                  Text.ElideMiddle
             verticalAlignment:      Text.AlignVCenter
-            horizontalAlignment:    Text.AlignHCenter
+            horizontalAlignment:    Text.AlignLeft
         }
         highlighted: root.highlightedIndex === index
+        background: Rectangle {
+            implicitWidth: dlgt.width
+            implicitHeight: dlgt.height
+            opacity: enabled ? 1 : 0.3
+            color: (root.currentIndex===index||dlgt.highlighted) ? "darkBlue" : "transparent"
+        }
     }
     contentItem: Text {
         id:             txtItem
@@ -70,7 +81,7 @@ ComboBox {
         font:           root.font
         width:          root.width-indicator.width-2
         anchors.right:   root.indicator.left
-        color:          "#595959"
+        color:          "#191919"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

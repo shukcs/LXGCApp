@@ -93,7 +93,7 @@ Rectangle{
                     anchors.left: nextYear.right
                     anchors.leftMargin: 15
                     //text: the_calendar.selectedDate.getFullYear()+qsTr('年')
-                    text:control.visibleYear+qsTr('年')
+                    text:control.visibleYear+qsTr("year") //年
                     //elide: Text.ElideRight
                     horizontalAlignment: Text.AlignLeft
                     font.pixelSize: 14
@@ -157,7 +157,7 @@ Rectangle{
                     id: labelMonth
                     anchors {verticalCenter: parent.verticalCenter; right: prevMonth.left; rightMargin: 15}
                     ///注意Date原本的月份是0开始
-                    text: (control.visibleMonth+1)+qsTr('月')
+                    text: (control.visibleMonth+1)+qsTr("month") //月
                     ///elide: Text.ElideRight
                     horizontalAlignment: Text.AlignRight
                     font.pixelSize: 14

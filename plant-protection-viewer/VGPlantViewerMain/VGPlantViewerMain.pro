@@ -65,11 +65,14 @@ SOURCES += main.cpp \
     srcload/VGIconEngine.cpp \
     srcload/VGImageProvider.cpp \
     ../base/logHelper.cpp \
+    ../base/JQChecksum.cpp \
     ../base/VGGlobalFun.cpp \
     ../base/VGMavLinkCode.cpp \
     ../base/ParameterLimit.cpp \
     ../base/ParametersMgr.cpp \
-    ../base/APMCompassCal.cpp
+    ../base/APMCompassCal.cpp \
+    ../base/AcceleratMeterCal.cpp \
+    ../base/SensorsMgr.cpp
 
 RESOURCES += VGPlantViewer.qrc
 
@@ -83,11 +86,14 @@ HEADERS += \
     srcload/VGImageProvider.h \
     ../base/VGMavLinkCode.h \
     ../base/logHelper.h \
+    ../base/JQChecksum.h \
     ../base/QLog.h \
     ../base/VGGlobalFun.h \
     ../base/ParameterLimit.h \
     ../base/ParametersMgr.h \
-    ../base/APMCompassCal.h
+    ../base/APMCompassCal.h \
+    ../base/AcceleratMeterCal.h \
+    ../base/SensorsMgr.h
     
 AndroidBuild {
     OTHER_FILES += \

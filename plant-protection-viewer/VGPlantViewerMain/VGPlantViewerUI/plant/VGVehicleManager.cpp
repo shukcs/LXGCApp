@@ -239,7 +239,7 @@ void VGVehicleManager::onModeChanged(const QString &mode)
         plant->ChangeFlightMode(mode);
 }
 
-void VGVehicleManager::onMavCommandResult(MAV_CMD cmd, bool res)
+void VGVehicleManager::onMavCommandResult(int cmd, bool res)
 {
     if (auto v = qobject_cast<VGVehicle*>(sender()))
     {
