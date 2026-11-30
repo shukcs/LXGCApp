@@ -113,10 +113,25 @@ Rectangle {
                         width: 220
                         text: idText+" ("+valType+")"
                     }
+                    function setParamID(id){
+                        reptDsc.model = parameters.getDscribes(id)
+                        rowLst.idParam = id
+                        rowLst.curIndex = plantManager.getParamIndex(id)
+                        reptDsc.visible = !parameters.isScope(id)
+                    }
+                    VGComboBox {
+                        id:      reptDsc
+                        width: 150
+                        visible: !parameters.isScope(idText)
+                        model:  parameters.getDscribes(idText)
+                        currentIndex:   plantManager.getParamIndex(idText)
+                        onCurrentTextChanged: plantManager.setParameterIndex(idText, currentIndex)
+                    }
                     VGTextField {
-                        anchors {verticalCenter: parent.verticalCenter}
+                        visible: !reptDsc.visible
                         width: 150
                         bBorder: true
+                        inputMethodHints:   Qt.ImhPreferNumbers
                         text: "Float"===valType ? object.toFixed(6) : object
                         validator:  "Float"===valType ? valDouble : valInt
                         onEditingFinished: plantManager.setParameter(idText, text)

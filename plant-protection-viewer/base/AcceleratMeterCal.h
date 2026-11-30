@@ -11,6 +11,7 @@
 
 #include <QObject>
 #include <QVariant>
+#include "SensorsMgr.h"
 
 typedef struct __mavlink_message mavlink_message_t;
 class VGPlantInformation;
@@ -21,44 +22,30 @@ class QAbstractItemModel;
 class QAccCalStatModel;
 // Used to calibrate APM Stack compass by simulating PX4 Flight Stack firmware compass cal
 // on the ground station side of things.
-class AcceleratMeterCal : public QObject
+class AcceleratMeterCal : public AbstactSonserCal
 {
     Q_OBJECT
-    Q_ENUMS(CalStep)
-    Q_PROPERTY(bool canStart READ CanStart NOTIFY canStartChanged)
-    Q_PROPERTY(bool canFinish READ CanFinish NOTIFY canFinishChanged)
-    Q_PROPERTY(bool canCancel READ CanCancel NOTIFY canCancelChanged)
     Q_PROPERTY(bool detectAll READ IsDetectAll NOTIFY detectAllChanged)
-public:
-    enum CalStep {
-        Step_Start,
-        Step_WaitNext,
-        Step_Next,
-        Step_Finish,
-        Step_Cancle,
-    };
 public:
     AcceleratMeterCal(SensorsMgr *p=nullptr);
     ~AcceleratMeterCal();
 
-    void startCalibration(VGPlantInformation *v);
+    void startCalibration(VGPlantInformation *v)override;
+    void cancelCalibration()override;
     void stopCalibration(void);
-    void cancelCalibration(void);
+    void DoNext();
     QAbstractItemModel *GetStatModel()const;
 protected:
     void prcsMavlink(VGVehicle *v, const mavlink_message_t &message);
-    bool CanStart()const;
-    bool CanFinish()const;
-    bool CanCancel()const;
+    bool CanStart()const override;
+    bool CanFinish()const override;
+    bool CanCancel()const override;
+    bool CanNext()const override;
     bool IsDetectAll()const;
-signals:
-    void canStartChanged();
-    void canFinishChanged();
-    void canCancelChanged();
-    void detectAllChanged();
 private:
     void _handleMavlinkRawImu(const mavlink_message_t &message);
     void _handleCommandAck(int cmd, bool bSuc);
+    void _handleCommand(const mavlink_message_t &message);
 private:
     void _stopCalibration();
     void _setSensorTransmissionSpeed(bool fast);
@@ -68,6 +55,7 @@ private:
     int64_t             m_stillDetectTime = 0;
     bool                m_bStart = false;
     bool                m_bDetect = false;
+    bool                m_bNext = false;
     int16_t             m_lastX = 0;
     int16_t             m_lastY = 0;
     int16_t             m_lastZ = 0;

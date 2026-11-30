@@ -8,9 +8,9 @@
 class SensorCalModel : public QAbstractListModel
 {
     struct SensorCalStruct {
-        QObject *cal;
+        AbstactSonserCal *cal;
         SensorsMgr::SensorType type;
-        SensorCalStruct(QObject *c=nullptr, SensorsMgr::SensorType t=SensorsMgr::Sensor_AcceleratMeter) :  cal(c), type(t) {}
+        SensorCalStruct(AbstactSonserCal *c=nullptr, SensorsMgr::SensorType t=SensorsMgr::Sensor_AcceleratMeter) :  cal(c), type(t) {}
     };
 public:
     SensorCalModel(SensorsMgr *parent = nullptr) : QAbstractListModel(parent)
@@ -30,7 +30,7 @@ protected:
         if (Qt::DisplayRole == role)
             return SensorsMgr::allSensors().value(m_cals[index.row()].type);
         else if (Qt::UserRole + 1 == role)
-            return QVariant::fromValue(m_cals[index.row()].cal);
+            return QVariant::fromValue((QObject*)m_cals[index.row()].cal);
         else if (Qt::UserRole + 2 == role)
             return m_cals[index.row()].type;
         return QVariant();
@@ -75,61 +75,53 @@ AcceleratMeterCal *SensorsMgr::GetAcceleratMeterCal()const
 void SensorsMgr::startCalibration(uint8_t ss)
 {
     auto vh = qvgApp->plantManager()->GetCurrentPlant();
-    if (vh == nullptr)
+    auto c = vh ? curCalibrate() : nullptr;
+    if (!c)
         return;
 
-    if (Sensor_AcceleratMeter == ss)
-    {
-        if (auto s = GetAcceleratMeterCal())
-            s->startCalibration(vh);
-    }
+    c->startCalibration(vh);
+    emit snsCalChanged();
 }
 
 void SensorsMgr::doNext()
 {
-    if (m_curCalName.isEmpty())
+    auto vh = qvgApp->plantManager()->GetCurrentPlant();
+    auto c = vh ? curCalibrate() : nullptr;
+    if (!c)
         return;
 
-    for (auto &itr : m_SensorCals->m_cals)
-    {
-        if (itr.type == allSensors().key(m_curCalName, Sensor_Num))
-        {
-            if (auto s = SensorsMgr::Sensor_Compass == itr.type ? (APMCompassCal*)itr.cal : nullptr)
-                s;
-        }
-    }
+    if (auto s = qobject_cast<AcceleratMeterCal*>(c))
+        s->DoNext();
+    else if (auto s = qobject_cast<APMCompassCal*>(c))
+        s;
 }
 
 void SensorsMgr::stopCalibration()
 {
-    if (m_curCalName.isEmpty())
+    auto vh = qvgApp->plantManager()->GetCurrentPlant();
+    auto c = vh ? curCalibrate() : nullptr;
+    if (!c)
         return;
-    for (auto &itr : m_SensorCals->m_cals)
-    {
-        if (itr.type == allSensors().key(m_curCalName, Sensor_Num))
-        {
-            if (auto s = SensorsMgr::Sensor_AcceleratMeter == itr.type ? (AcceleratMeterCal*)itr.cal : nullptr)
-                s->stopCalibration();
-            else if (auto s = SensorsMgr::Sensor_Compass == itr.type ? (APMCompassCal*)itr.cal : nullptr)
-                s;
-        }
-    }
+
+    if (auto s = qobject_cast<AcceleratMeterCal*>(c))
+        s->stopCalibration();
+    else if (auto s = qobject_cast<APMCompassCal*>(c))
+        s;
+    emit snsCalChanged();
 }
 
 void SensorsMgr::cancelCalibration()
 {
-    if (m_curCalName.isEmpty())
+    auto vh = qvgApp->plantManager()->GetCurrentPlant();
+    auto c = vh ? curCalibrate() : nullptr;
+    if (!c)
         return;
-    for (auto &itr : m_SensorCals->m_cals)
-    {
-        if (itr.type == allSensors().key(m_curCalName, Sensor_Num))
-        {
-            if (auto s = SensorsMgr::Sensor_AcceleratMeter == itr.type ? (AcceleratMeterCal*)itr.cal : nullptr)
-                s->cancelCalibration();
-            else if (auto s = SensorsMgr::Sensor_Compass == itr.type ? (APMCompassCal*)itr.cal : nullptr)
-                s;
-        }
-    }
+
+    if (auto s = qobject_cast<AcceleratMeterCal*>(c))
+        s->cancelCalibration();
+    else if (auto s = qobject_cast<APMCompassCal*>(c))
+        s->cancelCalibration();
+    emit snsCalChanged();
 }
 
 QString SensorsMgr::GetCurSensorCal() const
@@ -150,6 +142,28 @@ QAbstractItemModel *SensorsMgr::GetAccCalStatModel() const
 {
     if (auto sc = GetAcceleratMeterCal())
         return sc->GetStatModel();
+    return nullptr;
+}
+
+bool SensorsMgr::IsSnsCal() const
+{
+    if (auto c = curCalibrate())
+        return !c->CanStart();
+
+    return false;
+}
+
+AbstactSonserCal *SensorsMgr::curCalibrate() const
+{
+    auto curTpe = allSensors().key(m_curCalName, Sensor_Num);
+    if (curTpe >= Sensor_Num)
+        return nullptr;
+
+    for (auto &itr : m_SensorCals->m_cals)
+    {
+        if (itr.type == curTpe)
+            return itr.cal;
+    }
     return nullptr;
 }
 

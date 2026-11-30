@@ -22,10 +22,10 @@ static const char *rgCompassParams[3][6] = {
 class QAccCalStatModel : public QAbstractListModel
 {
     struct CalStruct {
-        QString     icName;
-        QColor      boardCol;
         short       oriente;
         uint16_t    stat; ///0:初始状态; 1:加标校验过; 2:完成
+        QString     icName;
+        QColor      boardCol;
         CalStruct(const QString &ic = QString(), detect_orientation_return o = DETECT_ORIENTATION_TAIL_DOWN, QColor c=Qt::transparent)
             : icName(ic), boardCol(c), oriente(o), stat(0) {}
     };
@@ -48,39 +48,8 @@ public:
             itr.boardCol = bFinish ? QColor("#01ef0f") : Qt::transparent;
             itr.stat = bFinish ? 2 : 0;
         }
+        m_curSide = DETECT_ORIENTATION_ERROR;
         emit dataChanged(index(0), index(5));
-    }
-    void SetStat(AcceleratMeterCal::CalStep st, detect_orientation_return o=DETECT_ORIENTATION_RIGHTSIDE_UP)
-    {
-        if (!CanDo(st))
-            return;
-
-        auto itr = orientStruct(o);
-        switch (st)
-        {
-        case AcceleratMeterCal::Step_Start:
-            Reset();
-            break;
-        case AcceleratMeterCal::Step_WaitNext:
-            if (itr != m_cals.end() && itr->stat < 1)
-            {
-                itr->stat = 1;
-                itr->boardCol = QColor("#ff9f00");
-                auto idx = itr - m_cals.begin();
-                emit dataChanged(index(idx), index(idx));
-                ((AcceleratMeterCal*)parent())->canStartChanged();
-                ((AcceleratMeterCal*)parent())->canCancelChanged();
-            }
-            break;
-        case AcceleratMeterCal::Step_Next:
-            break;
-        case AcceleratMeterCal::Step_Finish:
-            Reset(true); break;
-        case AcceleratMeterCal::Step_Cancle:
-            Reset(); break;
-        default:
-            break;
-        }
     }
     bool CanDo(AcceleratMeterCal::CalStep st)const
     {
@@ -95,7 +64,7 @@ public:
         case AcceleratMeterCal::Step_Finish:
             for (auto &itr : m_cals)
             {
-                if (itr.stat != 1) return false;
+                if (itr.stat != 2) return false;
             }
             return true;
         case AcceleratMeterCal::Step_Cancle:
@@ -109,7 +78,55 @@ public:
         }
         return false;
     }
+    void SetCurSide(detect_orientation_return sd)
+    {
+        if (sd == m_curSide)
+            return;
+        auto itr = orientStruct(m_curSide);
+        if (itr != m_cals.end() && itr->stat<2)
+        {
+            itr->boardCol = itr->stat==1 ? QColor("#ff9f00") : Qt::transparent;
+            auto idx = itr - m_cals.begin();
+            emit dataChanged(index(idx), index(idx));
+        }
+        m_curSide = sd;
+        itr = orientStruct(m_curSide);
+        if (itr != m_cals.end() && itr->stat < 2)
+        {
+            itr->stat = 1;
+            itr->boardCol = QColor("#ffff00");
+            auto idx = itr - m_cals.begin();
+            emit dataChanged(index(idx), index(idx));
+        }
+        ((AcceleratMeterCal*)parent())->canNextChanged();
+        ((AcceleratMeterCal*)parent())->canCancelChanged();
+    }
+    bool IsCurOK()const
+    {
+        auto itr = orientStruct(m_curSide);
+        return itr != m_cals.end() && itr->stat == 1;
+    }
+    void Next()
+    {
+        auto itr = orientStruct(m_curSide);
+        if (itr == m_cals.end()) return;
+        itr->stat = 2;
+        itr->boardCol = QColor("#01ef0f");
+        auto idx = itr - m_cals.begin();
+        emit dataChanged(index(idx), index(idx));
+        ((AcceleratMeterCal*)parent())->canNextChanged();
+        ((AcceleratMeterCal*)parent())->canFinishChanged();
+    }
 protected:
+    QVector<CalStruct>::const_iterator orientStruct(detect_orientation_return oi)const
+    {
+        for (auto itr = m_cals.begin(); itr != m_cals.end(); ++itr)
+        {
+            if (itr->oriente == oi)
+                return itr;
+        }
+        return m_cals.end();
+    }
     QVector<CalStruct>::iterator orientStruct(detect_orientation_return oi)
     {
         for (auto itr = m_cals.begin(); itr != m_cals.end(); ++itr)
@@ -142,13 +159,13 @@ protected:
         return hash;
     }
 private:
-    friend class SensorsMgr;
     QVector<CalStruct> m_cals;
+    detect_orientation_return  m_curSide = DETECT_ORIENTATION_ERROR;
 };
 /*****************************************************************************************
 *AcceleratMeterCal
 *****************************************************************************************/
-AcceleratMeterCal::AcceleratMeterCal(SensorsMgr *p) : QObject(p)
+AcceleratMeterCal::AcceleratMeterCal(SensorsMgr *p) : AbstactSonserCal(p)
 , m_vehicle(nullptr), m_statModel(new QAccCalStatModel(this))
 {
     connect(this, &AcceleratMeterCal::canCancelChanged, this, &AcceleratMeterCal::detectAllChanged);
@@ -176,7 +193,7 @@ void AcceleratMeterCal::startCalibration(VGPlantInformation *v)
     if (m_vehicle)
         m_vehicle->sendCommand(MAV_CMD_PREFLIGHT_CALIBRATION, 0, 0, 0, 0, 1);
 
-    m_statModel->SetStat(Step_Start);
+    m_statModel->Reset();
     emit canStartChanged();
     emit canCancelChanged();
 }
@@ -184,19 +201,33 @@ void AcceleratMeterCal::startCalibration(VGPlantInformation *v)
 void AcceleratMeterCal::stopCalibration(void)
 {
     _stopCalibration();
-    m_statModel->SetStat(Step_Finish);
+    for (size_t i = 0; i < 3; i++)
+    {
+        for (size_t i = 0; i < 6; i++)
+        {
+            rgCompassParams;
+        }
+    }
+    m_statModel->Reset(true);
     emit canStartChanged();
     emit canFinishChanged();
     emit canCancelChanged();
+    emit canNextChanged();
 }
 
 void AcceleratMeterCal::cancelCalibration(void)
 {
     _stopCalibration();
-    m_statModel->SetStat(Step_Cancle);
+    m_statModel->Reset();
     emit canStartChanged();
     emit canFinishChanged();
     emit canCancelChanged();
+    emit canNextChanged();
+}
+
+void AcceleratMeterCal::DoNext()
+{
+    m_bNext = true;
 }
 
 QAbstractItemModel *AcceleratMeterCal::GetStatModel() const
@@ -210,6 +241,9 @@ void AcceleratMeterCal::prcsMavlink(VGVehicle *v, const mavlink_message_t &messa
     {
     case MAVLINK_MSG_ID_RAW_IMU:
         _handleMavlinkRawImu(message); break;
+    case MAVLINK_MSG_ID_COMMAND_LONG:
+    case MAVLINK_MSG_ID_COMMAND_INT:
+        _handleCommand(message); break;
     default:
         break;
     }
@@ -230,6 +264,11 @@ bool AcceleratMeterCal::CanCancel() const
     return m_bStart && m_statModel->CanDo(Step_Cancle);
 }
 
+bool AcceleratMeterCal::CanNext() const
+{
+    return m_bStart && m_statModel->IsCurOK();
+}
+
 bool AcceleratMeterCal::IsDetectAll() const
 {
     return m_bStart && m_statModel->CanDo(Step_Finish);
@@ -237,7 +276,11 @@ bool AcceleratMeterCal::IsDetectAll() const
 
 void AcceleratMeterCal::_handleMavlinkRawImu(const mavlink_message_t &message)
 {
-    if (!m_bDetect) return;
+    if (!m_bDetect)
+    {
+        m_statModel->SetCurSide(DETECT_ORIENTATION_ERROR);
+        return;
+    }
 
     mavlink_raw_imu_t copyLastRawImu;
     mavlink_msg_raw_imu_decode(&message, &copyLastRawImu);
@@ -260,23 +303,27 @@ void AcceleratMeterCal::_handleMavlinkRawImu(const mavlink_message_t &message)
         m_stillDetectTime = ms;
     }
 
-    if (!bCheckOrient) return;
+    if (!bCheckOrient)
+    {
+        m_statModel->SetCurSide(DETECT_ORIENTATION_ERROR);
+        return;
+    }
 
 #define rawImuOneG  800
 #define rawImuNoGThreshold  200
     bool bCanFinish = m_statModel->CanDo(Step_Finish);
     if (m_lastX > rawImuOneG && abs(m_lastY) < rawImuNoGThreshold && abs(m_lastZ) < rawImuNoGThreshold)
-        m_statModel->SetStat(Step_WaitNext, DETECT_ORIENTATION_TAIL_DOWN);        // [ g, 0, 0 ]
+        m_statModel->SetCurSide(DETECT_ORIENTATION_TAIL_DOWN);        // [ g, 0, 0 ]
     else if (m_lastX < -rawImuOneG && abs(m_lastY) < rawImuNoGThreshold && abs(m_lastZ) < rawImuNoGThreshold)
-        m_statModel->SetStat(Step_WaitNext, DETECT_ORIENTATION_NOSE_DOWN);        // [ -g, 0, 0 ]
+        m_statModel->SetCurSide(DETECT_ORIENTATION_NOSE_DOWN);        // [ -g, 0, 0 ]
     else if (m_lastY > rawImuOneG && abs(m_lastX) < rawImuNoGThreshold && abs(m_lastZ) < rawImuNoGThreshold) 
-        m_statModel->SetStat(Step_WaitNext, DETECT_ORIENTATION_LEFT);        // [ 0, g, 0 ]
+        m_statModel->SetCurSide(DETECT_ORIENTATION_LEFT);        // [ 0, g, 0 ]
     else if (m_lastY < -rawImuOneG && abs(m_lastX) < rawImuNoGThreshold && abs(m_lastZ) < rawImuNoGThreshold)
-        m_statModel->SetStat(Step_WaitNext, DETECT_ORIENTATION_RIGHT);        // [ 0, -g, 0 ]
+        m_statModel->SetCurSide(DETECT_ORIENTATION_RIGHT);        // [ 0, -g, 0 ]
     else if (m_lastZ > rawImuOneG && abs(m_lastX) < rawImuNoGThreshold && abs(m_lastY) < rawImuNoGThreshold)
-        m_statModel->SetStat(Step_WaitNext, DETECT_ORIENTATION_UPSIDE_DOWN);        // [ 0, 0, g ]
+        m_statModel->SetCurSide(DETECT_ORIENTATION_UPSIDE_DOWN);        // [ 0, 0, g ]
     else if (m_lastZ < -rawImuOneG && abs(m_lastX) < rawImuNoGThreshold && abs(m_lastY) < rawImuNoGThreshold)
-        m_statModel->SetStat(Step_WaitNext, DETECT_ORIENTATION_RIGHTSIDE_UP) ;        // [ 0, 0, -g ]
+        m_statModel->SetCurSide(DETECT_ORIENTATION_RIGHTSIDE_UP) ;        // [ 0, 0, -g ]
 
     if (bCanFinish != m_statModel->CanDo(Step_Finish))
         emit canFinishChanged();
@@ -290,7 +337,7 @@ void AcceleratMeterCal::_handleCommandAck(int cmd, bool bSuc)
         {
             m_bDetect = true;
         }
-        else if (bSuc && !m_bStart)
+        else if (!m_bStart)
         {
             m_bDetect = false;
             if (auto v = m_vehicle ? m_vehicle->DirectLink() : nullptr)
@@ -300,6 +347,29 @@ void AcceleratMeterCal::_handleCommandAck(int cmd, bool bSuc)
                 m_vehicle = nullptr;
             }
         }
+    }
+}
+
+void AcceleratMeterCal::_handleCommand(const mavlink_message_t &message)
+{
+    if (!m_bNext || !m_vehicle || !m_vehicle->DirectLink())
+        return;
+
+    if (message.msgid == MAVLINK_MSG_ID_COMMAND_INT)
+    {
+        mavlink_command_int_t cmd;
+        mavlink_msg_command_int_decode(&message, &cmd);
+        m_vehicle->DirectLink()->sendMavCommandAck((MAV_CMD)cmd.command, MAV_RESULT_TEMPORARILY_REJECTED);
+        m_statModel->Next();
+        m_bNext = false;
+    }
+    else if (message.msgid == MAVLINK_MSG_ID_COMMAND_LONG)
+    {
+        mavlink_command_long_t cmd;
+        mavlink_msg_command_long_decode(&message, &cmd);
+        m_vehicle->DirectLink()->sendMavCommandAck((MAV_CMD)cmd.command, MAV_RESULT_TEMPORARILY_REJECTED);
+        m_statModel->Next();
+        m_bNext = false;
     }
 }
 

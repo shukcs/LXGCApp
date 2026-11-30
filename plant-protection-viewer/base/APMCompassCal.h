@@ -10,13 +10,14 @@
 #define APMCompassCal_H
 
 #include <QObject>
+#include "SensorsMgr.h"
 
 typedef struct __mavlink_message mavlink_message_t;
 class VGPlantInformation;
 class CalWorkerThread;
 class VGVehicle;
 
-enum detect_orientation_return {
+enum detect_orientation_return : uint8_t {
     DETECT_ORIENTATION_TAIL_DOWN,
     DETECT_ORIENTATION_NOSE_DOWN,
     DETECT_ORIENTATION_LEFT,
@@ -25,20 +26,24 @@ enum detect_orientation_return {
     DETECT_ORIENTATION_RIGHTSIDE_UP,
     DETECT_ORIENTATION_ERROR
 };
-// Used to calibrate APM Stack compass by simulating PX4 Flight Stack firmware compass cal
-// on the ground station side of things.
-class APMCompassCal : public QObject
+
+class APMCompassCal : public AbstactSonserCal
 {
     Q_OBJECT
     
 public:
-    APMCompassCal(QObject *p=nullptr);
+    APMCompassCal(SensorsMgr *p=nullptr);
     ~APMCompassCal();
 
-    void startCalibration(VGPlantInformation *v);
-    void cancelCalibration(void);
+    void startCalibration(VGPlantInformation *v) override;
+    void cancelCalibration(void)override;
 protected:
     void prcsMavlink(VGVehicle *v, const mavlink_message_t &message);
+
+    bool CanStart()const override;
+    bool CanFinish()const override;
+    bool CanCancel()const override;
+    bool CanNext()const override;
 signals:
     void vehicleTextMessage(const QString &, int, const QString &);
 private:

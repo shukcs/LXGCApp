@@ -243,13 +243,25 @@ void ParaLimitAbs::ParseContent(const QDomElement &e)
         tmp = ValueFromString(e.attribute("least"));
         SetLeast(tmp);
     }
-    else
+    else if (!ls.isEmpty())
     {
+        SetScope(false);
         for (const QString &itr : ls.split(";", QString::SkipEmptyParts))
         {
             QStringList ls = itr.split(":", QString::SkipEmptyParts);
             QVariant tmp = ValueFromString(ls.first());
             AddValue(tmp, ls.size() > 1 ? ls.at(1) : QString());
+        }
+    }
+    else
+    {
+        QDomElement eVals = e.firstChildElement("value");
+        while (!eVals.isNull())
+        {
+            SetScope(false);
+            QVariant tmp = ValueFromString(eVals.attribute("code"));
+            AddValue(tmp, eVals.text());
+            eVals = eVals.nextSiblingElement("value");
         }
     }
 }

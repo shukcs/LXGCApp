@@ -8,6 +8,7 @@
 #include <QMetaType>
 
 class QDomElement;
+class QAbstractItemModel;
 class ParaLimitAbs
 {
 public:

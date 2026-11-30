@@ -15,6 +15,7 @@ Rectangle{
     Column {
         id: col
         spacing: 5
+        enabled: sensorsMgr.canStart
         anchors {left: parent.left; leftMargin: 8; top: parent.top; topMargin: 6}
         Repeater {
             model:  sensorsMgr.sensorCals
@@ -73,10 +74,12 @@ Rectangle{
         }
         Label {
             id: comment
+            visible: !sensorsMgr.accCal.canStart
             anchors {right: colBtn.left; rightMargin: 15; bottom: parent.verticalCenter; topMargin: 6}
             width: 200
             wrapMode: Text.WordWrap
-            text: qsTr("Rotate the body to each side as shown in the diagram and wait for each side to display an orange box.")
+            text: sensorsMgr.accCal.detectAll ? qsTr("Each side as shown in the diagram OK, click Finish end calibrate.")
+                       : qsTr("Rotate the body to each side as shown in the diagram and wait for each side to display an orange box.")
         }
         Column {
             id: colBtn
@@ -86,14 +89,18 @@ Rectangle{
             VGTextButton{
                 width:      implicitWidth<colBtn.width ? colBtn.width : implicitWidth
                 strText:    qsTr("Start")
-                bCheck:     sensorsMgr.curCal===strText
                 onBtnClicked: sensorsMgr.startCalibration(sensorTp)
                 enabled: sensorsMgr.accCal.canStart
             }
             VGTextButton{
                 width:      implicitWidth<colBtn.width ? colBtn.width : implicitWidth
+                strText:    qsTr("Next") ///下一步
+                onBtnClicked: sensorsMgr.doNext()
+                enabled: sensorsMgr.accCal.canNext
+            }
+            VGTextButton{
+                width:      implicitWidth<colBtn.width ? colBtn.width : implicitWidth
                 strText:    qsTr("Finish")
-                bCheck:     sensorsMgr.curCal===strText
                 onBtnClicked: sensorsMgr.stopCalibration()
                 enabled: sensorsMgr.accCal.canFinish
             }
@@ -101,7 +108,6 @@ Rectangle{
                 visible:    btnVisible
                 width:      implicitWidth<colBtn.width ? colBtn.width : implicitWidth
                 strText:    qsTr("Cancel")
-                bCheck:     sensorsMgr.curCal===strText
                 onBtnClicked: sensorsMgr.cancelCalibration()
                 enabled: sensorsMgr.accCal.canCancel
             }

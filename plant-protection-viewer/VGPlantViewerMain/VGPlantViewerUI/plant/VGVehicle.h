@@ -91,6 +91,7 @@ public:
 	QString flightMode()const;
     void getParametesList();
     void requestDataStream(MAV_DATA_STREAM tp, uint16_t rate);
+    void sendMavCommandAck(MAV_CMD command, uint16_t rslt);
 protected:
     void timerEvent(QTimerEvent *event);
     void _prcsParameters();

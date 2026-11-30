@@ -128,6 +128,8 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
     case MAVLINK_MSG_ID_PARAM_VALUE:
     case MAVLINK_MSG_ID_XMT_STATUS:
     case MAVLINK_MSG_ID_FPV_STATUS:
+    case MAVLINK_MSG_ID_COMMAND_INT:
+    case MAVLINK_MSG_ID_COMMAND_LONG:
         emit recvMavlink(this, message); return;
     case MAVLINK_MSG_ID_VFR_HUD://HUD速率等
         _handleVfrHud(message); return;
@@ -727,6 +729,27 @@ void VGVehicle::requestDataStream(MAV_DATA_STREAM tp, uint16_t rate)
         &msg,
         &dataStream);
 
+    sendMessageOnLink(link, msg);
+}
+
+void VGVehicle::sendMavCommandAck(MAV_CMD command, uint16_t rslt)
+{
+    LinkInterface *link = priorityLink();
+    if (!link)
+        return;
+
+    auto p = qvgApp->mavLink();
+    mavlink_message_t msg;
+    mavlink_msg_command_ack_pack_chan(p->getSystemId(),
+        p->getComponentId(),
+        link->getMavlinkChannel(),
+        &msg,
+        command,
+        rslt,
+        0,                                      // progress
+        0,                                      // result_param2
+        sysID(),                                // target_system
+        link->targetComponentId());             // target_component);
     sendMessageOnLink(link, msg);
 }
 

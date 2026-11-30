@@ -210,7 +210,7 @@ bool ParametersMgr::isScope(const QString &id) const
     if (ParaLimitAbs *parm = _getParemeterLimit(id))
         return parm->IsScope();
 
-    return false;
+    return true;
 }
 
 QString ParametersMgr::getLeast(const QString &id) const
@@ -331,6 +331,8 @@ void ParametersMgr::parseParameterLimit(const QDomElement &e)
         param = new ParameterU8;
     else if ("int8" == str)
         param = new ParameterI8;
+    else if ("uint8" == str)
+        param = new ParameterU8;
     else if ("int16" == str)
         param = new ParameterI16;
     else if ("uint16" == str)
@@ -353,7 +355,7 @@ ParaLimitAbs *ParametersMgr::_getParemeterLimit(const QString &id, const QString
             if (item && item->GetId() == id)
                 return item;
         }
-        return NULL;
+        return nullptr;
     }
     QMap <QString, QList<ParaLimitAbs*> >::const_iterator itr = m_params.begin();
     for (; itr != m_params.end(); ++itr)
@@ -364,7 +366,7 @@ ParaLimitAbs *ParametersMgr::_getParemeterLimit(const QString &id, const QString
                 return item;
         }
     }
-    return NULL;
+    return nullptr;
 }
 
 void ParametersMgr::_addLabel(const QString &label)

@@ -660,7 +660,7 @@ int CalWorkerThread::sphere_fit_least_squares(const float x[], const float y[], 
 /*****************************************************************************************
 *APMCompassCal
 *****************************************************************************************/
-APMCompassCal::APMCompassCal(QObject *p): QObject(p), _vehicle(nullptr)
+APMCompassCal::APMCompassCal(SensorsMgr *p): AbstactSonserCal(p), _vehicle(nullptr)
 , _calWorkerThread(nullptr)
 {
 }
@@ -745,6 +745,26 @@ void APMCompassCal::prcsMavlink(VGVehicle *v, const mavlink_message_t &message)
     default:
         break;
     }
+}
+
+bool APMCompassCal::CanStart() const
+{
+    return !_calWorkerThread->isRunning();
+}
+
+bool APMCompassCal::CanFinish() const
+{
+    return true;
+}
+
+bool APMCompassCal::CanCancel() const
+{
+    return !_calWorkerThread->isRunning();
+}
+
+bool APMCompassCal::CanNext() const
+{
+    return true;
 }
 
 void APMCompassCal::_handleMavlinkRawImu(const mavlink_message_t &message)
