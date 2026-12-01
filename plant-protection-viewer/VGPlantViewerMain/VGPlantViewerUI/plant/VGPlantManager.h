@@ -70,7 +70,6 @@ public:
     Q_INVOKABLE void disarm();
 	Q_INVOKABLE void magnetic();
     Q_INVOKABLE bool setParameter(const QString &id, const QString &val);
-    Q_INVOKABLE void setParameterIndex(const QString &id, int idx);
     Q_INVOKABLE QString getParamValue(const QString &key) const;
     Q_INVOKABLE int getParamIndex(const QString &key) const;
     Q_INVOKABLE void clear();

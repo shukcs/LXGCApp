@@ -45,6 +45,149 @@
     <ParameterLimit type="float" id="BATT_CRT_VOLT" name="严重低电压阈值" group="undef" least="0" biggest="50" unit="V" desc="低电压阈值10--50V, 设置0忽略"/>
     <ParameterLimit type="float" id="BATT_CRT_MAH" name="严重低电量阈值" group="undef" least="10" biggest="50" unit="mAh" desc="低电量阈值500--9000mAh, 设置0忽略"/>
     <ParameterLimit type="float" id="BAT_V_EMER_THR" name="紧急低电压阈值" group="undef" least="3.42" biggest="3.7" unit="V" />
+    <ParameterLimit type="int8" id="COMPASS_EXTERNAL" name="罗盘1绑定外部罗盘" desc="配置外置罗盘：外置时设为1，0/1时自检覆盖；2则禁用自检。" >
+		<value code="0">自带</value>
+		<value code="1">外接</value>
+		<value code="2">强制外接</value>
+	</ParameterLimit>
+    <ParameterLimit type="int8" id="COMPASS_EXTERN2" name="罗盘2绑定外部罗盘" desc="配置外置罗盘：外置时设为1，0/1时自检覆盖；2则禁用自检。" >
+		<value code="0">自带</value>
+		<value code="1">外接</value>
+		<value code="2">强制外接</value>
+	</ParameterLimit>
+    <ParameterLimit type="int8" id="COMPASS_EXTERN3" name="罗盘3绑定外部罗盘" desc="配置外置罗盘：外置时设为1，0/1时自检覆盖；2则禁用自检。" >
+		<value code="0">自带</value>
+		<value code="1">外接</value>
+		<value code="2">强制外接</value>
+	</ParameterLimit>
+	<ParameterLimit type="int8" id="COMPASS_PRIMARY" name="选择主罗盘" desc="多罗盘存在，选值主罗盘: 若不存在多个，参数忽略">
+		<value code="0">罗盘1</value>
+		<value code="1">罗盘2</value>
+		<value code="2">罗盘3</value>
+	</ParameterLimit>
+	<ParameterLimit type="int8" id="COMPASS_ORIENT" name="罗盘相对板的方向" desc="默认正确，外接可改。正确朝向：X前，Y右，Z下。若头朝西,Y正,X近零。PX4外接正确,该值0。注：与AHRS_ORIENTATION设置叠加" >
+		<value code="0">None</value>
+		<value code="1">Yaw45</value>
+		<value code="2">Yaw90</value>
+		<value code="3">Yaw135</value>
+		<value code="4">Yaw180</value>
+		<value code="5">Yaw225</value>
+		<value code="6">Yaw270</value>
+		<value code="7">Yaw315</value>
+		<value code="8">Roll180</value>
+		<value code="9">Roll180Yaw45</value>
+		<value code="10">Roll180Yaw90</value>
+		<value code="11">Roll180Yaw135</value>
+		<value code="12">Pitch180</value>
+		<value code="13">Roll180Yaw225</value>
+		<value code="14">Roll180Yaw270</value>
+		<value code="15">Roll180Yaw315</value>
+		<value code="16">Roll90</value>
+		<value code="17">Roll90Yaw45</value>
+		<value code="18">Roll90Yaw90</value>
+		<value code="19">Roll90Yaw135</value>
+		<value code="20">Roll270</value>
+		<value code="21">Roll270Yaw45</value>
+		<value code="22">Roll270Yaw90</value>
+		<value code="23">Roll270Yaw136</value>
+		<value code="24">Pitch90</value>
+		<value code="25">Pitch270</value>
+		<value code="26">Pitch180Yaw90</value>
+		<value code="27">Pitch180Yaw270</value>
+		<value code="28">Roll90Pitch90</value>
+		<value code="29">Roll180Pitch90</value>
+		<value code="30">Roll270Pitch90</value>
+		<value code="31">Roll90Pitch180</value>
+		<value code="32">Roll270Pitch180</value>
+		<value code="33">Roll90Pitch270</value>
+		<value code="34">Roll180Pitch270</value>
+		<value code="35">Roll270Pitch270</value>
+		<value code="36">Roll90Pitch180Yaw90</value>
+		<value code="37">Roll90Yaw270</value>
+		<value code="38">Yaw293Pitch68Roll90</value>
+	</ParameterLimit>
+	<ParameterLimit type="int8" id="COMPASS_ORIENT2" name="罗盘2相对板的方向" desc="默认正确，外接可改。正确朝向：X前，Y右，Z下。若头朝西,Y正,X近零。PX4外接正确,该值0。注：与AHRS_ORIENTATION设置叠加" >
+		<value code="0">None</value>
+		<value code="1">Yaw45</value>
+		<value code="2">Yaw90</value>
+		<value code="3">Yaw135</value>
+		<value code="4">Yaw180</value>
+		<value code="5">Yaw225</value>
+		<value code="6">Yaw270</value>
+		<value code="7">Yaw315</value>
+		<value code="8">Roll180</value>
+		<value code="9">Roll180Yaw45</value>
+		<value code="10">Roll180Yaw90</value>
+		<value code="11">Roll180Yaw135</value>
+		<value code="12">Pitch180</value>
+		<value code="13">Roll180Yaw225</value>
+		<value code="14">Roll180Yaw270</value>
+		<value code="15">Roll180Yaw315</value>
+		<value code="16">Roll90</value>
+		<value code="17">Roll90Yaw45</value>
+		<value code="18">Roll90Yaw90</value>
+		<value code="19">Roll90Yaw135</value>
+		<value code="20">Roll270</value>
+		<value code="21">Roll270Yaw45</value>
+		<value code="22">Roll270Yaw90</value>
+		<value code="23">Roll270Yaw136</value>
+		<value code="24">Pitch90</value>
+		<value code="25">Pitch270</value>
+		<value code="26">Pitch180Yaw90</value>
+		<value code="27">Pitch180Yaw270</value>
+		<value code="28">Roll90Pitch90</value>
+		<value code="29">Roll180Pitch90</value>
+		<value code="30">Roll270Pitch90</value>
+		<value code="31">Roll90Pitch180</value>
+		<value code="32">Roll270Pitch180</value>
+		<value code="33">Roll90Pitch270</value>
+		<value code="34">Roll180Pitch270</value>
+		<value code="35">Roll270Pitch270</value>
+		<value code="36">Roll90Pitch180Yaw90</value>
+		<value code="37">Roll90Yaw270</value>
+		<value code="38">Yaw293Pitch68Roll90</value>
+	</ParameterLimit>
+	<ParameterLimit type="int8" id="COMPASS_ORIENT3" name="罗盘3相对板的方向" desc="默认正确，外接可改。正确朝向：X前，Y右，Z下。若头朝西,Y正,X近零。PX4外接正确,该值0。注：与AHRS_ORIENTATION设置叠加" >
+		<value code="0">None</value>
+		<value code="1">Yaw45</value>
+		<value code="2">Yaw90</value>
+		<value code="3">Yaw135</value>
+		<value code="4">Yaw180</value>
+		<value code="5">Yaw225</value>
+		<value code="6">Yaw270</value>
+		<value code="7">Yaw315</value>
+		<value code="8">Roll180</value>
+		<value code="9">Roll180Yaw45</value>
+		<value code="10">Roll180Yaw90</value>
+		<value code="11">Roll180Yaw135</value>
+		<value code="12">Pitch180</value>
+		<value code="13">Roll180Yaw225</value>
+		<value code="14">Roll180Yaw270</value>
+		<value code="15">Roll180Yaw315</value>
+		<value code="16">Roll90</value>
+		<value code="17">Roll90Yaw45</value>
+		<value code="18">Roll90Yaw90</value>
+		<value code="19">Roll90Yaw135</value>
+		<value code="20">Roll270</value>
+		<value code="21">Roll270Yaw45</value>
+		<value code="22">Roll270Yaw90</value>
+		<value code="23">Roll270Yaw136</value>
+		<value code="24">Pitch90</value>
+		<value code="25">Pitch270</value>
+		<value code="26">Pitch180Yaw90</value>
+		<value code="27">Pitch180Yaw270</value>
+		<value code="28">Roll90Pitch90</value>
+		<value code="29">Roll180Pitch90</value>
+		<value code="30">Roll270Pitch90</value>
+		<value code="31">Roll90Pitch180</value>
+		<value code="32">Roll270Pitch180</value>
+		<value code="33">Roll90Pitch270</value>
+		<value code="34">Roll180Pitch270</value>
+		<value code="35">Roll270Pitch270</value>
+		<value code="36">Roll90Pitch180Yaw90</value>
+		<value code="37">Roll90Yaw270</value>
+		<value code="38">Yaw293Pitch68Roll90</value>
+	</ParameterLimit>
 	<ParameterLimit type="int8" id="AHRS_ORIENTATION" name="板方向" group="undef" desc="板方向,相对于该板类型的标准方向。">
 		<value code="0">None</value>
 		<value code="1">Yaw45</value>

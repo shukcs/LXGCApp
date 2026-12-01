@@ -95,24 +95,29 @@ const QMap<QString, QVariant> &ParamtersModel::AllQObject() const
 
 void ParamtersModel::Update()
 {
-    if (!m_visParameters.isEmpty())
-    {
-        beginRemoveRows(QModelIndex(), 0, m_visParameters.count() - 1);
-        m_visParameters.clear();
-        endRemoveRows();
-    }
-
-    auto ins = m_visParameters;
+    QVector<QPair<QString, QVariant>> ins;
     for (auto itr = m_parameters.begin(); itr != m_parameters.end(); ++itr)
     {
         if (qvgApp->parameters()->IsShowParam(itr.key()))
             ins << QPair<QString, QVariant &>(itr.key(), itr.value());
     }
-    if (!ins.isEmpty())
+    auto sz = m_visParameters.size();
+    if (ins.size() > sz)
     {
-        beginInsertRows(QModelIndex(), 0, ins.count() - 1);
+        beginInsertRows(QModelIndex(), sz, ins.size() - 1);
         m_visParameters = ins;
         endInsertRows();
+        emit dataChanged(index(0), index(sz-1));
+    }
+    else
+    {
+        if (ins.size() < sz)
+        {
+            beginRemoveRows(QModelIndex(), ins.count(), sz - 1);
+            m_visParameters = ins;
+            endRemoveRows();
+        }
+        emit dataChanged(index(0), index(ins.count() - 1));
     }
 }
 

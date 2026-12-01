@@ -113,21 +113,16 @@ Rectangle {
                         width: 220
                         text: idText+" ("+valType+")"
                     }
-                    function setParamID(id){
-                        reptDsc.model = parameters.getDscribes(id)
-                        rowLst.idParam = id
-                        rowLst.curIndex = plantManager.getParamIndex(id)
-                        reptDsc.visible = !parameters.isScope(id)
-                    }
                     VGComboBox {
-                        id:      reptDsc
-                        width: 150
-                        visible: !parameters.isScope(idText)
-                        model:  parameters.getDscribes(idText)
+                        id:         reptDsc
+                        width:      150
+                        visible:    parameters.isList(idText)
+                        colBorder:  "#01113d"
+                        model:      parameters.getDscribes(idText)
                         currentIndex:   plantManager.getParamIndex(idText)
-                        onCurrentTextChanged: plantManager.setParameterIndex(idText, currentIndex)
                     }
                     VGTextField {
+                        id:         editV
                         visible: !reptDsc.visible
                         width: 150
                         bBorder: true
@@ -136,10 +131,21 @@ Rectangle {
                         validator:  "Float"===valType ? valDouble : valInt
                         onEditingFinished: plantManager.setParameter(idText, text)
                     }
+                    VGTextButton{
+                        anchors {verticalCenter: parent.verticalCenter}
+                        strText: qsTr("Confirm")
+                        onBtnClicked: {
+                            if (reptDsc.visible)
+                                plantManager.setParameter(idText, reptDsc.currentText)
+                            else
+                                plantManager.setParameter(idText, editV.text)
+                        }
+                    }
                     Label {
                         anchors {verticalCenter: parent.verticalCenter}
                         width: 220
                         text: desc
+                        //wrapMode: (idF.focus||reptDsc.focus) ? Text.WordWrap : Text.TextSingleLine
                     }
                 }
             }

@@ -9,8 +9,16 @@
 
 class QDomElement;
 class QAbstractItemModel;
+class ParamOptsModel;
 class ParaLimitAbs
 {
+    //Q_GADGET
+    //Q_PROPERTY(bool scope READ IsScope CONSTANT)
+    //Q_PROPERTY(bool list READ IsList CONSTANT)
+    //Q_PROPERTY(QString id READ GetId CONSTANT)
+    //Q_PROPERTY(QString name READ GetName CONSTANT)
+    //Q_PROPERTY(QString typeName READ GetTypeName CONSTANT)
+    //Q_PROPERTY(QStringList decs GetDescribes CONSTANT)
 public:
     enum ParamStat{
         Normal,
@@ -18,7 +26,8 @@ public:
         IPType,
         Readonly = 1<<4,
         Stict = Readonly<<1,
-        ListVal = Stict<<1,
+        ListVal = Stict << 1,
+        Scope = ListVal << 1,
     };
     typedef QPair<QVariant, QString> ValuePair;
 public:
@@ -28,43 +37,50 @@ public:
     QString GetId()const;
     void SetId(const QString &id);
     QString GetName()const;
-    void SetName(const QString &str);
-    void SetScope(bool b);
     bool IsScope()const;
-    void SetReadOnly(bool b);
     bool IsReadOnly()const;
-    void SetStrict(bool b);
     bool IsStrict()const;
+    bool IsList()const;
     int GetShowType()const;
-    void AddValue(const QVariant &val, const QString &describe = QString());
 
     QStringList GetDescribes()const;
-    Q_INVOKABLE bool IsInScope(const QVariant &val)const;
-    QVariant GetValue(int idx)const;
+    bool IsInScope(const QVariant &val)const;
     void ParseContent(const QDomElement &e);
     void SetBiggest(const QVariant &val);
     QVariant GetBiggest()const;
     void SetLeast(const QVariant &v);
     QVariant Getleast()const;
     virtual int GetType()const = 0;
-    virtual int GetPropertyIndex(const QVariant &val)const = 0;
-    static QVariant ValueFromString(const QString &val, int tp);
+    QString GetTypeName()const;
     QString GetTip()const;
     QString GetUint(const QVariant &v)const;
+    int GetValueIndex(const QVariant &v)const;
 public:
     QString ValueToString(const QVariant &val)const;
     QVariant ValueFromString(const QString &str)const;
+    static QString TypeName(int tp);
+    static QVariant ValueFromString(const QString &val, int tp);
+    static QString ValueString(const QVariant &val);
 protected:
+    void AddValue(const QVariant &val, const QString &describe = QString());
     void setShowType(int tp);
     void parseShowType(const QString &s);
-    int GetIndexOf(const QVariant &val)const;
+    bool parseList(const QDomElement &e);
+
+    void SetName(const QString &str);
+    void SetScope(bool b);
+    void SetReadOnly(bool b);
+    void SetStrict(bool b);
+    void SetList(bool b);
+    void initOpts();
 protected:
     uint32_t                m_stat;
     QString                 m_id;
     QString                 m_name;
     QString                 m_desc;
     QString                 m_uint;
-    QList<ValuePair>        m_vCanValues;
+    ParamOptsModel          *m_vCanValues = nullptr;
+    //QList<ValuePair>        m_vCanValues;
 };
 
 template<class T>
@@ -74,30 +90,6 @@ public:
     int GetType()const override
     {
         return qMetaTypeId<T>();
-    }
-    int GetPropertyIndex(const QVariant &val)const override
-    {
-        if (IsScope() || m_vCanValues.size() < 1 || val.type() != GetType())
-            return -1;
-
-        if (!IsStrict())
-            return GetIndexOf(val);
-
-        QList<ValuePair>::const_iterator itr = m_vCanValues.begin();
-        T v = val.value<T>();
-        T last = itr->first.value<T>();
-        if (v <= last)
-            return 0;
-        itr++;
-        for (int i = 1; itr != m_vCanValues.end(); ++i, ++itr)
-        {
-            T tmp = itr->first.value<T>();
-            if (v <= (tmp + last) / 2)
-                return i - 1;
-            last = tmp;
-        }
-
-        return m_vCanValues.size() - 1;
     }
 };
 typedef ParameterLimit<float> ParameterFloat;

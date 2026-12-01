@@ -24,13 +24,7 @@ void ParametersMgr::LoadParameters(const QDomElement &ele)
 
 QStringList ParametersMgr::GetGroups() const
 {
-    QMap <QString, QList<ParaLimitAbs*> >::const_iterator itr = m_params.begin();
-    QStringList ret;
-    for (;itr!=m_params.end();++itr)
-    {
-        ret << itr.key();
-    }
-    return ret;
+    return m_params.keys();
 }
 
 QVariant ParametersMgr::stringToVariant(const QString &id, const QString &val) const
@@ -52,45 +46,27 @@ QVariant ParametersMgr::stringToVariant(const QString &id, const QString &val) c
     return ret;
 }
 
+int ParametersMgr::GetVarIndex(const QString &id, const QVariant &val) const
+{
+    if (ParaLimitAbs *parm = _getParemeterLimit(id))
+        return parm->GetValueIndex(val);
+
+    return -1;
+}
+
 QStringList ParametersMgr::getParams(const QString &group) const
 {
     QString str = group.isEmpty() ? "undef" : group;
-    QMap <QString, QList<ParaLimitAbs*> >::const_iterator itr = m_params.find(str);
-    QStringList ret;
+    auto itr = m_params.find(str);
     if (itr == m_params.end())
-        return ret;
+        return QStringList();
 
-    for (ParaLimitAbs *item : itr.value())
-    {
-        ret << item->GetId();
-    }
-    return ret;
+    return itr.value().keys();
 }
 
 QString ParametersMgr::typeName(const QVariant &v)
 {
-    switch (v.type())
-    {
-    case QVariant::Bool:
-        return "Bool";
-    case QVariant::Int:
-        return "Int";
-    case QVariant::UInt:
-        return "Uint";
-    case QMetaType::UChar:
-        return "Uint8";
-    case QMetaType::SChar:
-        return "Int8";
-    case QMetaType::Float:
-        return "Float";
-    case QMetaType::Short:
-        return "Int16";
-    case QMetaType::UShort:
-        return "Uint16";
-    default:
-        break;
-    }
-    return "Unfef";
+    return ParaLimitAbs::TypeName(v.type());
 }
 
 QVariant ParametersMgr::typProp(const QVariant &v)
@@ -210,7 +186,15 @@ bool ParametersMgr::isScope(const QString &id) const
     if (ParaLimitAbs *parm = _getParemeterLimit(id))
         return parm->IsScope();
 
-    return true;
+    return false;
+}
+
+bool ParametersMgr::isList(const QString &id) const
+{
+    if (ParaLimitAbs *parm = _getParemeterLimit(id))
+        return parm->IsList();
+
+    return false;
 }
 
 QString ParametersMgr::getLeast(const QString &id) const
@@ -234,20 +218,13 @@ QStringList ParametersMgr::getDscribes(const QString &id) const
     if (ParaLimitAbs *parm = _getParemeterLimit(id))
         return parm->GetDescribes();
 
+//    return nullptr;
     return QStringList();
 }
 
 QAbstractItemModel * ParametersMgr::GetParasModel() const
 {
     return m_curParams;
-}
-
-int ParametersMgr::getVarIndex(const QString &id, const QVariant &val) const
-{
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->GetPropertyIndex(val);
-
-    return -1;
 }
 
 QString ParametersMgr::getStrValue(const QString &id, QVariant val)
@@ -262,7 +239,7 @@ QString ParametersMgr::getStrValue(const QString &id, QVariant val)
 
 QString ParametersMgr::GetGroup(const QString &id) const
 {
-    QMap <QString, QList<ParaLimitAbs*> >::const_iterator itr = m_params.begin();
+    auto itr = m_params.begin();
     for (; itr != m_params.end(); ++itr)
     {
         for (ParaLimitAbs *item : itr.value())
@@ -276,14 +253,12 @@ QString ParametersMgr::GetGroup(const QString &id) const
 
 QStringList ParametersMgr::GetAllInSameGroup(const QString &id) const
 {
-    QMap <QString, QList<ParaLimitAbs*> >::const_iterator itr = m_params.begin();
+    auto itr = m_params.begin();
     for (; itr != m_params.end(); ++itr)
     {
-        for (ParaLimitAbs *item : itr.value())
-        {
-            if (item && item->GetId() == id)
-                return getParams(itr.key());
-        }
+        auto it = itr.value().find(id);
+        if (it != itr.value().end())
+            return getParams(itr.key());
     }
     return QStringList();
     
@@ -306,14 +281,6 @@ void ParametersMgr::ParameterAdd(const QString &id)
     }
     if (idx >= 0)
         _addLabel(id.left(idx + 1));
-}
-
-QVariant ParametersMgr::getValue(const QString &id, int index) const
-{
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->GetValue(index);
-
-    return QVariant();
 }
 
 void ParametersMgr::parseParameterLimit(const QDomElement &e)
@@ -341,7 +308,7 @@ void ParametersMgr::parseParameterLimit(const QDomElement &e)
     if (param)
     {
         param->ParseContent(e);
-        m_params[e.attribute("group", "undef")].push_back(param);
+        m_params[e.attribute("group", "undef")][param->GetId()] = param;
     }
 }
 
@@ -349,22 +316,22 @@ ParaLimitAbs *ParametersMgr::_getParemeterLimit(const QString &id, const QString
 {
     if (!group.isEmpty())
     {
-        QMap <QString, QList<ParaLimitAbs*> >::const_iterator itr = m_params.find(group);
-        for (ParaLimitAbs *item : itr.value())
-        {
-            if (item && item->GetId() == id)
-                return item;
-        }
+        auto itr = m_params.find(group);
+        if (itr != m_params.end())
+            return nullptr;
+
+        auto it = itr.value().find(id);
+        if (it != itr.value().end())
+            return it.value();
+
         return nullptr;
     }
-    QMap <QString, QList<ParaLimitAbs*> >::const_iterator itr = m_params.begin();
+    auto itr = m_params.begin();
     for (; itr != m_params.end(); ++itr)
     {
-        for (ParaLimitAbs *item : itr.value())
-        {
-            if (item && item->GetId() == id)
-                return item;
-        }
+        auto it = itr.value().find(id);
+        if (it != itr.value().end())
+            return it.value();
     }
     return nullptr;
 }

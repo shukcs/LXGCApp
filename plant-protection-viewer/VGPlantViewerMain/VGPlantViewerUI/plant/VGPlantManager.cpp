@@ -251,18 +251,6 @@ bool VGPlantManager::setParameter(const QString &id, const QString &val)
     return false;
 }
 
-void VGPlantManager::setParameterIndex(const QString &id, int idx)
-{
-    if (id.isEmpty() || idx < 0)
-        return;
-
-    if (VGPlantInformation *info = GetCurrentPlant())
-    {
-        QVariant v = qvgApp->parameters()->getValue(id, idx);
-        info->SetPlantParammeter(id, v);
-    }
-}
-
 QString VGPlantManager::getParamValue(const QString &key) const
 {
     QString ret;
@@ -279,7 +267,7 @@ int VGPlantManager::getParamIndex(const QString &key) const
 {
     int ret = -1;
     if (VGPlantInformation *info = GetCurrentPlant())
-        ret = qvgApp->parameters()->getVarIndex(key, info->GetParamValue(key));
+        ret = qvgApp->parameters()->GetVarIndex(key, info->GetParamValue(key));
 
     return ret;
 }

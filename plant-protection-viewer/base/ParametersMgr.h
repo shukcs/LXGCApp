@@ -37,8 +37,7 @@ public:
 
     QStringList GetGroups()const;
     QVariant stringToVariant(const QString &id, const QString &val)const;
-    QVariant getValue(const QString &id, int index)const;
-    int getVarIndex(const QString &id, const QVariant &val)const;
+    int GetVarIndex(const QString &id, const QVariant &val)const;
 
     QString getStrValue(const QString &id, QVariant key);
     QString GetGroup(const QString &id)const;
@@ -59,6 +58,7 @@ public:
 protected:
     Q_INVOKABLE QString getName(const QString &id)const;
     Q_INVOKABLE bool isScope(const QString &id)const;
+    Q_INVOKABLE bool isList(const QString &id)const;
     Q_INVOKABLE QString getLeast(const QString &id)const;
     Q_INVOKABLE QString getBiggest(const QString &id)const;
     Q_INVOKABLE QStringList getDscribes(const QString &id)const;
@@ -78,11 +78,11 @@ signals:
     void buttonChanged(const QString &button);
     void searchChanged();
 private:
-    QMap <QString, QList<ParaLimitAbs*> >   m_params;
-    QStringList                             m_labels;
-    ParamtersModel                          *m_curParams=nullptr;
-    QString                                 m_curButton;
-    QString                                 m_search;
+    QMap <QString, QMap<QString, ParaLimitAbs*> >   m_params;
+    QStringList                                     m_labels;
+    ParamtersModel                                  *m_curParams=nullptr;
+    QString                                         m_curButton;
+    QString                                         m_search;
 };
 
 #endif // __PARAMETER_LIMIT_H__
