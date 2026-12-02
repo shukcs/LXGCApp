@@ -104,7 +104,7 @@ bool ParametersMgr::IsShowParam(const QString &paramID) const
     return false;
 }
 
-QString ParametersMgr::GetDescribe(const QString &paramID) const
+QString ParametersMgr::getDescribe(const QString &paramID) const
 {
     if (auto parm = _getParemeterLimit(paramID))
         return parm->GetTip();
@@ -234,7 +234,7 @@ QString ParametersMgr::getStrValue(const QString &id, QVariant val)
 	if (ParaLimitAbs *parm = _getParemeterLimit(id))	
 		return parm->ValueToString(val);
 
-	return QString("%1").arg(val.toUInt()) + tr("Origin");//"原始"
+	return ParaLimitAbs::ValueString(val);//"原始"
 }
 
 QString ParametersMgr::GetGroup(const QString &id) const

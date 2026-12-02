@@ -101,24 +101,9 @@ void ParamtersModel::Update()
         if (qvgApp->parameters()->IsShowParam(itr.key()))
             ins << QPair<QString, QVariant &>(itr.key(), itr.value());
     }
-    auto sz = m_visParameters.size();
-    if (ins.size() > sz)
-    {
-        beginInsertRows(QModelIndex(), sz, ins.size() - 1);
-        m_visParameters = ins;
-        endInsertRows();
-        emit dataChanged(index(0), index(sz-1));
-    }
-    else
-    {
-        if (ins.size() < sz)
-        {
-            beginRemoveRows(QModelIndex(), ins.count(), sz - 1);
-            m_visParameters = ins;
-            endRemoveRows();
-        }
-        emit dataChanged(index(0), index(ins.count() - 1));
-    }
+    m_visParameters = ins;
+    beginResetModel();
+    endResetModel();
 }
 
 int ParamtersModel::rowCount(const QModelIndex &/*= QModelIndex()*/) const
@@ -142,7 +127,7 @@ QVariant ParamtersModel::data(const QModelIndex & index, int role /*= Qt::Displa
     case ValueType:
         return qvgApp->parameters()->GetTypeCmt(itr.first, itr.second);
     case Qt::ToolTipRole:
-        return qvgApp->parameters()->GetDescribe(itr.first);
+        return qvgApp->parameters()->getDescribe(itr.first);
     default:
         break;
     }

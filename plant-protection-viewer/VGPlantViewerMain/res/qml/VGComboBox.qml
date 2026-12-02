@@ -58,10 +58,10 @@ ComboBox {
         height: txt.contentHeight + 4
         contentItem: Text {
             id:txt
-            anchors.centerIn:       parent.centerIn
-            width:                  parent.width
+            anchors {verticalCenter:  parent.verticalCenter; right: parent.right}
+            width:                  parent.width-24
             text:                   modelData
-            color:                  (root.currentIndex===index||dlgt.highlighted) ? "white" : colText
+            color:                  dlgt.highlighted ? "white" : colText
             font:                   root.font
             elide:                  Text.ElideMiddle
             verticalAlignment:      Text.AlignVCenter
@@ -69,10 +69,18 @@ ComboBox {
         }
         highlighted: root.highlightedIndex === index
         background: Rectangle {
+            VGImage{
+                anchors {verticalCenter:  parent.verticalCenter; left: parent.left; leftMargin: 4}
+                width: 16
+                height: width
+                bMosEnable:false
+                visible: root.currentIndex===index
+                iconName: "checked_blue"
+            }
             implicitWidth: dlgt.width
             implicitHeight: dlgt.height
             opacity: enabled ? 1 : 0.3
-            color: (root.currentIndex===index||dlgt.highlighted) ? "darkBlue" : "transparent"
+            color: dlgt.highlighted ? "darkBlue" : "transparent"
         }
     }
     contentItem: Text {
@@ -90,13 +98,14 @@ ComboBox {
         x:  -5
         y:  root.height+1
         width: root.width+10
-        implicitHeight: contentItem.contentHeight+9
+        implicitHeight: contentItem.contentHeight+7
         clip:           true
         contentItem: ListView {
             id:                       listview
+            anchors{fill:parent; topMargin: 1; leftMargin: 6; rightMargin: 6; bottomMargin: 6}
             clip:                     true
-            anchors{fill:parent; topMargin: 1; leftMargin: 6; rightMargin: 6; bottomMargin: 8}
-            model:                    root.delegateModel
+            implicitHeight:           contentHeight
+            model:                    root.popup.visible ? root.delegateModel : null
             currentIndex:             root.highlightedIndex
         }
         background: Rectangle {

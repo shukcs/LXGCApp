@@ -90,62 +90,88 @@ Rectangle {
         flickableDirection:     Flickable.VerticalFlick
         Column {
             id:         colParas
+            anchors.horizontalCenter: parent.horizontalCenter
             spacing:    6
             visible:    parameters.params
             width:      parent.width
-            anchors.horizontalCenter: parent.horizontalCenter
+            property string curIndex: ""
             Repeater{
                 model: parameters.params
-                DoubleValidator{
-                    id: valDouble
-                    decimals: 7
-                }
-                IntValidator{
-                    id: valInt
-                }
-                Row {
+                Rectangle {
                     width:                  colParas.width
-                    height:                 25
-                    spacing: 12
-                    Label {
-                        id: idF
-                        anchors {verticalCenter: parent.verticalCenter}
-                        width: 220
-                        text: idText+" ("+valType+")"
+                    height:                 rowParam.height
+                    color:                  idText===colParas.curIndex ? "#cde6ff" : "transparent"
+                    MouseArea {
+                        z:  -100
+                        anchors.fill: parent
+                        onPressed: colParas.curIndex = idText
                     }
-                    VGComboBox {
-                        id:         reptDsc
-                        width:      150
-                        visible:    parameters.isList(idText)
-                        colBorder:  "#01113d"
-                        model:      parameters.getDscribes(idText)
-                        currentIndex:   plantManager.getParamIndex(idText)
-                    }
-                    VGTextField {
-                        id:         editV
-                        visible: !reptDsc.visible
-                        width: 150
-                        bBorder: true
-                        inputMethodHints:   Qt.ImhPreferNumbers
-                        text: "Float"===valType ? object.toFixed(6) : object
-                        validator:  "Float"===valType ? valDouble : valInt
-                        onEditingFinished: plantManager.setParameter(idText, text)
-                    }
-                    VGTextButton{
-                        anchors {verticalCenter: parent.verticalCenter}
-                        strText: qsTr("Confirm")
-                        onBtnClicked: {
-                            if (reptDsc.visible)
-                                plantManager.setParameter(idText, reptDsc.currentText)
-                            else
-                                plantManager.setParameter(idText, editV.text)
+                    Row {
+                        id: rowParam
+                        anchors.centerIn:       parent
+                        width:                  colParas.width
+                        spacing: 12
+                        Label {
+                            id: idF
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 220
+                            text: idText+" ("+valType+")"
                         }
-                    }
-                    Label {
-                        anchors {verticalCenter: parent.verticalCenter}
-                        width: 220
-                        text: desc
-                        //wrapMode: (idF.focus||reptDsc.focus) ? Text.WordWrap : Text.TextSingleLine
+                        VGComboBox {
+                            id:         reptDsc
+                            anchors.verticalCenter: parent.verticalCenter
+                            width:      150
+                            height:     26
+                            visible:    parameters.isList(idText)
+                            colBorder:  "#01113d"
+                            model:      parameters.getDscribes(idText)
+                            currentIndex:   plantManager.getParamIndex(idText)
+                            onPressedChanged: {if(pressed)colParas.curIndex = idText}
+                        }
+                        DoubleValidator {
+                            id: valDouble
+                            decimals: 7
+                        }
+                        IntValidator {
+                            id: valInt
+                        }
+                        VGTextField {
+                            id:         editV
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: !reptDsc.visible
+                            width: 150
+                            bBorder: true
+                            inputMethodHints:   Qt.ImhPreferNumbers
+                            text: "Float"===valType ? object.toFixed(6) : object
+                            validator:  "Float"===valType ? valDouble : valInt
+                            onFocusChanged: {if(focus)colParas.curIndex = idText}
+                        }
+                        VGTextButton{
+                            id: btnCf
+                            anchors.verticalCenter: parent.verticalCenter
+                            strText: qsTr("Confirm")
+                            visible: idText===colParas.curIndex
+                            onBtnClicked: {
+                                if (reptDsc.visible)
+                                    plantManager.setParameter(idText, reptDsc.currentText)
+                                else
+                                    plantManager.setParameter(idText, editV.text)
+                            }
+                        }
+                        Label {
+                            anchors {verticalCenter: parent.verticalCenter}
+                            visible: idText!==colParas.curIndex
+                            width: colParas.width-400
+                            text: desc
+                            elide: Text.ElideRight
+                        }
+                        Label {
+                            anchors {verticalCenter: parent.verticalCenter}
+                            visible: idText===colParas.curIndex
+                            width: colParas.width-412-btnCf.width
+                            text: desc
+                            wrapMode:  Text.WordWrap
+                        }
                     }
                 }
             }

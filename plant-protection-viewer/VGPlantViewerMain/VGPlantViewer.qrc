@@ -19,6 +19,7 @@
         <file alias="main.qml">res/qml/main.qml</file>
         <file alias="OperationPage.qml">res/qml/OperationPage.qml</file>
         <file alias="ParameterView.qml">res/qml/ParameterView.qml</file>
+        <file alias="ParameterEdit.qml">res/qml/ParameterEdit.qml</file>
         <file alias="QXWZSetting.qml">res/qml/QXWZSetting.qml</file>
         <file alias="RegisterPage.qml">res/qml/RegisterPage.qml</file>
         <file alias="RouteInfoEdit.qml">res/qml/RouteInfoEdit.qml</file>
@@ -119,6 +120,7 @@
         <file alias="C.png">res/image/C.png</file>
         <file alias="center.png">res/image/center.png</file>
         <file alias="checked.png">res/image/checked.png</file>
+        <file alias="checked_blue.png">res/image/checked_blue.png</file>
         <file alias="clear.png">res/image/clear.png</file>
         <file alias="clock.png">res/image/clock.png</file>
         <file alias="close.png">res/image/close.png</file>

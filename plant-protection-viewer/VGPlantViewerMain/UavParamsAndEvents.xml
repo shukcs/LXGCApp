@@ -102,9 +102,9 @@
 		<value code="33">Roll90Pitch270</value>
 		<value code="34">Roll180Pitch270</value>
 		<value code="35">Roll270Pitch270</value>
-		<value code="36">Roll90Pitch180Yaw90</value>
+		<value code="36">R90P180Yaw90</value>
 		<value code="37">Roll90Yaw270</value>
-		<value code="38">Yaw293Pitch68Roll90</value>
+		<value code="38">Yaw293P68R90</value>
 	</ParameterLimit>
 	<ParameterLimit type="int8" id="COMPASS_ORIENT2" name="罗盘2相对板的方向" desc="默认正确，外接可改。正确朝向：X前，Y右，Z下。若头朝西,Y正,X近零。PX4外接正确,该值0。注：与AHRS_ORIENTATION设置叠加" >
 		<value code="0">None</value>

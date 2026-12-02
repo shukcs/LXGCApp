@@ -19,6 +19,7 @@ class ParametersMgr : public QObject
     Q_PROPERTY(QAbstractItemModel *params READ GetParasModel NOTIFY parasChanged)
     Q_PROPERTY(QString button READ GetButton WRITE SetButton NOTIFY buttonChanged)
     Q_PROPERTY(QString search READ GetSearch WRITE SetSearch NOTIFY searchChanged)
+    Q_PROPERTY(QString search READ GetSearch WRITE SetSearch NOTIFY searchChanged)
 public:
     enum ParamType {
         ParamUnknow = QVariant::Invalid,
@@ -50,11 +51,11 @@ public:
     static QVariant typProp(const QVariant &v);
     void SetParasModel(ParamtersModel *m);
     bool IsShowParam(const QString &paramID)const;
-    QString GetDescribe(const QString &paramID)const;
     QString GetTypeCmt(const QString &paramID, const QVariant &v)const;
     Q_INVOKABLE bool isParamReadonly(const QString &id)const;
     Q_INVOKABLE QStringList getParams(const QString &group)const;
     Q_INVOKABLE ParamType getType(const QString &id)const;
+    Q_INVOKABLE QString getDescribe(const QString &id)const;
 protected:
     Q_INVOKABLE QString getName(const QString &id)const;
     Q_INVOKABLE bool isScope(const QString &id)const;
