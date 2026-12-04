@@ -4219,10 +4219,12 @@
     <ParameterLimit name="控制器错误阈值" type="float" least="0" biggest="1" id="TUNE_ERR_THRESH" desc="设置控制器错误阈值，超过该阈值将发出警报，并向地面系统发送消息，警告控制器不稳定"/>
     <ParameterLimit name="侧滑控制增益" type="float" least="0" biggest="4" id="YAW2SRV_SLIP" desc="对于具有足够机身面积以检测横向加速度和侧滑的飞机，从横向加速度到所需偏航率的增益。不要启用飞翼和滑翔机。积极协调飞行，而不仅仅是偏航阻尼。在YAW2SRV_DAP和YAW2SRV.INT调优后设置。"/>
     <ParameterLimit name="侧滑控制积分器" type="float" least="0" biggest="2" id="YAW2SRV_INT" desc="横向加速度误差的积分增益。有效修剪方向舵，消除长期侧滑。"/>
-    <ParameterLimit name="Yaw damping" type="float" least="0" biggest="2" id="YAW2SRV_DAMP" desc="从偏航率到方向舵的增益。在偏航阻尼方面最有效，应在KFF_RDDRMIX之后进行调整。如果设置为0，还将禁用YAW2SRV_INT。”/>
+    <ParameterLimit name="Yaw damping" type="float" least="0" biggest="2" id="YAW2SRV_DAMP" desc="从偏航率到方向舵的增益。在偏航阻尼方面最有效，应在KFF_RDDRMIX之后进行调整。如果设置为0，还将禁用YAW2SRV_INT。" />
     <ParameterLimit name="Yaw coordination gain" type="float" least="0.8" biggest="1.2" id="YAW2SRV_RLL" desc="获得所需的偏航率，以使其与协调转弯中的转弯率保持一致。在转弯建立后校正偏航趋势。通过升高来增加转弯时的偏航。通过减小偏航来增加转弯外的偏航。超出0.9-1.1范围的值表示空速校准问题。0。" />
-    <ParameterLimit name="Integrator limit" type="int16" least="0" biggest="4500" id="YAW2SRV_IMAX" desc="偏航积分器增益的限制，以伺服行程的厘米为单位。假设伺服系统的行程为+/-4500摄氏度，因此1500的值允许微调伺服行程范围的1/3。"/>
-    <ParameterLimit type="int16" name="ACRO模式偏航率" least="10" biggest="500" id="ACRO_YAW_RATE" group="undef" unit="°/s" desc="ACRO模式下全舵面偏转的最大偏航率"/>
+    <ParameterLimit name="Integrator limit" type="int16" least="0" biggest="4500" id="YAW2SRV_IMAX" desc="偏航积分器增益的限制，以伺服行程的厘米为单位。假设伺服系统的行程为+/-4500摄氏度，因此1500的值允许微调伺服行程范围的1/3。" />
+
+    <ParameterLimit type="int16" name="ACRO模式偏航率" least="10" biggest="500" id="ACRO_YAW_RATE" group="undef" unit="°/s" desc="ACRO模式下全舵面偏转的最大偏航率" />
+
     <ParameterLimit type="int" name="电池芯数" readonly="true" id="BAT_N_CELLS" group="undef"/>
     <ParameterLimit type="float" name="紧急低电压阈值" least="3.42" biggest="3.7" id="BAT_V_EMER_THR" group="undef" unit="V"/>
     <ParameterLimit type="int8" name="选择主罗盘" id="COMPASS_PRIMARY" group="undef" desc="多罗盘存在，选值主罗盘: 若不存在多个，参数忽略"/>

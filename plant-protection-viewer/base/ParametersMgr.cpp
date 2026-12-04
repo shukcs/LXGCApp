@@ -304,7 +304,6 @@ void ParametersMgr::parseParameterLimit(const QDomElement &e)
     if (param)
     {
         param->ParseContent(e);
-        auto g = e.attribute("group", "undef");
         m_params[param->GetId()] = param;
     }
 }
