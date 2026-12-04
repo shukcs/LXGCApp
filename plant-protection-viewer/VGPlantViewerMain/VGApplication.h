@@ -67,6 +67,8 @@ public:
 	void					SetMessageBox(const QString &tip, bool bWarn = false);
     VGBDLocation            *GetBDLocation()const;
     bool                    IsPcApp()const;
+    bool                    IsCusttomParamLimits()const;
+    static QString AppFile(const QString &file);
 public slots:
     //日志查询命令返回的信息
     void sltUpdateLogList(long time_utc, long size, int id, int num_logs, bool downloaded);
@@ -81,7 +83,8 @@ signals:
 private:
     void    _initMember();
     void    _initSettings();
-    void    _initParamsAndEvents();
+    void    _initEvents();
+    void    _initParamertLimits();
 private:
 	VGUIInstance    *m_pMainUIInterface;
 	VGToolBox       *m_toolBox;
@@ -93,6 +96,7 @@ private:
     VGPlantEvents   *m_plantEvents;
     VGController    *m_controller;
 	QString         m_defualtPath;
+    bool            m_bCustomParamLims = false;
 };
 
 #define qvgApp qobject_cast<VGApplication*>(qApp)

@@ -70,7 +70,6 @@ public:
     Q_INVOKABLE void disarm();
 	Q_INVOKABLE void magnetic();
     Q_INVOKABLE bool setParameter(const QString &id, const QString &val);
-    Q_INVOKABLE QString getParamValue(const QString &key) const;
     Q_INVOKABLE int getParamIndex(const QString &key) const;
     Q_INVOKABLE void clear();
     Q_INVOKABLE void uploadParams(const QUrl &file);
@@ -107,7 +106,6 @@ public:
 protected:
     void timerEvent(QTimerEvent *event);
     void SetCurrentPlant(VGPlantInformation *pl);
-    VGPlantInformation *GetBoundPlant()const;
 
     VGPlantInformation *_getPlantByIdAndUser(const QString &id, const QString &user);
     VGPlantInformation * GetSurveyUav()const;

@@ -90,6 +90,7 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
     qmlRegisterUncreatableType<VGMissionHistory>("VGGroundControl", 1, 0, "VGMissionHistory", "Reference only");
     qmlRegisterUncreatableType<SensorsMgr>("VGGroundControl", 1, 0, "SensorsMgr", "Reference only");
     qmlRegisterUncreatableType<AcceleratMeterCal>("VGGroundControl", 1, 0, "AcceleratMeterCal", "Reference only");
+    qmlRegisterUncreatableType<ParaLimitAbs>("VGGroundControl", 1, 0, "ParaLimitAbs", "Reference only");
 
     qRegisterMetaType<QList<double>>("QList<double>");
 

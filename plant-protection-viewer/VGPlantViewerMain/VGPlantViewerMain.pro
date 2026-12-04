@@ -102,7 +102,8 @@ AndroidBuild {
         android/res/xml/device_filter.xml
 
     ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
-    xml.files += UavParamsAndEvents.xml
+    xml.files += UavEvents.xml
+    xml.files += UavParameterLimits.xml
     xml.path = /assets/res
     lng.files += VigaApp.qm
     lng.path = /assets/lng

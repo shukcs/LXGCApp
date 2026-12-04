@@ -4,6 +4,15 @@
 #include <QAbstractListModel>
 #include <QMap>
 
+class ParaLimitAbs;
+class ParamFace
+{
+public:
+    ParaLimitAbs *m_limit;
+    QVariant     m_v;
+    ParamFace(const QVariant &v = QVariant(), ParaLimitAbs *l = nullptr);
+};
+
 class ParamtersModel : public QAbstractListModel
 {
 public:
@@ -12,12 +21,13 @@ public:
 
     void insert(const QString &key, const QVariant &v);
     const QVariant  &Value(const QString &key)const;
+    const ParaLimitAbs *GetLimit(const QString &key)const;
     const QVariant &operator[](const QString &)const;
     bool Contains(const QString &)const;
     int indexOf(const QString &str, bool upBound=false);
     void SetMax(int count);
     bool IsFull()const;
-    const QMap<QString, QVariant> &AllQObject()const;
+    const QMap<QString, ParamFace> &AllQObject()const;
     void Update();
 protected:
     int	rowCount(const QModelIndex & parent = QModelIndex())const override;
@@ -25,8 +35,8 @@ protected:
     QHash<int, QByteArray> roleNames(void) const override;
     //bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole)override;
 private:
-    QMap<QString, QVariant>             m_parameters;
-    QVector<QPair<QString, QVariant>>   m_visParameters;
+    QMap<QString, ParamFace>            m_parameters;
+    QVector<QString>                    m_visParameters;
     int m_maxItem = 1;
 };
 

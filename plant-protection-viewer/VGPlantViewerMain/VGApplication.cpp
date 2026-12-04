@@ -53,6 +53,14 @@ VGApplication::VGApplication(int &argc, char* argv[])
     }
     _initSettings();
     _initMember();
+    QStringList ls;
+    for (int i = 1; i < argc; ++i)
+    {
+        QString tmp = argv[i];
+        ls << tmp.toUpper();
+    }
+    auto idx = ls.indexOf("-C");
+    m_bCustomParamLims = idx >= 0;
 }
 
 VGApplication::~VGApplication()
@@ -98,7 +106,8 @@ void VGApplication::initApp()
     }
 
     m_toolBox->connectLink();
-    _initParamsAndEvents();
+    _initEvents();
+    _initParamertLimits();
 }
 
 VGToolBox *VGApplication::toolbox() const
@@ -319,6 +328,16 @@ bool VGApplication::IsPcApp() const
     return false;
 }
 
+bool VGApplication::IsCusttomParamLimits() const
+{
+    return m_bCustomParamLims;
+}
+
+QString VGApplication::AppFile(const QString &file)
+{
+    return applicationDirPath() + "/" + file;
+}
+
 void VGApplication::initUI()
 {
     if(m_pMainUIInterface)
@@ -401,12 +420,32 @@ void VGApplication::_initSettings()
         m_setting = new QSettings(strConfigPath, QSettings::IniFormat);
 }
 
-void VGApplication::_initParamsAndEvents()
+void VGApplication::_initEvents()
 {
 #ifdef __mobile__
-    QString path = "assets:/res/UavParamsAndEvents.xml";
+    QString path = "assets:/res/UavEvents.xml";
 #else
-    QString path = applicationDirPath() + "/UavParamsAndEvents.xml";
+    QString path = applicationDirPath() + "/UavEvents.xml";
+#endif
+    QFile f(path);
+    if (f.open(QIODevice::ReadOnly))
+    {
+        QDomDocument doc;
+        doc.setContent(&f);
+        QDomElement ele = doc.firstChildElement();  
+        if (m_plantEvents)
+            m_plantEvents->Parse(ele);
+
+        f.close();
+    }
+}
+
+void VGApplication::_initParamertLimits()
+{
+#ifdef __mobile__
+    QString path = "assets:/res/UavParameterLimits.xml";
+#else
+    QString path = applicationDirPath() + "/UavParameterLimits.xml";
 #endif
     QFile f(path);
     if (f.open(QIODevice::ReadOnly))
@@ -417,10 +456,6 @@ void VGApplication::_initParamsAndEvents()
 
         if (m_paramsLimit)
             m_paramsLimit->LoadParameters(ele);
-        
-        if (m_plantEvents)
-            m_plantEvents->Parse(ele);
-
         f.close();
     }
 }

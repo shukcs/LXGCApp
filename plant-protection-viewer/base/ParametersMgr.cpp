@@ -1,8 +1,13 @@
 ﻿#include "ParametersMgr.h"
-#include "ParameterLimit.h"
 #include <QDomDocument>
 #include <QDomElement>
 #include <QDomNode>
+#include <QUrl>
+#include <QFile>
+#include <QSet>
+#include <QTextStream>
+#include "VGApplication.h"
+#include "ParameterLimit.h"
 #include "ParamtersModel.h"
 
 /******************************************************************
@@ -24,15 +29,20 @@ void ParametersMgr::LoadParameters(const QDomElement &ele)
 
 QStringList ParametersMgr::GetGroups() const
 {
-    return m_params.keys();
+    QSet<QString> st;
+    for (auto &itr : m_params)
+    {
+        st << itr->GetGroup();
+    }
+    return st.toList();
 }
 
 QVariant ParametersMgr::stringToVariant(const QString &id, const QString &val) const
 {
     QVariant ret;
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
+    if (ParaLimitAbs *parm = GetParemeterLimit(id))
     {
-        ret = parm->ValueFromString(val);
+        ret = parm->ValueFrom(val);
         if (parm->IsScope() && (ret > parm->GetBiggest() || ret < parm->Getleast()))
             return QVariant();
     }
@@ -48,7 +58,7 @@ QVariant ParametersMgr::stringToVariant(const QString &id, const QString &val) c
 
 int ParametersMgr::GetVarIndex(const QString &id, const QVariant &val) const
 {
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
+    if (ParaLimitAbs *parm = GetParemeterLimit(id))
         return parm->GetValueIndex(val);
 
     return -1;
@@ -56,17 +66,14 @@ int ParametersMgr::GetVarIndex(const QString &id, const QVariant &val) const
 
 QStringList ParametersMgr::getParams(const QString &group) const
 {
-    QString str = group.isEmpty() ? "undef" : group;
-    auto itr = m_params.find(str);
-    if (itr == m_params.end())
-        return QStringList();
+    QStringList ret;
+    for (auto &itr : m_params)
+    {
+        if (group == itr->GetGroup())
+            ret << itr->GetId();
+    }
 
-    return itr.value().keys();
-}
-
-QString ParametersMgr::typeName(const QVariant &v)
-{
-    return ParaLimitAbs::TypeName(v.type());
+    return ret;
 }
 
 QVariant ParametersMgr::typProp(const QVariant &v)
@@ -104,20 +111,13 @@ bool ParametersMgr::IsShowParam(const QString &paramID) const
     return false;
 }
 
-QString ParametersMgr::getDescribe(const QString &paramID) const
+ParaLimitAbs *ParametersMgr::GetParemeterLimit(const QString &id)const
 {
-    if (auto parm = _getParemeterLimit(paramID))
-        return parm->GetTip();
+    auto itr = m_params.find(id);
+    if (itr != m_params.end())
+        return *itr;
 
-    return QString();
-}
-
-QString ParametersMgr::GetTypeCmt(const QString &paramID, const QVariant &v) const
-{
-    if (auto parm = _getParemeterLimit(paramID))
-        return parm->GetUint(v);
-
-    return typeName(v);
+    return nullptr;
 }
 
 QString ParametersMgr::GetButton() const
@@ -152,74 +152,88 @@ void ParametersMgr::SetSearch(const QString &str)
     }
 }
 
+bool ParametersMgr::GetCustom() const
+{
+    return qvgApp->IsCusttomParamLimits();
+}
+
 ParametersMgr::ParamType ParametersMgr::getType(const QString &id) const
 {
-    if (auto parm = _getParemeterLimit(id))
+    if (auto parm = GetParemeterLimit(id))
         return (ParamType)parm->GetType();
 
     return ParamUnknow;
 }
 
-QString ParametersMgr::getName(const QString &id) const
+bool ParametersMgr::hasParam(const QString &id) const
 {
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->GetName();
-
-    return QString();
-}
-
-bool ParametersMgr::hasParam(const QString &id, const QString &group) const
-{
-    return _getParemeterLimit(id, group) != NULL;
+    return GetParemeterLimit(id) != nullptr;
 }
 
 bool ParametersMgr::isParamReadonly(const QString &id) const
 {
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
+    if (ParaLimitAbs *parm = GetParemeterLimit(id))
         return parm->IsReadOnly();
 
     return true;
 }
 
-bool ParametersMgr::isScope(const QString &id) const
+void ParametersMgr::covertLimits(const QUrl &url)
 {
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->IsScope();
+    QString stF = url.toLocalFile();
+    QFile f(stF);
+    if (f.open(QIODevice::ReadOnly))
+    {
+        QDomDocument dc;
+        dc.setContent(&f);
+        QDomElement rootF = dc.firstChildElement();
+        if (rootF.isNull())
+            return;
 
-    return false;
-}
+        QDomDocument doc;
+        QDomProcessingInstruction cmt = doc.createProcessingInstruction("xml", "version=\"1.0\" encoding=\"UTF-8\"");
+        doc.appendChild(cmt); // 追加到文档最前面
+        QDomElement root;
+        auto paramCommentKeys = m_params.keys();
+        auto eleL = rootF.firstChildElement();
+        while (!eleL.isNull())
+        {
+            auto eleParams = eleL.firstChildElement("parameters");
+            while (!eleParams.isNull())
+            {
+                auto ele = eleParams.firstChildElement("param");
+                while (!ele.isNull())
+                {
+                    auto strLs = m_curParams ? ele.attribute("name").split(":", QString::SkipEmptyParts) : QStringList();
+                    auto id = !strLs.isEmpty() ? strLs.last() : QString();
+                    if (!id.isEmpty() && m_curParams->Contains(id))
+                    {
+                        if (root.isNull())
+                            root = doc.createElement("recource");
 
-bool ParametersMgr::isList(const QString &id) const
-{
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->IsList();
-
-    return false;
-}
-
-QString ParametersMgr::getLeast(const QString &id) const
-{
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->ValueToString(parm->Getleast());
-
-    return QString();
-}
-
-QString ParametersMgr::getBiggest(const QString &id) const
-{
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->ValueToString(parm->GetBiggest());
-
-    return QString();
-}
-
-QStringList ParametersMgr::getDscribes(const QString &id) const
-{
-    if (ParaLimitAbs *parm = _getParemeterLimit(id))
-        return parm->GetDescribes();
-
-//    return nullptr;
-    return QStringList();
+                        QDomElement tag = doc.createElement("ParameterLimit");
+                        if (auto lim = m_curParams->GetLimit(id))
+                            setXmlContent(tag, *lim);
+                        else
+                            setXmlContent(tag, ele);
+                        tag.setAttribute("type", ParaLimitAbs::TypeName(m_curParams->Value(id).type()).toLower());
+                        tag.setAttribute("id", id);
+                        root.appendChild(tag);
+                        paramCommentKeys.removeAll(id);
+                    }
+                    ele = ele.nextSiblingElement("param");
+                }
+                eleParams = eleParams.nextSiblingElement("parameters");
+            }
+            eleL = eleL.nextSiblingElement();
+        }
+        if (!root.isNull())
+        {
+            _addParamComments(root, paramCommentKeys);
+            doc.appendChild(root);
+            _save(doc);
+        }
+    }
 }
 
 QAbstractItemModel * ParametersMgr::GetParasModel() const
@@ -227,39 +241,21 @@ QAbstractItemModel * ParametersMgr::GetParasModel() const
     return m_curParams;
 }
 
-QString ParametersMgr::getStrValue(const QString &id, QVariant val)
-{
-	if (!val.isValid())
-		return QString();
-	if (ParaLimitAbs *parm = _getParemeterLimit(id))	
-		return parm->ValueToString(val);
-
-	return ParaLimitAbs::ValueString(val);//"原始"
-}
-
 QString ParametersMgr::GetGroup(const QString &id) const
 {
-    auto itr = m_params.begin();
-    for (; itr != m_params.end(); ++itr)
-    {
-        for (ParaLimitAbs *item : itr.value())
-        {
-            if (item && item->GetId() == id)
-                return itr.key();
-        }
-    }
+    auto itr = m_params.find(id);
+    if (itr != m_params.end() && itr.value())
+        return itr.value()->GetGroup();
+
     return QString();
 }
 
 QStringList ParametersMgr::GetAllInSameGroup(const QString &id) const
 {
-    auto itr = m_params.begin();
-    for (; itr != m_params.end(); ++itr)
-    {
-        auto it = itr.value().find(id);
-        if (it != itr.value().end())
-            return getParams(itr.key());
-    }
+    auto itr = m_params.find(id);
+    if (itr!= m_params.end() && *itr)
+        return getParams(itr.value()->GetGroup());
+
     return QStringList();
     
 }
@@ -285,55 +281,32 @@ void ParametersMgr::ParameterAdd(const QString &id)
 
 void ParametersMgr::parseParameterLimit(const QDomElement &e)
 {
-    QString str = e.attribute("type");
+    QString str = e.attribute("type").toLower();
     ParaLimitAbs *param = NULL;
 
     if ("float" == str)
-        param = new ParameterFloat;
+        param = new ParameterFloat(this);
     else if ("int" == str)
-        param = new ParameterI32;
+        param = new ParameterI32(this);
     else if ("uint" == str)
-        param = new ParameterU32;
+        param = new ParameterU32(this);
     else if ("bool" == str)
-        param = new ParameterU8;
+        param = new ParameterU8(this);
     else if ("int8" == str)
-        param = new ParameterI8;
+        param = new ParameterI8(this);
     else if ("uint8" == str)
-        param = new ParameterU8;
+        param = new ParameterU8(this);
     else if ("int16" == str)
-        param = new ParameterI16;
+        param = new ParameterI16(this);
     else if ("uint16" == str)
-        param = new ParameterU16;
+        param = new ParameterU16(this);
 
     if (param)
     {
         param->ParseContent(e);
-        m_params[e.attribute("group", "undef")][param->GetId()] = param;
+        auto g = e.attribute("group", "undef");
+        m_params[param->GetId()] = param;
     }
-}
-
-ParaLimitAbs *ParametersMgr::_getParemeterLimit(const QString &id, const QString &group)const
-{
-    if (!group.isEmpty())
-    {
-        auto itr = m_params.find(group);
-        if (itr != m_params.end())
-            return nullptr;
-
-        auto it = itr.value().find(id);
-        if (it != itr.value().end())
-            return it.value();
-
-        return nullptr;
-    }
-    auto itr = m_params.begin();
-    for (; itr != m_params.end(); ++itr)
-    {
-        auto it = itr.value().find(id);
-        if (it != itr.value().end())
-            return it.value();
-    }
-    return nullptr;
 }
 
 void ParametersMgr::_addLabel(const QString &label)
@@ -354,5 +327,112 @@ void ParametersMgr::_addLabel(const QString &label)
     {
         m_labels.insert(itr, label);
         emit labelsChanged();
+    }
+}
+
+void ParametersMgr::setXmlContent(QDomElement &tag, const ParaLimitAbs &lim)
+{
+    auto uni = lim.GetUint();
+    tag.setAttribute("type", ParaLimitAbs::TypeName(lim.GetType()).toLower());
+    tag.setAttribute("id", lim.GetId());
+    if (!uni.isEmpty())
+        tag.setAttribute("unit", uni);
+    tag.setAttribute("name", lim.GetName());
+    uni = lim.GetDesc();
+    if (!uni.isEmpty())
+        tag.setAttribute("desc", uni);
+    uni = lim.GetGroup();
+    if (!uni.isEmpty())
+        tag.setAttribute("group", uni);
+
+    if (lim.GetShowType() > 0)
+        tag.setAttribute("show", ParaLimitAbs::ShowTypeString(lim.GetShowType()));
+    if (lim.IsReadOnly())
+        tag.setAttribute("readonly", "true");
+    if (lim.IsScope())
+    {
+        tag.setAttribute("least", ParaLimitAbs::ValueString(lim.Getleast()));
+        tag.setAttribute("biggest", ParaLimitAbs::ValueString(lim.GetBiggest()));
+    }
+    else if (auto opts = lim.GetOpts())
+    {
+        QDomDocument doc;
+        for (auto itr : *opts)
+        {
+            QDomElement e = doc.createElement("value");
+            e.setAttribute("code", ParaLimitAbs::ValueString(itr.second));
+            e.appendChild(doc.createTextNode(itr.first));
+            tag.appendChild(e);
+        }
+    }
+}
+
+void ParametersMgr::setXmlContent(QDomElement &tag, const QDomElement &eCust)
+{
+    tag.setAttribute("name", eCust.attribute("humanName"));
+    tag.setAttribute("desc", eCust.attribute("documentation"));
+    auto e = eCust.firstChildElement("values");
+    if (!e.isNull())
+    {
+        QDomDocument doc;
+        e = e.firstChildElement("value");
+        while (!e.isNull())
+        {
+            auto eTmp = doc.createElement("value");
+            eTmp.setAttribute("code", e.attribute("code"));
+            eTmp.appendChild(doc.createTextNode(e.text()));
+
+            tag.appendChild(eTmp);
+
+            e = e.nextSiblingElement("value");
+        }
+    }
+    else
+    {
+        e = eCust.firstChildElement("field");
+        while (!e.isNull())
+        {
+            if (e.attribute("name") == "Range")
+            {
+                auto ls = e.text().split(" ", QString::SkipEmptyParts);
+                if (ls.size() == 2)
+                {
+                    tag.setAttribute("least", ls.first());
+                    tag.setAttribute("biggest", ls.last());
+                }
+            }
+            else if (e.attribute("name") == "Units")
+            {
+                tag.setAttribute("unit", e.text());
+            }
+            e = e.nextSiblingElement("field");
+        }
+    }
+}
+
+void ParametersMgr::_addParamComments(QDomElement &root, const QStringList &keys)
+{
+    QDomDocument doc;
+    for (auto &itr : keys)
+    {
+        if (auto lim = GetParemeterLimit(itr))
+        {
+            QDomElement tag = doc.createElement("ParameterLimit");
+            setXmlContent(tag, *lim);
+            root.appendChild(tag);
+        }
+    }
+}
+
+void ParametersMgr::_save(const QDomDocument &doc)
+{
+    QFile f(qvgApp->AppFile("UavParameterLimits.xml"));
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+    {
+        QTextStream st;
+        st.setDevice(&f);
+        st.setCodec("UTF-8");
+        doc.save(st, 4);
+        f.close();
     }
 }

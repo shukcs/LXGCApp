@@ -251,18 +251,6 @@ bool VGPlantManager::setParameter(const QString &id, const QString &val)
     return false;
 }
 
-QString VGPlantManager::getParamValue(const QString &key) const
-{
-    QString ret;
-    if (VGPlantInformation *info = GetCurrentPlant())
-    {
-        QVariant v = info->GetParamValue(key);
-        ret = qvgApp->parameters()->getStrValue(key, v);
-    }
-	
-    return ret;
-}
-
 int VGPlantManager::getParamIndex(const QString &key) const
 {
     int ret = -1;
@@ -933,13 +921,13 @@ VGPlantInformation * VGPlantManager::GetCurrentPlant() const
 
 VGPlantInformation *VGPlantManager::_getPlantByIdAndUser(const QString &id, const QString &user)
 {
-    foreach(VGPlantInformation *itr, m_plants)
+    for(auto itr : m_plants)
     {
         if (itr->master() == user && itr->planeId() == id)
             return itr;
     }
 
-    return NULL;
+    return nullptr;
 }
 
 VGPlantInformation * VGPlantManager::GetSurveyUav() const

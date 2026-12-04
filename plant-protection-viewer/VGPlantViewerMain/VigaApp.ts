@@ -4,24 +4,39 @@
 <context>
     <name>AllParametersView</name>
     <message>
-        <location filename="res/qml/AllParametersView.qml" line="15"/>
+        <location filename="res/qml/AllParametersView.qml" line="28"/>
         <source>Please select a parameters file</source>
         <translation>请选择参数文件</translation>
     </message>
     <message>
-        <location filename="res/qml/AllParametersView.qml" line="22"/>
+        <location filename="res/qml/AllParametersView.qml" line="26"/>
         <source>Upload paramters file</source>
         <translation>上传参数</translation>
     </message>
     <message>
+        <location filename="res/qml/AllParametersView.qml" line="38"/>
+        <source>Parameters comment file</source>
+        <translation>参数标注</translation>
+    </message>
+    <message>
         <location filename="res/qml/AllParametersView.qml" line="40"/>
+        <source>Please select a parameters comment file</source>
+        <translation>请选择QGC参数标注文件</translation>
+    </message>
+    <message>
+        <location filename="res/qml/AllParametersView.qml" line="60"/>
         <source>Search</source>
         <translation>搜索</translation>
     </message>
     <message>
-        <location filename="res/qml/AllParametersView.qml" line="47"/>
+        <location filename="res/qml/AllParametersView.qml" line="66"/>
         <source>clear</source>
         <translation>清除</translation>
+    </message>
+    <message>
+        <location filename="res/qml/AllParametersView.qml" line="171"/>
+        <source>Confirm</source>
+        <translation>确定</translation>
     </message>
 </context>
 <context>
@@ -1067,14 +1082,32 @@
 <context>
     <name>ParaLimitAbs</name>
     <message>
-        <location filename="../base/ParameterLimit.cpp" line="336"/>
+        <location filename="../base/ParameterLimit.cpp" line="498"/>
         <source>Value scope:</source>
         <translation>取值范围:</translation>
     </message>
     <message>
-        <location filename="../base/ParameterLimit.cpp" line="341"/>
+        <location filename="../base/ParameterLimit.cpp" line="488"/>
         <source>Value Select:</source>
         <translation>选值:</translation>
+    </message>
+</context>
+<context>
+    <name>ParameterEdit</name>
+    <message>
+        <location filename="res/qml/ParameterEdit.qml" line="25"/>
+        <source>Modify parameter</source>
+        <translation>修改参数</translation>
+    </message>
+    <message>
+        <location filename="res/qml/ParameterEdit.qml" line="127"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="res/qml/ParameterEdit.qml" line="134"/>
+        <source>OK</source>
+        <translation>确定</translation>
     </message>
 </context>
 <context>
@@ -1215,19 +1248,16 @@
 <context>
     <name>ParametersMgr</name>
     <message>
-        <location filename="../base/ParametersMgr.cpp" line="260"/>
         <source>Origin</source>
-        <translation>原始</translation>
+        <translation type="vanished">原始</translation>
     </message>
     <message>
-        <location filename="../base/ParameterLimit.cpp" line="270"/>
         <source>Yes</source>
-        <translation>是</translation>
+        <translation type="vanished">是</translation>
     </message>
     <message>
-        <location filename="../base/ParameterLimit.cpp" line="271"/>
         <source>No</source>
-        <translation>否</translation>
+        <translation type="vanished">否</translation>
     </message>
 </context>
 <context>
@@ -1450,22 +1480,32 @@
 <context>
     <name>SensorCalibrate</name>
     <message>
-        <location filename="res/qml/SensorCalibrate.qml" line="79"/>
+        <location filename="res/qml/SensorCalibrate.qml" line="81"/>
+        <source>Each side as shown in the diagram OK, click Finish end calibrate.</source>
+        <translation>所有面都校准OK，点击完成结束校准。</translation>
+    </message>
+    <message>
+        <location filename="res/qml/SensorCalibrate.qml" line="82"/>
         <source>Rotate the body to each side as shown in the diagram and wait for each side to display an orange box.</source>
         <translation>转动机身到图示的各个面，等待每个面显示橘黄色框。</translation>
     </message>
     <message>
-        <location filename="res/qml/SensorCalibrate.qml" line="88"/>
+        <location filename="res/qml/SensorCalibrate.qml" line="91"/>
         <source>Start</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="res/qml/SensorCalibrate.qml" line="95"/>
+        <location filename="res/qml/SensorCalibrate.qml" line="97"/>
+        <source>Next</source>
+        <translation>下一步</translation>
+    </message>
+    <message>
+        <location filename="res/qml/SensorCalibrate.qml" line="103"/>
         <source>Finish</source>
         <translation>完成</translation>
     </message>
     <message>
-        <location filename="res/qml/SensorCalibrate.qml" line="103"/>
+        <location filename="res/qml/SensorCalibrate.qml" line="110"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -1473,12 +1513,12 @@
 <context>
     <name>SensorsMgr</name>
     <message>
-        <location filename="../base/SensorsMgr.cpp" line="159"/>
+        <location filename="../base/SensorsMgr.cpp" line="173"/>
         <source>Accelerate meter</source>
         <translation>加计</translation>
     </message>
     <message>
-        <location filename="../base/SensorsMgr.cpp" line="160"/>
+        <location filename="../base/SensorsMgr.cpp" line="174"/>
         <source>Compass</source>
         <translation>罗盘</translation>
     </message>
@@ -1504,27 +1544,27 @@
 <context>
     <name>SerialSettings</name>
     <message>
-        <location filename="res/qml/SerialSettings.qml" line="31"/>
+        <location filename="res/qml/SerialSettings.qml" line="21"/>
         <source>Serial link:</source>
         <translation>串口连接:</translation>
     </message>
     <message>
-        <location filename="res/qml/SerialSettings.qml" line="40"/>
+        <location filename="res/qml/SerialSettings.qml" line="30"/>
         <source>Serial list:</source>
         <translation>串口列表:</translation>
     </message>
     <message>
-        <location filename="res/qml/SerialSettings.qml" line="56"/>
+        <location filename="res/qml/SerialSettings.qml" line="46"/>
         <source>Baud:</source>
         <translation>波特率:</translation>
     </message>
     <message>
-        <location filename="res/qml/SerialSettings.qml" line="75"/>
+        <location filename="res/qml/SerialSettings.qml" line="65"/>
         <source>Baud rate name not in combo box</source>
         <translation>波特率不在选项</translation>
     </message>
     <message>
-        <location filename="res/qml/SerialSettings.qml" line="84"/>
+        <location filename="res/qml/SerialSettings.qml" line="74"/>
         <source>Link</source>
         <translation>连接</translation>
     </message>
@@ -2015,13 +2055,21 @@
 <context>
     <name>VGCalendarBox</name>
     <message>
-        <location filename="res/qml/VGCalendarBox.qml" line="96"/>
         <source>年</source>
+        <translation type="vanished">年</translation>
+    </message>
+    <message>
+        <source>月</source>
+        <translation type="vanished">月</translation>
+    </message>
+    <message>
+        <location filename="res/qml/VGCalendarBox.qml" line="96"/>
+        <source>year</source>
         <translation>年</translation>
     </message>
     <message>
         <location filename="res/qml/VGCalendarBox.qml" line="160"/>
-        <source>月</source>
+        <source>month</source>
         <translation>月</translation>
     </message>
 </context>
@@ -3109,17 +3157,17 @@
         <translation type="vanished">飞机%1 GPS干扰,请尽快降落!</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="796"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="772"/>
         <source>No authorize control UAV %1</source>
         <translation>无权控制飞机 %1</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="798"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="774"/>
         <source>UAV %1 invalid</source>
         <translation>飞机%1 无效</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="800"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="776"/>
         <source>UAV %1 denied</source>
         <translation>飞机%1 被禁用</translation>
     </message>
@@ -3132,12 +3180,12 @@
         <translation type="vanished">清除千寻账号成功！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="447"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="423"/>
         <source>Synchronize mission to UAV(%1)</source>
         <translation>同步航线到飞机(%1%)</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="1143"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="1119"/>
         <source>Hold time must between 0 and 5!</source>
         <translation>停留时间必须在0--5之间!</translation>
     </message>
@@ -3425,37 +3473,37 @@
 <context>
     <name>VGVehicle</name>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="392"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="394"/>
         <source>Internal error</source>
         <translation>内部错误</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="395"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="397"/>
         <source>Device respond timeout</source>
         <translation>等待设备回应超时</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="398"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="400"/>
         <source>Request order of mission item error</source>
         <translation>任务点请求序列错误</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="401"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="403"/>
         <source>Request mission item out of range</source>
         <translation>请求范围错误</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="404"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="406"/>
         <source>Item not fit</source>
         <translation>任务点不匹配</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="407"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="409"/>
         <source>Respond of device timeout</source>
         <translation>等待设备回应超时</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="410"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="412"/>
         <source>Mission request error</source>
         <translation>任务请求错误</translation>
     </message>
@@ -3494,27 +3542,27 @@
 <context>
     <name>VGVehicleMission</name>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="685"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="690"/>
         <source>Operation height mast be lower than support height</source>
         <translation>作业高度不能大于辅助点高度</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1091"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1097"/>
         <source>Land data error!</source>
         <translation>地块数据出错！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1102"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1108"/>
         <source>Support can not be in block!</source>
         <translation>辅助点不能设置在障碍物中！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1104"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1110"/>
         <source>Support can not be out boundary!</source>
         <translation>辅助点不能设置在地块外！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1112"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicleMission.cpp" line="1118"/>
         <source>Support height mast higher than operate height!</source>
         <translation>辅助点高度不能小于作业高度！</translation>
     </message>
@@ -3776,64 +3824,69 @@
         <translation>当前航点后插入</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="87"/>
+        <location filename="res/qml/WayPointEdit.qml" line="84"/>
+        <source>Defualt fly height:</source>
+        <translation>默认起飞高度:</translation>
+    </message>
+    <message>
+        <location filename="res/qml/WayPointEdit.qml" line="107"/>
         <source>Command</source>
         <translation>航点命令</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="103"/>
+        <location filename="res/qml/WayPointEdit.qml" line="125"/>
         <source>Frame</source>
         <translation>Frame</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="119"/>
+        <location filename="res/qml/WayPointEdit.qml" line="144"/>
         <source>param1</source>
         <translation>参数1</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="135"/>
+        <location filename="res/qml/WayPointEdit.qml" line="164"/>
         <source>param2</source>
         <translation>参数2</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="151"/>
+        <location filename="res/qml/WayPointEdit.qml" line="184"/>
         <source>param3</source>
         <translation>参数3</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="167"/>
+        <location filename="res/qml/WayPointEdit.qml" line="204"/>
         <source>param4</source>
         <translation>参数4</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="181"/>
-        <location filename="res/qml/WayPointEdit.qml" line="198"/>
-        <location filename="res/qml/WayPointEdit.qml" line="215"/>
+        <location filename="res/qml/WayPointEdit.qml" line="220"/>
+        <location filename="res/qml/WayPointEdit.qml" line="241"/>
+        <location filename="res/qml/WayPointEdit.qml" line="262"/>
         <source>WAYPOINT</source>
         <translation>航点</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="184"/>
+        <location filename="res/qml/WayPointEdit.qml" line="225"/>
         <source>latitude</source>
         <translation>纬度</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="201"/>
+        <location filename="res/qml/WayPointEdit.qml" line="246"/>
         <source>longitude</source>
         <translation>经度</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="218"/>
+        <location filename="res/qml/WayPointEdit.qml" line="267"/>
         <source>altitude</source>
         <translation>高</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="235"/>
+        <location filename="res/qml/WayPointEdit.qml" line="286"/>
         <source>Send route</source>
         <translation>发送航线</translation>
     </message>
     <message>
-        <location filename="res/qml/WayPointEdit.qml" line="243"/>
+        <location filename="res/qml/WayPointEdit.qml" line="294"/>
         <source>Operation start</source>
         <translation>启动作业</translation>
     </message>

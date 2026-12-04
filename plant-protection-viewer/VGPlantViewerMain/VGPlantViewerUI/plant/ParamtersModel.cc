@@ -7,7 +7,14 @@
 #define ValueRole  Qt::UserRole+1
 #define ValueType  Qt::UserRole+2
 #define VisiRole  Qt::UserRole+3
+#define Limit     Qt::UserRole+4
 
+ParamFace::ParamFace(const QVariant &v, ParaLimitAbs *l) : m_limit(l), m_v(v)
+{
+}
+/***************************************************************************************
+*ParamtersModel
+***************************************************************************************/
 ParamtersModel::ParamtersModel(QObject* p) : QAbstractListModel(p)
 {
 }
@@ -18,26 +25,23 @@ ParamtersModel::~ParamtersModel()
 
 void ParamtersModel::insert(const QString &key, const QVariant &v)
 {
-    m_parameters[key] = v;
-    if (!qvgApp->parameters()->IsShowParam(key))
-        return;
-
-    int idxUpbound = indexOf(key);
-    auto ptr = idxUpbound >= 0 ? &m_visParameters[idxUpbound] : nullptr;
-    if (ptr && ptr->first==key)
+    auto itr = m_parameters.find(key);
+    if (itr == m_parameters.end())
     {
-        if (v != ptr->second)
+        m_parameters[key] = ParamFace(v, qvgApp->parameters()->GetParemeterLimit(key));
+        if (qvgApp->parameters()->IsShowParam(key))
         {
-            ptr->second = v;
-            emit dataChanged(index(idxUpbound), index(idxUpbound));
+            int idx = indexOf(key, true);
+            beginInsertRows(QModelIndex(), idx, idx);
+            m_visParameters.insert(idx, key);
+            endInsertRows();
         }
     }
-    else
+    else if (itr.value().m_v != v)
     {
-        auto idx = ptr ? idxUpbound : m_visParameters.count();
-        beginInsertRows(QModelIndex(), idx, idx);
-        m_visParameters.insert(idx, QPair<QString, QVariant>(key, v));
-        endInsertRows();
+        itr.value().m_v = v;
+        int idx = indexOf(key);
+        emit dataChanged(index(idx), index(idx));
     }
 }
 
@@ -45,10 +49,19 @@ const QVariant &ParamtersModel::Value(const QString &key)const
 {
     auto itr = m_parameters.find(key);
     if (itr != m_parameters.end())
-        return itr.value();
+        return itr.value().m_v;
 
     static QVariant v;
     return v;
+}
+
+const ParaLimitAbs * ParamtersModel::GetLimit(const QString &key) const
+{
+    auto itr = m_parameters.find(key);
+    if (itr != m_parameters.end())
+        return itr.value().m_limit;
+
+    return nullptr;
 }
 
 const QVariant &ParamtersModel::operator[](const QString &key)const
@@ -67,14 +80,15 @@ int ParamtersModel::indexOf(const QString &str, bool upBound)
     int ret = 0;
     for (auto &itr : m_visParameters)
     {
-        if (str < itr.first)
-            return upBound ? ret : -1;
-        if (str == itr.first)
+        if (str == itr)
             return ret;
+
+        if (str < itr)
+            return upBound ? ret : -1;
 
         ++ret;
     }
-    return -1;
+    return upBound ? ret : -1;
 }
 
 void ParamtersModel::SetMax(int count)
@@ -88,18 +102,18 @@ bool ParamtersModel::IsFull() const
     return m_maxItem <= m_parameters.count();
 }
 
-const QMap<QString, QVariant> &ParamtersModel::AllQObject() const
+const QMap<QString, ParamFace> &ParamtersModel::AllQObject() const
 {
     return m_parameters;
 }
 
 void ParamtersModel::Update()
 {
-    QVector<QPair<QString, QVariant>> ins;
+    QVector<QString> ins;
     for (auto itr = m_parameters.begin(); itr != m_parameters.end(); ++itr)
     {
         if (qvgApp->parameters()->IsShowParam(itr.key()))
-            ins << QPair<QString, QVariant &>(itr.key(), itr.value());
+            ins << itr.key();
     }
     m_visParameters = ins;
     beginResetModel();
@@ -113,21 +127,25 @@ int ParamtersModel::rowCount(const QModelIndex &/*= QModelIndex()*/) const
 
 QVariant ParamtersModel::data(const QModelIndex & index, int role /*= Qt::DisplayRole*/) const
 {
+    QVariant ret;
     auto row = index.row();
     if (row < 0 || row >= m_visParameters.count())
-        return QVariant();
+        return ret;
 
-    auto &itr = m_visParameters.at(row);
+    auto itr = m_parameters.find(m_visParameters.at(row));
+    if (itr == m_parameters.end())
+        return ret;
+
     switch (role)
     {
     case Qt::DisplayRole:
-        return itr.first;
+        return itr.key();
     case ValueRole:
-        return ParametersMgr::typProp(itr.second);
+        return ParametersMgr::typProp(itr->m_v);
     case ValueType:
-        return qvgApp->parameters()->GetTypeCmt(itr.first, itr.second);
-    case Qt::ToolTipRole:
-        return qvgApp->parameters()->getDescribe(itr.first);
+        return itr->m_limit ? itr->m_limit->GetTypeDsc() : ParaLimitAbs::TypeName(itr->m_v.type());
+    case Limit:
+        return QVariant::fromValue<QObject *>(itr->m_limit);
     default:
         break;
     }
@@ -137,7 +155,7 @@ QVariant ParamtersModel::data(const QModelIndex & index, int role /*= Qt::Displa
 QHash<int, QByteArray> ParamtersModel::roleNames(void) const
 {
     static QHash<int, QByteArray> hash = { { ValueRole ,"object" },{ Qt::DisplayRole,"idText" }
-        , { ValueType, "valType"}, { Qt::ToolTipRole, "desc"}
+        , { ValueType, "valType"}, { Limit, "limit"}
     };
     return hash;
 }

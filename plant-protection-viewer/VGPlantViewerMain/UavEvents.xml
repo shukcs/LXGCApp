@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<recource>
+    <UavEvents>
+        <UavEvent  event="1" tip="解锁成功！" leave="Event_Info"/>
+        <UavEvent  event="2" tip="加锁成功！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="3" tip="不满足起飞条件，请稍等！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="4" tip="切换至返航模式" leave="Event_SpeakInfo"/>
+        <UavEvent  event="5" tip="返航路径计算成功！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="8" tip="可以解锁！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="11" tip="雷达高度超限，请注意！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="13" tip="航向异常，请重新上电！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="14" tip="请校磁！" leave="Event_Fatal"/>
+        <UavEvent  event="15" tip="导航异常，请尽快降落！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="16" tip="导航异常，请尽快降落！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="17" tip="GPS未工作，请检查！" leave="Event_Fatal"/>
+        <UavEvent  event="18" tip="RTK未工作，请检查！" leave="Event_Fatal"/>
+        <UavEvent  event="19" tip="雷达未工作，请检查！" leave="Event_Fatal"/>
+        <UavEvent  event="20" tip="请重新上电(a)！" leave="Event_Fatal"/>
+        <UavEvent  event="21" tip="请重新上电(b)！" leave="Event_Fatal"/>
+        <UavEvent  event="22" tip="请重新上电(c)！" leave="Event_Fatal"/>
+        <UavEvent  event="23" tip="请重新上电(d)！" leave="Event_Fatal"/>
+        <UavEvent  event="24" tip="请重新上电(e)！" leave="Event_Fatal"/>
+        <UavEvent  event="25" tip="请重新上电(f)！" leave="Event_Fatal"/>
+        <UavEvent  event="26" tip="请重新上电(g)！" leave="Event_Fatal"/>
+        <UavEvent  event="27" tip="请重新上电(h)！" leave="Event_Fatal"/>
+        <UavEvent  event="28" tip="请重新上电(i)！" leave="Event_Fatal"/>
+        <UavEvent  event="29" tip="请重新上电(g)！" leave="Event_Fatal"/>
+        <UavEvent  event="30" tip="GPS信号弱！" leave="Event_Fatal"/>
+        <UavEvent  event="35" tip="遥控器信号丢失！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="40" tip="药液耗尽！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="41" tip="药液耗尽，悬停！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="42" tip="药液耗尽，返航！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="43" tip="GPS信号丢失，原地降落！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="44" tip="GPS信号丢失，悬停！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="45" tip="飞行越界，悬停！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="46" tip="飞行越界，返航！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="47" tip="飞行越界，紧急终止飞行！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="48" tip="电池电压低，已切换至着陆模式！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="49" tip="电池电压低，已切换至返航模式！" leave="Event_SpeakInfo"/>
+        <UavEvent  event="50" tip="请关注电池电量！" leave="Event_Fatal"/>
+        <UavEvent  event="51" tip="电池电量低，请立即返航！" leave="Event_Fatal"/>
+        <UavEvent  event="52" tip="危险，电池电压极低，飞机即将降落！" leave="Event_Fatal"/>
+        <UavEvent  event="53" tip="电池电压低，已切换至悬停模式！" leave="Event_Fatal"/>
+		<UavEvent  event="60" tip="仿地雷达异常，请注意植保机作业高度！" leave="Event_Fatal"/>
+		<UavEvent  event="62" tip="加锁成功！" leave="Event_Info"/>
+		<UavEvent  event="63" tip="飞机高度过低，自动切换仿地模式！" leave="Event_Info"/>
+		<UavEvent  event="69" tip="主天线异常，请立即终止飞行并报修！" leave="Event_SpeakInfo"/>
+		<UavEvent  event="70" tip="AB点参数错误，请重新设定！" leave="Event_Fatal"/>
+		<UavEvent  event="71" tip="副天线异常，请立即终止飞行并报修！" leave="Event_SpeakInfo"/>
+		<UavEvent  event="90" tip="导航滤波器异常，请断电重启飞控！" leave="Event_SpeakInfo"/>
+	</UavEvents>
+</recource>

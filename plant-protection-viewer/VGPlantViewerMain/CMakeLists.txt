@@ -227,8 +227,11 @@ endif()
 if(NOT ANDROID)
     add_custom_command(TARGET VGPlantViewerMain POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${CMAKE_CURRENT_SOURCE_DIR}/UavParamsAndEvents.xml
-            $<TARGET_FILE_DIR:VGPlantViewerMain>/UavParamsAndEvents.xml
+            ${CMAKE_CURRENT_SOURCE_DIR}/UavEvents.xml
+            $<TARGET_FILE_DIR:VGPlantViewerMain>/UavEvents.xml
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/UavParameterLimits.xml
+            $<TARGET_FILE_DIR:VGPlantViewerMain>/UavParameterLimits.xml
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${CMAKE_CURRENT_SOURCE_DIR}/VigaApp.qm
             $<TARGET_FILE_DIR:VGPlantViewerMain>/VigaApp.qm
@@ -342,7 +345,8 @@ if(ANDROID)
         endif()
 
         # 准备 android 包源目录: 清单/res/src + .pro 中 INSTALLS 的资源文件
-        #   xml.files=UavParamsAndEvents.xml  xml.path=/assets/res
+        #   xml.files=UavEvents.xml  xml.path=/assets/res
+        #   xml.files=UavParameterLimits.xml  xml.path=/assets/res
         #   lng.files=VigaApp.qm              lng.path=/assets/lng
         add_custom_target(apk ${_vg_apk_all}
             COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -350,8 +354,11 @@ if(ANDROID)
             COMMAND ${CMAKE_COMMAND} -E make_directory
                     ${VG_ANDROID_PACKAGE_DIR}/assets/res ${VG_ANDROID_PACKAGE_DIR}/assets/lng
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    ${CMAKE_CURRENT_SOURCE_DIR}/UavParamsAndEvents.xml
-                    ${VG_ANDROID_PACKAGE_DIR}/assets/res/UavParamsAndEvents.xml
+                    ${CMAKE_CURRENT_SOURCE_DIR}/UavEvents.xml
+                    ${VG_ANDROID_PACKAGE_DIR}/assets/res/UavEvents.xml
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${CMAKE_CURRENT_SOURCE_DIR}/UavParameterLimits.xml
+                    ${VG_ANDROID_PACKAGE_DIR}/assets/res/UavParameterLimits.xml
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                     ${CMAKE_CURRENT_SOURCE_DIR}/VigaApp.qm
                     ${VG_ANDROID_PACKAGE_DIR}/assets/lng/VigaApp.qm

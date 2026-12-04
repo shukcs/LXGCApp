@@ -12,15 +12,35 @@ Rectangle {
     clip:                   true
     FileDialog {
         id: fileDialog
-        title: qsTr("Please select a parameters file") //"请选择一个文件"
-        nameFilters: ["Parameters file(*.param)"]//参数文件
-        onAccepted: plantManager.uploadParams(fileUrl)
+        property int work: 0
+        onAccepted: {
+            if (0===work)
+                plantManager.uploadParams(fileUrl)
+            else (1===work)
+                parameters.covertLimits(fileUrl)
+        }
     }
     VGTextButton    {
         id: btnLoad
         anchors {top:parent.top; right: parent.right; rightMargin: 10}
         strText: qsTr("Upload paramters file")
+        onBtnClicked: {       
+            fileDialog.title = qsTr("Please select a parameters file") //"请选择一个文件"
+            fileDialog.nameFilters = ["Parameters file(*.param)"]//参数文件
+            fileDialog.selectExisting = true
+            fileDialog.work = 0
+            fileDialog.open()
+        }
+    }
+    VGTextButton    {
+        id: btnConvert
+        anchors {top:btnLoad.bottom; topMargin: 8; right: parent.right; rightMargin: 10}
+        strText: qsTr("Parameters comment file")
         onBtnClicked: {
+            fileDialog.title = qsTr("Please select a parameters comment file") //"请选择一个文件"
+            fileDialog.nameFilters = ["*.xml"]//参数文件
+            fileDialog.selectExisting = true
+            fileDialog.work = 1
             fileDialog.open()
         }
     }
@@ -43,7 +63,6 @@ Rectangle {
             }
             VGTextButton {
                 enabled:    plantManager.connected
-                visible:    !parameters.isParamReadonly(modelData) && !paramEdit.visible
                 strText:    qsTr("clear")//qsTr("清除")
                 onBtnClicked: parameters.search = ""
             }
@@ -114,17 +133,17 @@ Rectangle {
                         Label {
                             id: idF
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 220
-                            text: idText+" ("+valType+")"
+                            width: 180
+                            text: idText
                         }
                         VGComboBox {
                             id:         reptDsc
                             anchors.verticalCenter: parent.verticalCenter
-                            width:      150
+                            width:      180
                             height:     26
-                            visible:    parameters.isList(idText)
+                            visible:    limit && limit.list
                             colBorder:  "#01113d"
-                            model:      parameters.getDscribes(idText)
+                            model:      limit ? limit.vals : null
                             currentIndex:   plantManager.getParamIndex(idText)
                             onPressedChanged: {if(pressed)colParas.curIndex = idText}
                         }
@@ -139,7 +158,7 @@ Rectangle {
                             id:         editV
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !reptDsc.visible
-                            width: 150
+                            width: 180
                             bBorder: true
                             inputMethodHints:   Qt.ImhPreferNumbers
                             text: "Float"===valType ? object.toFixed(6) : object
@@ -160,16 +179,16 @@ Rectangle {
                         }
                         Label {
                             anchors {verticalCenter: parent.verticalCenter}
-                            visible: idText!==colParas.curIndex
+                            visible: idText!==colParas.curIndex && limit
                             width: colParas.width-400
-                            text: desc
+                            text: limit.tip
                             elide: Text.ElideRight
                         }
                         Label {
                             anchors {verticalCenter: parent.verticalCenter}
-                            visible: idText===colParas.curIndex
+                            visible: idText===colParas.curIndex && limit
                             width: colParas.width-412-btnCf.width
-                            text: desc
+                            text: limit.detail
                             wrapMode:  Text.WordWrap
                         }
                     }
