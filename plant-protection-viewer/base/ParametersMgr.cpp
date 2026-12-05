@@ -212,10 +212,12 @@ void ParametersMgr::covertLimits(const QUrl &url)
                             root = doc.createElement("recource");
 
                         QDomElement tag = doc.createElement("ParameterLimit");
-                        if (auto lim = m_curParams->GetLimit(id))
+                        auto lim = m_curParams->GetLimit(id);
+                        if (lim)
                             setXmlContent(tag, *lim);
                         else
                             setXmlContent(tag, ele);
+                        setParamOpts(tag, ele.firstChildElement("values"), lim);
                         tag.setAttribute("type", ParaLimitAbs::TypeName(m_curParams->Value(id).type()).toLower());
                         tag.setAttribute("id", id);
                         root.appendChild(tag);
@@ -353,10 +355,50 @@ void ParametersMgr::setXmlContent(QDomElement &tag, const ParaLimitAbs &lim)
         tag.setAttribute("least", ParaLimitAbs::ValueString(lim.Getleast()));
         tag.setAttribute("biggest", ParaLimitAbs::ValueString(lim.GetBiggest()));
     }
-    else if (auto opts = lim.GetOpts())
+}
+
+void ParametersMgr::setXmlContent(QDomElement &tag, const QDomElement &eCust)
+{
+    tag.setAttribute("name", eCust.attribute("humanName"));
+    tag.setAttribute("desc", eCust.attribute("documentation"));
+    auto eChild = eCust.firstChildElement();
+    while (!eChild.isNull())
+    {
+        if (eChild.tagName() != "field")
+        {
+            if (eChild.attribute("name") == "Values")
+            {
+                auto str = tag.attribute("desc");
+                if (!str.endsWith(tr(".")))
+                    str += tr(".");
+                str += eChild.text();
+                tag.setAttribute("desc", str);
+            }
+            else if (eChild.attribute("name") == "Range")
+            {
+                auto ls = eChild.text().split(" ", QString::SkipEmptyParts);
+                if (ls.size() == 2)
+                {
+                    tag.setAttribute("least", ls.first());
+                    tag.setAttribute("biggest", ls.last());
+                }
+            }
+            else if (eChild.attribute("name") == "Units")
+            {
+                tag.setAttribute("unit", eChild.text());
+            }
+
+        }
+        eChild = eChild.nextSiblingElement();
+    }
+}
+
+void ParametersMgr::setParamOpts(QDomElement &tag, const QDomElement &eCust, const ParaLimitAbs *l)
+{
+    if (l && l->CountOpts() > 0)
     {
         QDomDocument doc;
-        for (auto itr : *opts)
+        for (auto itr : *l->GetOpts())
         {
             QDomElement e = doc.createElement("value");
             e.setAttribute("code", ParaLimitAbs::ValueString(itr.second));
@@ -364,47 +406,18 @@ void ParametersMgr::setXmlContent(QDomElement &tag, const ParaLimitAbs &lim)
             tag.appendChild(e);
         }
     }
-}
-
-void ParametersMgr::setXmlContent(QDomElement &tag, const QDomElement &eCust)
-{
-    tag.setAttribute("name", eCust.attribute("humanName"));
-    tag.setAttribute("desc", eCust.attribute("documentation"));
-    auto e = eCust.firstChildElement("values");
-    if (!e.isNull())
+    else if (!eCust.isNull())
     {
         QDomDocument doc;
-        e = e.firstChildElement("value");
+        auto e = eCust.firstChildElement("value");
         while (!e.isNull())
         {
             auto eTmp = doc.createElement("value");
             eTmp.setAttribute("code", e.attribute("code"));
             eTmp.appendChild(doc.createTextNode(e.text()));
-
             tag.appendChild(eTmp);
 
             e = e.nextSiblingElement("value");
-        }
-    }
-    else
-    {
-        e = eCust.firstChildElement("field");
-        while (!e.isNull())
-        {
-            if (e.attribute("name") == "Range")
-            {
-                auto ls = e.text().split(" ", QString::SkipEmptyParts);
-                if (ls.size() == 2)
-                {
-                    tag.setAttribute("least", ls.first());
-                    tag.setAttribute("biggest", ls.last());
-                }
-            }
-            else if (e.attribute("name") == "Units")
-            {
-                tag.setAttribute("unit", e.text());
-            }
-            e = e.nextSiblingElement("field");
         }
     }
 }
@@ -418,6 +431,7 @@ void ParametersMgr::_addParamComments(QDomElement &root, const QStringList &keys
         {
             QDomElement tag = doc.createElement("ParameterLimit");
             setXmlContent(tag, *lim);
+            setParamOpts(tag, QDomElement(), lim);
             root.appendChild(tag);
         }
     }

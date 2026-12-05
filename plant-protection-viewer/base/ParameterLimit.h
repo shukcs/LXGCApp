@@ -42,6 +42,7 @@ public:
     QString GetGroup()const;
     int GetShowType()const;
     const QVector<QPair<QString, QVariant>> *GetOpts()const;
+    int CountOpts()const;
 
     bool IsInScope(const QVariant &val)const;
     void SetBiggest(const QVariant &val);

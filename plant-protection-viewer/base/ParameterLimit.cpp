@@ -253,7 +253,12 @@ int ParaLimitAbs::GetShowType() const
 
 const QVector<QPair<QString, QVariant> > * ParaLimitAbs::GetOpts() const
 {
-    return (m_vCanValues&&IsScope()) ? &m_vCanValues->Opts() : nullptr;
+    return (m_vCanValues&&IsList()) ? &m_vCanValues->Opts() : nullptr;
+}
+
+int ParaLimitAbs::CountOpts() const
+{
+    return (m_vCanValues&&IsList()) ? m_vCanValues->Count() : 0;
 }
 
 void ParaLimitAbs::AddValue(const QVariant &val, const QString &describe /*= QString()*/)
