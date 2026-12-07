@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <recource>
-    <ParameterLimit type="int16" id="FORMAT_VERSION" desc="当对eprom格式进行更改时, 此值会递增" name="Eeprom格式版本号"/>
+    <ParameterLimit type="int16" id="FORMAT_VERSION" desc="This value is incremented when changes are made to the eeprom format" name="Eeprom format version number"/>
     <ParameterLimit type="int8" least="1" id="AUTOTUNE_LEVEL" desc="俯仰与横滚PID增益的调校等级。数值越低调校越“柔和”。大多数飞机推荐设置为6级。" name="自动调校等级l" biggest="10"/>
     <ParameterLimit type="int16" id="GCS_PID_MASK" desc="用于发送MAVLink PID_TUNING消息的PID位掩码" name="GCS PID整定掩码"/>
     <ParameterLimit type="float" least="0" id="KFF_RDDRMIX" desc="副翼移动时要添加的方向舵量。如果鼻子最初偏离滚转, 则增加。减少反向偏航。" name="舵面混合" biggest="1"/>
@@ -288,8 +288,8 @@
         <value code="1">启用 - 返回Home着陆</value>
         <value code="2">启用 - 直接着陆程序</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" least="10" id="CRASH_ACC_THRESH" desc="X轴减速阈值, 用于通知碰撞检测器可能发生碰撞, 这有助于在碰撞后快速解除电机的武装。该值应远高于正常飞行期间的正常负x轴力, 请检查飞行日志文件以确定您的飞机和发动机类型的平均IMU.x值。更高的值意味着更少的感觉(触发更高的影响）。对于在战斗中振动不大的电动飞机来说, 25的值是很好的(大约是2.5G）。对于汽油/硝基飞机, 您需要更高的价值。设置为0可禁用碰撞检测器。" name="碰撞减速阈值" biggest="127" unit="m/s/s"/>
-    <ParameterLimit type="int8" id="CRASH_DETECT" desc="在自动飞行期间自动检测碰撞, 并执行位掩码选择的操作。解除武装将关闭电机以确保安全, 并有助于防止烧坏ESC和电机。将模式设置为手动将有助于在飞机以倒置等奇怪方向坠毁时, 避免伺服系统因过度用力而烧坏。设置为0可禁用碰撞检测" name="Crash Detection"/>
+    <ParameterLimit type="int8" least="10" id="CRASH_ACC_THRESH" desc="X轴减速阈值, 用于通知碰撞检测器可能发生碰撞, 这有助于在碰撞后快速让电机加锁。该值应远高于正常飞行期间的正常负x轴力, 请检查飞行日志文件以确定您的飞机和发动机类型的平均IMU.x值。更高的值意味着更少的感觉(触发更高的影响）。对于在战斗中振动不大的电动飞机来说, 25的值是很好的(大约是2.5G）。对于汽油/硝基飞机, 您需要更高的价值。设置为0可禁用碰撞检测器。" name="碰撞减速阈值" biggest="127" unit="m/s/s"/>
+    <ParameterLimit type="int8" id="CRASH_DETECT" desc="在自动飞行期间自动检测碰撞, 并执行位掩码选择的操作。加锁将关闭电机以确保安全, 并有助于防止烧坏ESC和电机。将模式设置为手动将有助于在飞机以倒置等奇怪方向坠毁时, 避免伺服系统因过度用力而烧坏。设置为0可禁用碰撞检测" name="Crash Detection"/>
     <ParameterLimit type="int8" id="RNGFND_LANDING" desc="这使得测距仪能够用于自动着陆。测距仪将用于着陆进场和最后一次闪光" name="启用测距仪着陆">
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
@@ -582,13 +582,13 @@
         <value code="4">QLand</value>
     </ParameterLimit>
     <ParameterLimit type="float" id="BATT_ARM_VOLT" desc="解锁飞机所需的电池电压水平。设置0允许在任何电压下告警。" name="解锁飞机电池" unit="V"/>
-    <ParameterLimit type="int" id="BATT_ARM_MAH" desc="剩余电池容量, 解锁飞机所必需的。设置0: 允许以任何容量进行武装。 注意: 除智能电池重启外, 车辆将始终重置剩余容量估计值, 这可能会导致此检查无法提供足够的保护, 建议始终将其与BATT_ARM_VOLT参数合使用" name="所需解锁剩余容量" unit="mAh"/>
+    <ParameterLimit type="int" id="BATT_ARM_MAH" desc="剩余电池容量, 解锁飞机所必需的。设置0: 允许以任何容量进行解锁。 注意: 除智能电池重启外, 车辆将始终重置剩余容量估计值, 这可能会导致此检查无法提供足够的保护, 建议始终将其与BATT_ARM_VOLT参数合使用" name="所需解锁剩余容量" unit="mAh"/>
     <ParameterLimit type="int" least="-32768" id="BRD_SERIAL_NUM" desc="载具用户定义序列号, 可以是您想要的任意数字, 对自动驾驶仪没有影响" name="用户定义序列号" biggest="32767"/>
     <ParameterLimit type="int" id="BRD_SAFETY_MASK" desc="一个位掩码, 控制在未按下安全开关的情况下哪些通道可以移动" name="忽略安全开关状态的通道">
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" id="BRD_SAFETYOPTION" desc="控制安全按钮的激活。它允许控制安全按钮是否可用于安全启用和/或禁用, 以及按钮是否仅在解除武装时才处于活动状态" name="安全按钮行为选项"/>
+    <ParameterLimit type="int16" id="BRD_SAFETYOPTION" desc="控制安全按钮的激活。它允许控制安全按钮是否可用于安全启用和/或禁用, 以及按钮是否仅在加锁时才处于活动状态" name="安全按钮行为选项"/>
     <ParameterLimit type="int8" least="0" id="BRD_SD_SLOWDOWN" desc="This is a scaling factor to slow down microSD operation. It can be used on flight board and microSD card combinations where full speed is not reliable. For normal full speed operation a value of 0 should be used." name="microSD slowdown" biggest="32"/>
     <ParameterLimit type="int" id="BRD_OPTIONS" desc="Board specific option flags" name="Board options"/>
     <ParameterLimit type="int8" id="BRD_RTC_TYPES" desc="Specifies which sources of UTC time will be accepted" name="Allowed sources of RTC time"/>

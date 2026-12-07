@@ -263,12 +263,10 @@ CalWorkerThread::calibrate_return CalWorkerThread::mag_calibration_worker(detect
     _emitVehicleTextMessage(QStringLiteral("[cal] Rotate vehicle around the detected orientation"));
     _emitVehicleTextMessage(QStringLiteral("[cal] Continue rotation for %1 seconds").arg(worker_data->calibration_interval_perside_seconds));
 
-    uint64_t calibration_deadline = QDateTime::currentMSecsSinceEpoch() + worker_data->calibration_interval_perside_useconds;
-
+    int64_t calibration_deadline = QDateTime::currentMSecsSinceEpoch() + worker_data->calibration_interval_perside_useconds;
     unsigned int loop_interval_usecs = (worker_data->calibration_interval_perside_seconds * 1000000) / worker_data->calibration_points_perside;
 
     calibration_counter_side = 0;
-
     while (QDateTime::currentMSecsSinceEpoch() < calibration_deadline && calibration_counter_side < worker_data->calibration_points_perside) {
         if (_cancel) {
             result = calibrate_return_cancelled;

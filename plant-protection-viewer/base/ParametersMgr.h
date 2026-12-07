@@ -1,5 +1,5 @@
-﻿#ifndef __PARAMETERS_LIMIT_H__
-#define __PARAMETERS_LIMIT_H__
+﻿#ifndef __PARAMETERS_MGR_H__
+#define __PARAMETERS_MGR_H__
 
 #include <QObject>
 #include <QMap>
@@ -82,4 +82,4 @@ private:
     QString                                         m_search;
 };
 
-#endif // __PARAMETER_LIMIT_H__
+#endif // __PARAMETERS_MGR_H__

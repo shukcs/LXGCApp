@@ -320,11 +320,19 @@ bool ParaLimitAbs::IsInScope(const QVariant &val) const
 void ParaLimitAbs::ParseContent(const QDomElement &e)
 {
     m_id = e.attribute("id");
-    m_name = e.attribute("name");
+    if (m_id.isEmpty())
+        return;
+
+    auto strTmp = e.attribute("name");
+    if (!strTmp.isEmpty())
+        m_name = QApplication::translate(m_id.toUtf8().data(), strTmp.toUtf8().data());
     m_group = e.attribute("group", "undef");
     SetReadOnly(e.attribute("readonly", "false") == "true");
     parseShowType(e.attribute("show", "normal"));
-    m_desc = e.attribute("desc", QString());
+    strTmp = e.attribute("desc", QString());
+    if (!strTmp.isEmpty())
+        m_desc = QApplication::translate(m_id.toUtf8().data(), strTmp.toUtf8().data());
+
     m_uint = e.attribute("unit", QString());
     bool bScope = e.hasAttribute("biggest") && e.hasAttribute("least");
     if (!parseList(e) && bScope)
@@ -535,7 +543,10 @@ bool ParaLimitAbs::parseList(const QDomElement &e)
         {
             SetList(true);
             QVariant tmp = ValueFromString(eVals.attribute("code"), GetType());
-            AddValue(tmp, eVals.text());
+            auto str = eVals.text();
+            if (!str.isEmpty())
+                str = QApplication::translate(m_id.toUtf8().data(), str.toUtf8().data());
+            AddValue(tmp, str);
             eVals = eVals.nextSiblingElement("value");
             ret = true;
         }

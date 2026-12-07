@@ -80,6 +80,8 @@ endif()
 #----------------------------------------------------------------------
 # 子工程 (按依赖顺序)
 #----------------------------------------------------------------------
+add_subdirectory(tinyxml)
+add_subdirectory(xml2ts)
 add_subdirectory(common-librarys)
 add_subdirectory(protobuf)
 add_subdirectory(vgmapplugin)
