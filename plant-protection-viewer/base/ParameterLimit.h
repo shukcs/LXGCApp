@@ -20,6 +20,7 @@ class ParaLimitAbs : public QObject
     Q_PROPERTY(QString id READ GetId CONSTANT)
     Q_PROPERTY(QString tip READ GetTip CONSTANT)
     Q_PROPERTY(QString detail READ GetTipDetail CONSTANT)
+    Q_PROPERTY(QString unitDsc READ GetTypeDsc CONSTANT)
     Q_PROPERTY(QAbstractItemModel *vals READ GetOptions CONSTANT)
 public:
     enum ParamStat{
@@ -41,7 +42,6 @@ public:
     QString GetId()const;
     QString GetGroup()const;
     int GetShowType()const;
-    const QVector<QPair<QString, QVariant>> *GetOpts()const;
     int CountOpts()const;
 
     bool IsInScope(const QVariant &val)const;
@@ -51,6 +51,8 @@ public:
     QVariant Getleast()const;
     virtual int GetType()const;
     int GetValueIndex(const QVariant &v)const;
+    bool SaveOpts(QDomElement &tag)const;
+    void setXmlContent(QDomElement &tag)const;
 public:
     void ParseContent(const QDomElement &e);
     const QString &GetDesc()const;
@@ -61,7 +63,7 @@ public:
     static QString ValueString(const QVariant &val);
     static QString ShowTypeString(int t);
 protected:
-    void AddValue(const QVariant &val, const QString &describe = QString());
+    void AddValue(const QVariant &val, const QString &describe, const QString &src=QString());
     QString GetTipDetail()const;
     QString GetTip()const;
     QAbstractItemModel *GetOptions()const;
@@ -69,6 +71,7 @@ protected:
     void SetReadOnly(bool b);
     void SetList(bool b);
     void setShowType(int tp);
+    QString getTranslate(const QString &s);
 
     void parseShowType(const QString &s);
     bool parseList(const QDomElement &e);
@@ -78,9 +81,13 @@ protected:
     uint32_t                m_stat;
     QString                 m_id;
     QString                 m_name;
+    QString                 m_nameSrc;
     QString                 m_desc;
+    QString                 m_descSrc;
     QString                 m_uint;
+    QString                 m_uintSrc;
     QString                 m_group;
+    QString                 m_groupSrc;
     ParamOptsModel          *m_vCanValues = nullptr;
 };
 

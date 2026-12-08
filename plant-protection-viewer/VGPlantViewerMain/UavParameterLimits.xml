@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <recource>
     <ParameterLimit type="int16" id="FORMAT_VERSION" desc="This value is incremented when changes are made to the eeprom format" name="Eeprom format version number"/>
-    <ParameterLimit type="int8" least="1" id="AUTOTUNE_LEVEL" desc="俯仰与横滚PID增益的调校等级。数值越低调校越“柔和”。大多数飞机推荐设置为6级。" name="自动调校等级l" biggest="10"/>
+    <ParameterLimit type="int8" least="1" id="AUTOTUNE_LEVEL" desc="Level of aggressiveness of pitch and roll PID gains. Lower values result in a 'softer' tune. Level 6 recommended for most planes." name="Autotune level" biggest="10"/>
     <ParameterLimit type="int16" id="GCS_PID_MASK" desc="用于发送MAVLink PID_TUNING消息的PID位掩码" name="GCS PID整定掩码"/>
     <ParameterLimit type="float" least="0" id="KFF_RDDRMIX" desc="副翼移动时要添加的方向舵量。如果鼻子最初偏离滚转, 则增加。减少反向偏航。" name="舵面混合" biggest="1"/>
     <ParameterLimit type="float" least="0" id="KFF_THR2PTCH" desc="全油门应用增加的升降舵的度数。增加以补偿油门导致的俯仰下降。" name="油门到变桨混合" biggest="5"/>
@@ -56,7 +56,7 @@
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
     </ParameterLimit>
-    <ParameterLimit type="int" id="TERRAIN_FOLLOW" desc="使能CRUISE模式、FBWB模式、RTL和集结点能够进行地形跟踪。要使用此选项, 您还需要将TERRAIN_ENABLE设置为1, 这允许从地面军事系统获取地形数据, 并且您需要有一个支持向飞机发送地形数据的地面军事系统。启用地形跟踪后, CRUISE和FBWB模式将保持高于地形的高度, 而不是高于家的高度。在RTL中, 返回发射高度将被视为高于地形的高度。集结点高度将被视为高于地形的高度。此选项不影响任务项, 这些任务项有一个每个航路点标记, 用于表示它们是高于家园的高度还是高于地形的高度。要使用地形跟踪任务, 您需要一个地面站, 在创建任务时可以将航路点类型设置为地形高度航路点。" name="Use terrain following">
+    <ParameterLimit type="int" id="TERRAIN_FOLLOW" desc="This enables terrain following for CRUISE mode, FBWB mode, RTL and for rally points. To use this option you also need to set TERRAIN_ENABLE to 1, which enables terrain data fetching from the GCS, and you need to have a GCS that supports sending terrain data to the aircraft. When terrain following is enabled then CRUISE and FBWB mode will hold height above terrain rather than height above home. In RTL the return to launch altitude will be considered to be a height above the terrain. Rally point altitudes will be taken as height above the terrain. This option does not affect mission items, which have a per-waypoint flag for whether they are height above home or height above the terrain. To use terrain following missions you need a ground station which can set the waypoint type to be a terrain height waypoint when creating the mission." name="Use terrain following">
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
     </ParameterLimit>
@@ -80,7 +80,7 @@
         <value code="1">Enabled</value>
     </ParameterLimit>
     <ParameterLimit type="int16" least="925" id="THR_FS_VALUE" desc="油门输入通道上的PWM电平, 低于该电平时, 油门故障保护会触发。请注意, 这应该远低于油门通道的正常最小值。" name="油门故障保护值" biggest="2200"/>
-    <ParameterLimit type="int8" least="0" id="TRIM_THROTTLE" desc="在自动油门模式下飞行时应用的油门目标百分比和保持TRIM_ARSPD_CM的油门百分比。注意: 飞行结束时电池电压低可能需要更高的油门来保持空速。" name="巡航油门百分比" biggest="100" unit="%"/>
+    <ParameterLimit type="int8" least="0" id="TRIM_THROTTLE" desc="arget percentage of throttle to apply for flight in automatic throttle modes and throttle percentage that maintains TRIM_ARSPD_CM. Caution: low battery voltages at the end of flights may require higher throttle to maintain airspeed." name="Throttle cruise percentage" biggest="100" unit="%"/>
     <ParameterLimit type="int8" id="THROTTLE_NUDGE" desc="启用后, 这将使用自动油门模式下的油门输入将油门或空速“轻推”到更高或更低的值。当你有空速传感器时, 轻推会影响目标空速, 因此油门输入超过50%会将目标空速从TRIM_ARSPD_CM增加到ARSPD_FBW_MAX的最大值。当没有启用空速传感器时." name="Throttle nudge enable">
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
@@ -259,14 +259,14 @@
         <value code="21">QRTL</value>
         <value code="22">QAUTOTUNE</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="10" id="ACRO_ROLL_RATE" desc="ACRO模式下全舵面偏转的最大翻滚率" name="ACRO模式翻滚率" biggest="500" unit="°/s"/>
-    <ParameterLimit type="int16" least="10" id="ACRO_PITCH_RATE" desc="ACRO模式下全舵面偏转的最大俯仰率" name="ACRO模式俯仰率" biggest="500" unit="°/s"/>
-    <ParameterLimit type="int8" id="ACRO_LOCKING" desc="释放操纵杆时启用姿态锁定" name="姿态锁定">
+    <ParameterLimit type="int16" least="10" id="ACRO_ROLL_RATE" desc="The maximum roll rate at full stick deflection in ACRO mode" name="ACRO mode roll rate" biggest="500" unit="°/s"/>
+    <ParameterLimit type="int16" least="10" id="ACRO_PITCH_RATE" desc="The maximum pitch rate at full stick deflection in ACRO mode" name="ACRO mode pitch rate" biggest="500" unit="°/s"/>
+    <ParameterLimit type="int8" id="ACRO_LOCKING" desc="Enable attitude locking when sticks are released" name="ACRO mode attitude locking">
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
     </ParameterLimit>
-    <ParameterLimit type="float" least="-100" id="GROUND_STEER_ALT" desc="方向舵上的地面转向控制器的高度。 如果非零, 则STEER2SRV控制器将用于控制方向舵, 使其高度在原高度的限制范围内。" name="地面转向高度" biggest="100" unit="m"/>
-    <ParameterLimit type="int16" least="10" id="GROUND_STEER_DPS" desc="全舵杆偏转时的地面转向率（°/秒）" name="地面转向率" biggest="360" unit="°/s"/>
+    <ParameterLimit type="float" least="-100" id="GROUND_STEER_ALT" desc="Altitude at which to use the ground steering controller on the rudder. If non-zero then the STEER2SRV controller will be used to control the rudder for altitudes within this limit of the home altitude." name="Ground steer altitude" biggest="100" unit="m"/>
+    <ParameterLimit type="int16" least="10" id="GROUND_STEER_DPS" desc="Ground steering rate in degrees per second for full rudder stick deflection" name="Ground steer rate" biggest="360" unit="deg/s"/>
     <ParameterLimit type="float" least="0.5" id="MIXING_GAIN" desc="Vtail和elevon输出混频器的增益。默认值为0.5, 这确保了混音器不会饱和, 允许两个输入通道都达到极限, 同时保持对输出的控制。 硬件混频器通常具有1.0的增益, 这会产生更多的伺服投掷, 但可能会饱和。 如果在启用VTAIL_OUTPUT或ELEVON_OUTPUT的情况下, 您的伺服系统没有足够的投掷力, 那么您可以使用MIXING_GAIN来提高增益。 混频器允许900至2100微秒范围内的输出。" name="混合增益" biggest="1.2"/>
     <ParameterLimit type="int8" id="RUDDER_ONLY" desc="启用仅方向舵模式。 方向舵将在姿态控制模式(如FBWA)下控制姿态。 您应该设置发射器,  将防滚杆输入发送到RCMAC_YAW通道(通常是通道4)。 方向舵伺服系统也应连接到RCMAC_YAW通道。 请注意, 仅使用方向舵将禁用自动地面转向。 您还应该将KFF_RDDRMIX设置为1.0。 您还需要为您的飞机适当设置YAW2SRV_DAP偏航阻尼。 YAW2SRV_DAP的值为0.5是一个很好的起点。" name="仅舵机飞行器">
         <value code="0">Disabled</value>
@@ -370,7 +370,7 @@
         <value code="2">Enable EKF2</value>
         <value code="3">Enable EKF3</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="ARMING_REQUIRE" desc="设置值为0: 无解锁要求, 立即解锁；设为1: 需方向舵或地面站解锁, 解锁前油门通道输出最小PWM；设为2: 需方向舵或地面站解锁, 解锁前油门通道输出0 PWM。‌ 设为0需重启才能解锁, 且若ARMING_CHECK参数非0, 仍可能因预解锁检查失败而无法解锁油门" name="解锁需求">
+    <ParameterLimit type="int8" id="ARMING_REQUIRE" desc="设置值为0: 无解锁要求, 立即解锁；设为1: 需方向舵或地面站解锁, 解锁前油门通道输出Minimum PWM；设为2: 需方向舵或地面站解锁, 解锁前油门通道输出0 PWM。‌ 设为0需重启才能解锁, 且若ARMING_CHECK参数非0, 仍可能因预解锁检查失败而无法解锁油门" name="解锁需求">
         <value code="0">Disabled</value>
         <value code="1">THR_MIN PWM when disarmed</value>
         <value code="2">0 PWM when disarmed</value>
@@ -382,7 +382,7 @@
         <value code="2">ArmOrDisarm</value>
     </ParameterLimit>
     <ParameterLimit type="int" id="ARMING_MIS_ITEMS" desc="为解锁飞行器规划需要的Mission Item位掩码" name="Required mission items"/>
-    <ParameterLimit type="int8" id="ARSPD_TYPE" desc="空速计接口类型" name="空速计接口类型">
+    <ParameterLimit type="int8" id="ARSPD_TYPE" desc="Type of airspeed sensor" name="Type of airspeed sensor">
         <value code="0">None</value>
         <value code="1">I2C-MS4525D0</value>
         <value code="2">Analog</value>
@@ -393,7 +393,7 @@
         <value code="7">I2C-DLVR</value>
         <value code="8">UAVCAN</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="ARSPD_USE" desc="启用自动油门模式的空速使用, 并取代THR_TRIM的控制。设置为0, 则继续显示和记录空速。设置为1, 则使用空速进行控制。设置为2, 仅在油门=0时使用空速(适用于螺旋桨后面有空速传感器的滑翔机)" name="空速使用">
+    <ParameterLimit type="int8" id="ARSPD_USE" desc="Enables airspeed use for automatic throttle modes and replaces control from THR_TRIM. Continues to display and log airspeed if set to 0. Uses airspeed for control if set to 1. Only uses airspeed when throttle = 0 if set to 2 (useful for gliders with airspeed sensors behind propellers)." name="Airspeed use">
         <value code="0">DoNotUse</value>
         <value code="1">Use</value>
         <value code="2">UseWhenZeroThrottle</value>
@@ -417,7 +417,7 @@
         <value code="1">2ndSensor</value>
     </ParameterLimit>
     <ParameterLimit type="int" id="ARSPD_OPTIONS" desc="空速选项的位掩码: bit0: 传感器故障时禁用, bit1: 传感器恢复时重新启用" name="空速选项的位掩码"/>
-    <ParameterLimit type="int8" id="ARSPD2_TYPE" desc="空速计接口类型" name="空速计2接口类型">
+    <ParameterLimit type="int8" id="ARSPD2_TYPE" desc="Type of airspeed sensor" name="Type of airspeed sensor">
         <value code="0">None</value>
         <value code="1">I2C-MS4525D0</value>
         <value code="2">Analog</value>
@@ -432,7 +432,7 @@
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT2_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT2_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -444,7 +444,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT3_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT3_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -456,7 +456,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT4_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT4_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -468,7 +468,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT5_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT5_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -480,7 +480,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT6_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT6_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -492,7 +492,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT7_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT7_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -504,7 +504,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT8_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT8_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -516,7 +516,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT9_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT9_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -528,7 +528,7 @@
         <value code="10">SumOfFollowing</value>
         <value code="11">FuelFlow</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="BATT_MONITOR" desc="控制能监测电池电压和电流" name="电池监测">
+    <ParameterLimit type="int8" id="BATT_MONITOR" desc="Controls enabling monitoring of the battery's voltage and current" name="Battery monitoring">
         <value code="0">Disabled</value>
         <value code="3">Analog Voltage Only</value>
         <value code="4">Analog Voltage and Current</value>
@@ -1070,8 +1070,12 @@
         <value code="7">FirstSecondAndThirdIMU</value>
         <value code="127">AllIMUs</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" id="INS_LOG_BAT_CNT" desc="Number of samples to take when logging streams of IMU sensor readings.  Will be rounded down to a multiple of 32." name="sample count per batch"/>
-    <ParameterLimit type="int8" id="INS_LOG_BAT_MASK" desc="Bitmap of which IMUs to log batch data for" name="Sensor Bitmask">
+    <ParameterLimit id="INS_HNTCH_ENABLE" type="int8" desc="Harmonic Notch Filter enable" name="Harmonic Notch Filter enable">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="INS_LOG_BAT_CNT" type="int16" desc="Number of samples to take when logging streams of IMU sensor readings.  Will be rounded down to a multiple of 32." name="sample count per batch"/>
+    <ParameterLimit id="INS_LOG_BAT_MASK" type="int8" desc="Bitmap of which IMUs to log batch data for" name="Sensor Bitmask">
         <value code="0">None</value>
         <value code="1">First IMU</value>
         <value code="255">All</value>
@@ -1268,6 +1272,42 @@
     </ParameterLimit>
     <ParameterLimit type="int8" least="0" id="OSD1_EFF_X" desc="Horizontal position on screen" name="X position" biggest="29"/>
     <ParameterLimit type="int8" least="0" id="OSD1_EFF_Y" desc="Vertical position on screen" name="Y position" biggest="15"/>
+    <ParameterLimit id="OSD1_HEADING_EN" type="int8" desc="Displays heading" name="HEADING_EN">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="OSD1_HEADING_X" type="int8" desc="Horizontal position on screen" name="HEADING_X"/>
+    <ParameterLimit id="OSD1_HEADING_Y" type="int8" desc="Vertical position on screen" name="HEADING_Y"/>
+    <ParameterLimit id="OSD1_THROTTLE_EN" type="int8" desc="Displays actual throttle percentage being sent to motor(s)" name="THROTTLE_EN">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="OSD1_THROTTLE_X" type="int8" desc="Horizontal position on screen" name="THROTTLE_X"/>
+    <ParameterLimit id="OSD1_THROTTLE_Y" type="int8" desc="Vertical position on screen" name="THROTTLE_Y"/>
+    <ParameterLimit id="OSD1_COMPASS_EN" type="int8" desc="Enables display of compass rose" name="COMPASS_EN">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="OSD1_COMPASS_X" type="int8" desc="Horizontal position on screen" name="COMPASS_X"/>
+    <ParameterLimit id="OSD1_COMPASS_Y" type="int8" desc="Vertical position on screen" name="COMPASS_Y"/>
+    <ParameterLimit id="OSD1_WIND_EN" type="int8" desc="Displays wind speed and relative direction" name="WIND_EN">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="OSD1_WIND_X" type="int8" desc="Horizontal position on screen" name="WIND_X"/>
+    <ParameterLimit id="OSD1_WIND_Y" type="int8" desc="Vertical position on screen" name="WIND_Y"/>
+    <ParameterLimit id="OSD1_ASPEED_EN" type="int8" desc="Displays airspeed value being used by TECS (fused value)" name="ASPEED_EN">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="OSD1_ASPEED_X" type="int8" desc="Horizontal position on screen" name="ASPEED_X"/>
+    <ParameterLimit id="OSD1_ASPEED_Y" type="int8" desc="Vertical position on screen" name="ASPEED_Y"/>
+    <ParameterLimit id="OSD1_VSPEED_EN" type="int8" desc="Displays climb rate" name="VSPEED_EN">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="OSD1_VSPEED_X" type="int8" desc="Horizontal position on screen" name="VSPEED_X"/>
+    <ParameterLimit id="OSD1_VSPEED_Y" type="int8" desc="Vertical position on screen" name="VSPEED_Y"/>
     <ParameterLimit type="int8" id="OSD1_FLTIME_EN" desc="Enable setting" name="Enable">
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
@@ -1370,6 +1410,13 @@
     </ParameterLimit>
     <ParameterLimit type="int8" least="0" id="OSD1_XTRACK_X" desc="Horizontal position on screen" name="X position" biggest="29"/>
     <ParameterLimit type="int8" least="0" id="OSD1_XTRACK_Y" desc="Vertical position on screen" name="Y position" biggest="15"/>
+    <ParameterLimit id="OSD1_ASPD1_Y" type="int8" desc="Vertical position on screen" name="ASPD1_Y"/>
+    <ParameterLimit id="OSD1_CLK_EN" type="int8" desc="Displays a clock panel based on AP_RTC local time" name="CLK_EN">
+        <value code="0">Disabled</value>
+        <value code="1">Enabled</value>
+    </ParameterLimit>
+    <ParameterLimit id="OSD1_CLK_X" type="int8" desc="Horizontal position on screen" name="CLK_X"/>
+    <ParameterLimit id="OSD1_CLK_Y" type="int8" desc="Vertical position on screen" name="CLK_Y"/>
     <ParameterLimit type="int8" id="OSD2_ENABLE" desc="Enable this screen" name="Enable screen">
         <value code="0">Disabled</value>
         <value code="1">Enabled</value>
@@ -1571,22 +1618,22 @@
         <value code="1">Enable</value>
     </ParameterLimit>
     <ParameterLimit type="int8" id="RALLY_TOTAL" desc="Number of rally points currently loaded" name="Rally Total"/>
-    <ParameterLimit type="float" id="RALLY_LIMIT_KM" desc="到集结点的最大距离。如果最近的集结点距离当前位置超过此公里数, 并且起始位置比当前位置的任何集结点都近, 则对起始位置进行RTL, 而不是对最近的集结点将进行RTL。这可以防止意外使用来自不同机场的剩余集结点。如果将其设置为0, 则始终使用最近的集结点" name="Rally Limit" unit="km"/>
-    <ParameterLimit type="int8" id="RALLY_INCL_HOME" desc="控制是否将Home作为RTL的集结点(即安全着陆点)" name="集结点包括Home">
+    <ParameterLimit type="float" id="RALLY_LIMIT_KM" desc="Maximum distance to rally point. If the closest rally point is more than this number of kilometers from the current position and the home location is closer than any of the rally points from the current position then do RTL to home rather than to the closest rally point. This prevents a leftover rally point from a different airfield being used accidentally. If this is set to 0 then the closest rally point is always used." name="Rally Limit" unit="km"/>
+    <ParameterLimit type="int8" id="RALLY_INCL_HOME" desc="Controls if Home is included as a Rally point (i.e. as a safe landing place) for RTL" name="集结点包括Home">
         <value code="0">DoNotIncludeHome</value>
         <value code="1">IncludeHome</value>
     </ParameterLimit>
     <ParameterLimit type="float" least="0" id="RC_OVERRIDE_TIME" desc="超时后, RC覆盖将不再使用, RC输入将恢复, 0将禁用RC覆盖, -1将永远不会超时, 并继续使用覆盖, 直到禁用为止" name="RC覆盖超时" biggest="120" unit="s"/>
-    <ParameterLimit type="int" id="RC_OPTIONS" desc="RC输入选项s" name="RC options"/>
-    <ParameterLimit type="int16" least="800" id="RC10_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC10_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC10_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC10_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int" id="RC_OPTIONS" desc="RC input options" name="RC options"/>
+    <ParameterLimit type="int16" least="800" id="RC10_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC10_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC10_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC10_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC10_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC10_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC10_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC10_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1606,15 +1653,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC11_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC11_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC11_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC11_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC11_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC11_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC11_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC11_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC11_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC11_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC11_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC11_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1634,15 +1681,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC12_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC12_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC12_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC12_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC12_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC12_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC12_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC12_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC12_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC12_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC12_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC12_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1662,15 +1709,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC13_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC13_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC13_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC13_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC13_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC13_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC13_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC13_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC13_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC13_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC13_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC13_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1690,15 +1737,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC14_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC14_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC14_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC14_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC14_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC14_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC14_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC14_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC14_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC14_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC14_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC14_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1718,15 +1765,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC15_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC15_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC15_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC15_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC15_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC15_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC15_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC15_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC15_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC15_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC15_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC15_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1746,15 +1793,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC16_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC16_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC16_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC16_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC16_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC16_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC16_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC16_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC16_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC16_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC16_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC16_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1777,12 +1824,12 @@
     <ParameterLimit type="int16" group="横滚" id="RC1_MIN" name="横滚最小"/>
     <ParameterLimit type="int16" group="横滚" id="RC1_TRIM" name="横滚中值"/>
     <ParameterLimit type="int16" group="横滚" id="RC1_MAX" name="横滚最大"/>
-    <ParameterLimit type="int8" id="RC1_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int8" id="RC1_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC1_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC1_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC1_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC1_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1805,12 +1852,12 @@
     <ParameterLimit type="int16" group="俯仰" id="RC2_MIN" name="俯仰最小"/>
     <ParameterLimit type="int16" group="俯仰" id="RC2_TRIM" name="俯仰中值"/>
     <ParameterLimit type="int16" group="俯仰" id="RC2_MAX" name="俯仰最大"/>
-    <ParameterLimit type="int8" id="RC2_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int8" id="RC2_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC2_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC2_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC2_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC2_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1833,12 +1880,12 @@
     <ParameterLimit type="int16" group="油门" id="RC3_MIN" name="油门最小"/>
     <ParameterLimit type="int16" group="油门" id="RC3_TRIM" name="油门中值"/>
     <ParameterLimit type="int16" group="油门" id="RC3_MAX" name="油门最大"/>
-    <ParameterLimit type="int8" id="RC3_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int8" id="RC3_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC3_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC3_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC3_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC3_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1861,12 +1908,12 @@
     <ParameterLimit type="int16" group="偏航" id="RC4_MIN" name="偏航最小"/>
     <ParameterLimit type="int16" group="偏航" id="RC4_TRIM" name="偏航中值"/>
     <ParameterLimit type="int16" group="偏航" id="RC4_MAX" name="偏航最大"/>
-    <ParameterLimit type="int8" id="RC4_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int8" id="RC4_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC4_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC4_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC4_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC4_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1886,15 +1933,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC5_MIN" desc="RC最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC5_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC5_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC5_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC5_MIN" desc="RCminimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC5_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC5_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC5_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC5_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC5_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC5_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC5_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1914,15 +1961,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC6_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC6_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC6_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC6_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC6_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC6_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC6_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC6_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC6_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC6_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC6_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC6_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1942,15 +1989,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC7_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC7_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC7_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC7_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC7_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC7_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC7_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC7_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC7_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC7_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC7_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC7_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1970,15 +2017,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC8_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC8_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC8_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC8_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC8_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC8_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC8_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC8_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC8_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC8_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC8_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC8_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -1998,15 +2045,15 @@
         <value code=" 66">Relay5</value>
         <value code=" 67">Relay6</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="800" id="RC9_MIN" desc="RC 最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC min PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC9_TRIM" desc="RC中值(中性)PWM脉冲宽度, 单位为微秒。通常1000是下限, 1500是中性, 2000是上限" name="RC中值PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="RC9_MAX" desc="RC 最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="RC max PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="RC9_REVERSED" desc="通道输入反转。设置0表示正常运行。设置1可反转此输入通道" name="RC reversed">
+    <ParameterLimit type="int16" least="800" id="RC9_MIN" desc="RC minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC min PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC9_TRIM" desc="RC trim (neutral) PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="RC9_MAX" desc="RC maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="RC max PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="RC9_REVERSED" desc="Reverse channel input. Set to 0 for normal operation. Set to 1 to reverse this input channel." name="RC reversed">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="0" id="RC9_DZ" desc="中值或底部周围的PWM界限(微秒)" name="RC界限" biggest="200" unit="PWM"/>
-    <ParameterLimit type="int16" id="RC9_OPTION" desc="分配给此RC通道的功能" name="RC输入选项">
+    <ParameterLimit type="int16" least="0" id="RC9_DZ" desc="PWM dead zone in microseconds around trim or bottom" name="RC dead-zone" biggest="200" unit="PWM"/>
+    <ParameterLimit type="int16" id="RC9_OPTION" desc="Function assigned to this RC channel" name="RC input option">
         <value code="0">Do Nothing</value>
         <value code=" 9">Camera Trigger</value>
         <value code=" 28">Relay On/Off</value>
@@ -2569,10 +2616,10 @@
         <value code="1">Enable</value>
     </ParameterLimit>
     <ParameterLimit type="int16" least="25" id="SERVO_RATE" desc="This sets the default output rate in Hz for all outputs." name="Servo default output rate" biggest="400" unit="Hz"/>
-    <ParameterLimit type="int16" least="500" id="SERVO10_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO10_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO10_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO10_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO10_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO10_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO10_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO10_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -2673,10 +2720,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO11_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO11_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO11_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO11_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO11_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO11_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO11_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO11_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -2777,10 +2824,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO12_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO12_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO12_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO12_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO12_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO12_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO12_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO12_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -2881,10 +2928,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO13_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO13_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO13_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO13_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO13_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO13_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO13_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO13_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -2985,10 +3032,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO14_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO14_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO14_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO14_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO14_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO14_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO14_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO14_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3089,10 +3136,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO15_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO15_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO15_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO15_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO15_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO15_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO15_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO15_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3193,10 +3240,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO16_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO16_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO16_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO16_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO16_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO16_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO16_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO16_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3297,10 +3344,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO1_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO1_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO1_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO1_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO1_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO1_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO1_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO1_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3401,10 +3448,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO2_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO2_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO2_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO2_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO2_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO2_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO2_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO2_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3505,10 +3552,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO3_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO3_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO3_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO3_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO3_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO3_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO3_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO3_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel." name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3609,10 +3656,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO4_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO4_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO4_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO4_REVERSED" desc="伺服反转操作。设置为0表示正常运行。设置为1可反转此输出通道。" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO4_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO4_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO4_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO4_REVERSED" desc="Reverse servo operation. Set to 0 for normal operation. Set to 1 to reverse this output channel.。" name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3713,10 +3760,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO5_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO5_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO5_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO5_REVERSED" desc="伺服5反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO5_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO5_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO5_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO5_REVERSED" desc="伺服5反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -3817,9 +3864,9 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO6_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO6_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO6_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="500" id="SERVO6_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO6_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO6_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
     <ParameterLimit type="int8" id="SERVO6_REVERSED" desc="伺服6反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服6反转">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
@@ -3921,10 +3968,10 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO7_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO7_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO7_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int8" id="SERVO7_REVERSED" desc="伺服7反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服反转">
+    <ParameterLimit type="int16" least="500" id="SERVO7_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO7_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO7_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int8" id="SERVO7_REVERSED" desc="伺服7反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="Servo reverse">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
     </ParameterLimit>
@@ -4025,9 +4072,9 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO8_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO8_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO8_TRIM" desc="PWM中值脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="PWM中值" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="500" id="SERVO8_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO8_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO8_TRIM" desc="Trim PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Trim PWM" biggest="2200" unit="PWM"/>
     <ParameterLimit type="int8" id="SERVO8_REVERSED" desc="伺服8反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服8反转">
         <value code="0">Normal</value>
         <value code="1">Reversed</value>
@@ -4129,8 +4176,8 @@
         <value code="108">Script 15</value>
         <value code="109">Script 16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="500" id="SERVO9_MIN" desc="最小PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最小PWM" biggest="2200" unit="PWM"/>
-    <ParameterLimit type="int16" least="800" id="SERVO9_MAX" desc="最大PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="最大PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="500" id="SERVO9_MIN" desc="minimum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Minimum PWM" biggest="2200" unit="PWM"/>
+    <ParameterLimit type="int16" least="800" id="SERVO9_MAX" desc="maximum PWM pulse width in microseconds. Typically 1000 is lower limit, 1500 is neutral and 2000 is upper limit." name="Maximum PWM" biggest="2200" unit="PWM"/>
     <ParameterLimit type="int16" least="800" id="SERVO9_TRIM" desc="中值PWM脉冲宽度(us)。通常1000是下限, 1500是中性, 2000是上限" name="中值PWM" biggest="2200" unit="PWM"/>
     <ParameterLimit type="int8" id="SERVO9_REVERSED" desc="伺服9反转操作。设置为0表示正常运行。设置为1可反转此输出通道" name="伺服9反转">
         <value code="0">Normal</value>
@@ -4324,11 +4371,11 @@
         <value code="0">Disable</value>
         <value code="1">Enable</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="TERRAIN_ENABLE" desc="启用地形数据。这使得车辆能够在SD卡上存储地形数据数据库。根据需要从地面站请求地形数据, 并将其存储在SD卡上以供以后使用。为了有用, 地面站必须支持TERRAIN_REQUEST消息, 并可以访问地形数据库, 如SRTM数据库" name="地形数据启用">
+    <ParameterLimit type="int8" id="TERRAIN_FOLLOW" desc="启用地形数据。这使得车辆能够在SD卡上存储地形数据数据库。根据需要从地面站请求地形数据, 并将其存储在SD卡上以供以后使用。为了有用, 地面站必须支持TERRAIN_REQUEST消息, 并可以访问地形数据库, 如SRTM数据库" name="地形数据启用">
         <value code="0">Disable</value>
         <value code="1">Enable</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" id="TERRAIN_SPACING" desc="地形网格点之间的距离(单位: 米)。这控制了存储在SD卡上并从地面站请求的地形数据的水平分辨率。如果GCS使用的是全球SRTM数据库, 那么100米的分辨率是合适的。世界上一些地区可能有更高分辨率的数据可用, 如美国SRTM数据库中可用的30米数据。网格间距还控制着飞行过程中存储在内存中的数据量。更大的网格间距将允许内存中有更多的数据。100米的网格间距使车辆在内存中保留12个网格方格, 每个网格方格的大小为2.7公里乘3.2公里。一旦从地面GCS中提取了任何额外的网格方块, 就会存储在SD上, 并将根据需要进行加载" name="Terrain grid spacing" unit="m"/>
+    <ParameterLimit type="int16" id="TERRAIN_SPACING" desc="Distance between terrain grid points in meters. This controls the horizontal resolution of the terrain data that is stored on te SD card and requested from the ground station. If your GCS is using the worldwide SRTM database then a resolution of 100 meters is appropriate. Some parts of the world may have higher resolution data available, such as 30 meter data available in the SRTM database in the USA. The grid spacing also controls how much data is kept in memory during flight. A larger grid spacing will allow for a larger amount of data in memory. A grid spacing of 100 meters results in the vehicle keeping 12 grid squares in memory with each grid square having a size of 2.7 kilometers by 3.2 kilometers. Any additional grid squares are stored on the SD once they are fetched from the GCS and will be demand loaded as needed." name="Terrain grid spacing" unit="m"/>
     <ParameterLimit type="int16" id="TUNE_PARAM" desc="设置要调整的参数或参数集。大于100的值表示一组参数, 而不是单个参数。参数小于50仅适用于QuadPlane垂直升降电机" name="发射器调谐参数或参数集">
         <value code="0">None</value>
         <value code="1">RateRollPI</value>
@@ -4370,7 +4417,7 @@
         <value code="106">Set_VelXY</value>
         <value code="107">Set_AccelZ</value>
     </ParameterLimit>
-    <ParameterLimit type="int8" id="TUNE_CHAN" desc="设置发射机调谐的信道。应该连接到发射机上的旋钮或滑块。需要设置为使用TUNE_CHAN_MIN到TUNE_CHAN_MAX给出的PWM范围" name="发射器调谐通道">
+    <ParameterLimit type="int8" id="TUNE_CHAN" desc="This sets the channel for transmitter tuning. This should be connected to a knob or slider on your transmitter. It needs to be setup to use the PWM range given by TUNE_CHAN_MIN to TUNE_CHAN_MAX" name="Transmitter tuning channel">
         <value code="0">Disable</value>
         <value code="5">Chan5</value>
         <value code="6">Chan6</value>
@@ -4385,8 +4432,8 @@
         <value code="15">Chan15</value>
         <value code="16">Chan16</value>
     </ParameterLimit>
-    <ParameterLimit type="int16" least="900" id="TUNE_CHAN_MIN" desc="设置调谐通道的PWM下限" name="发射机调谐通道最小PWM" biggest="2100"/>
-    <ParameterLimit type="int16" least="900" id="TUNE_CHAN_MAX" desc="设置调谐通道的PWM上限" name="发射机调谐通道最大PWM" biggest="2100"/>
+    <ParameterLimit type="int16" least="900" id="TUNE_CHAN_MIN" desc="This sets the PWM lower limit for the tuning channel" name="Transmitter tuning channel minimum pwm" biggest="2100"/>
+    <ParameterLimit type="int16" least="900" id="TUNE_CHAN_MAX" desc="This sets the PWM upper limit for the tuning channel" name="发射机调谐通道Maximum PWM" biggest="2100"/>
     <ParameterLimit type="int8" id="TUNE_SELECTOR" desc="此设置用于调节发射器调谐选择开关的通道。该开关应为双档位设计, 优选带弹簧复位功能。脉宽调制值超过1700表示高, 低于1300表示低。若未设置选择器, 则无法在飞行过程中切换参数或重新校准调谐旋钮" name="发射机调谐选择器通道">
         <value code="0">Disable</value>
         <value code="1">Chan1</value>
@@ -4411,13 +4458,13 @@
         <value code="0">Disable</value>
         <value code="1">Enable</value>
     </ParameterLimit>
-    <ParameterLimit type="float" least="0" id="TUNE_ERR_THRESH" desc="设置控制器错误阈值, 超过该阈值将发出警报, 并向地面系统发送消息, 警告控制器不稳定" name="控制器错误阈值" biggest="1"/>
-    <ParameterLimit type="float" least="0" id="YAW2SRV_SLIP" desc="对于具有足够机身面积以检测横向加速度和侧滑的飞机, 从横向加速度到所需偏航率的增益。不要启用飞翼和滑翔机。积极协调飞行, 而不仅仅是偏航阻尼。在YAW2SRV_DAP和YAW2SRV.INT调优后设置。" name="侧滑控制增益" biggest="4"/>
+    <ParameterLimit type="float" least="0" id="TUNE_ERR_THRESH" desc="This sets the controller error threshold above which an alarm will sound and a message will be sent to the GCS to warn of controller instability" name="Controller error threshold" biggest="1"/>
+    <ParameterLimit type="float" least="0" id="YAW2SRV_SLIP" desc="Gain from lateral acceleration to demanded yaw rate for aircraft with enough fuselage area to detect lateral acceleration and sideslips. Do not enable for flying wings and gliders. Actively coordinates flight more than just yaw damping. Set after YAW2SRV_DAMP and YAW2SRV_INT are tuned." name="Sideslip control gain" biggest="4"/>
     <ParameterLimit type="float" least="0" id="YAW2SRV_INT" desc="横向加速度误差的积分增益。有效修剪方向舵, 消除长期侧滑。" name="侧滑控制积分器" biggest="2"/>
     <ParameterLimit type="float" least="0" id="YAW2SRV_DAMP" desc="从偏航率到方向舵的增益。在偏航阻尼方面最有效, 应在KFF_RDDRMIX之后进行调整。如果设置为0, 还将禁用YAW2SRV_INT。" name="Yaw damping" biggest="2"/>
     <ParameterLimit type="float" least="0.8" id="YAW2SRV_RLL" desc="获得所需的偏航率, 以使其与协调转弯中的转弯率保持一致。在转弯建立后校正偏航趋势。通过升高来增加转弯时的偏航。通过减小偏航来增加转弯外的偏航。超出0.9-1.1范围的值表示空速校准问题。0。" name="Yaw coordination gain" biggest="1.2"/>
     <ParameterLimit type="int16" least="0" id="YAW2SRV_IMAX" desc="偏航积分器增益的限制, 以伺服行程的厘米为单位。假设伺服系统的行程为+/-4500摄氏度, 因此1500的值允许微调伺服行程范围的1/3。" name="Integrator limit" biggest="4500"/>
-    <ParameterLimit type="int16" least="10" id="ACRO_YAW_RATE" desc="ACRO模式下全舵面偏转的最大偏航率" name="ACRO模式偏航率" biggest="500" unit="°/s"/>
+    <ParameterLimit type="int16" least="10" id="ACRO_YAW_RATE" desc="The maximum yaw rate at full stick deflection in ACRO mode" name="ACRO mode yaw rate" biggest="500" unit="°/s"/>
     <ParameterLimit type="int" id="BAT_N_CELLS" name="电池芯数" readonly="true"/>
     <ParameterLimit type="float" least="3.42" id="BAT_V_EMER_THR" name="紧急低电压阈值" biggest="3.7" unit="V"/>
     <ParameterLimit type="int8" id="COMPASS_PRIMARY" desc="多罗盘存在, 选值主罗盘: 若不存在多个, 参数忽略" name="选择主罗盘"/>

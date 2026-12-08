@@ -119,7 +119,7 @@ static void collectContexts(const TiXmlElement *elem, Contexts &contexts, const 
             {
                 for (auto e = elem->FirstChildElement(); e; e = e->NextSiblingElement())
                 {
-                    auto text = elem->GetText();
+                    auto text = e->GetText();
                     if (text && *text)
                         ModifyTsNode(contexts[id], text, e->Row());
                 }
@@ -211,7 +211,7 @@ static bool writeTsFile(const std::string &path, const Contexts &contexts, const
             if (itr.second[j].translate.empty())
                 out << "        <translation type=\"unfinished\"></translation>\n";
             else
-                out << "        <translation type=\"unfinished\">"<< itr.second[j].translate << "</translation>\n";
+                out << "        <translation>"<< itr.second[j].translate << "</translation>\n";
 
             out << "    </message>\n";
         }
@@ -271,7 +271,7 @@ int main(int argc, char *argv[])
                 printUsage(std::cout);
                 return 0;
             }
-            tsAttribes = SplitString(argv[++i], "|", true);
+            tsAttribes = SplitString(argv[++i], "/", true);
         }
         else if (arg == "-c" || arg == "-C") {
             bText = true;

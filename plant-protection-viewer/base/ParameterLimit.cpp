@@ -1,6 +1,7 @@
 ﻿#include "ParameterLimit.h"
 #include <QApplication>
 #include <QDomElement>
+#include <QDomDocument>
 #include <QAbstractListModel>
 #include <QSet>
 #include "ParametersMgr.h"
@@ -43,52 +44,59 @@ static QVariant intVarientFromStr(const QString &val, int tp, bool bUint=false)
 
 class ParamOptsModel : public QAbstractListModel
 {
+    struct OptStruct
+    {
+        QString name;
+        QVariant value;
+        QString nameSrc;
+        OptStruct(const QString &n=QString(), const QVariant &v=QVariant(), const QString &src = QString()) :name(n), value(v), nameSrc(src){}
+    };
 public:
     ParamOptsModel(QObject *parent = nullptr) : QAbstractListModel(parent)
     {
     }
-    void Add(const QString &opt, const QVariant &v)
+    void Add(const QString &opt, const QVariant &v, const QString &src = QString())
     {
-        m_options << QPair<QString, QVariant>(opt, v);
+        m_options << OptStruct(opt, v, src);
     }
     int Count()const
     {
         return m_options.count();
     }
-    QPair<QString, QVariant> GetFirst()const
+    QVariant GetFirst()const
     {
         if (m_options.count() > 0)
-            return m_options.first();
+            return m_options.first().value;
 
-        return QPair<QString, QVariant>();
+        return QVariant();
     }
     void SetFirst(const QString &opt, const QVariant &v)
     {
         if (m_options.size() > 1)
-            m_options[0] = QPair<QString, QVariant>(opt, v);
+            m_options[0] = OptStruct(opt, v);
         else
-            m_options.push_front(QPair<QString, QVariant>(opt, v));
+            m_options.push_front(OptStruct(opt, v));
     }
-    QPair<QString, QVariant> GetLast()const
+    QVariant GetLast()const
     {
         if (m_options.count() > 0)
-            return m_options.last();
+            return m_options.last().value;
 
-        return QPair<QString, QVariant>();
+        return QVariant();
     }
     void SetLast(const QString &opt, const QVariant &v)
     {
         if (m_options.size() > 1)
-            m_options.last() = QPair<QString, QVariant>(opt, v);
+            m_options.last() = OptStruct(opt, v);
         else
-            m_options << QPair<QString, QVariant>(opt, v);
+            m_options << OptStruct(opt, v);
     }
     QString ValOption(const QVariant &v)const
     {
         for (auto &itr : m_options)
         {
-            if (itr.second == v)
-                return itr.first;
+            if (itr.value == v)
+                return itr.name;
         }
         return QString();
     }
@@ -96,8 +104,8 @@ public:
     {
         for (auto &itr : m_options)
         {
-            if (itr.first == opt)
-                return itr.second;
+            if (itr.name == opt)
+                return itr.value;
         }
         return QVariant();
     }
@@ -105,7 +113,7 @@ public:
     {
         for (int i = 0; i < m_options.size(); ++i)
         {
-            if (m_options[i].second == v)
+            if (m_options[i].value == v)
                 return i;
         }
         return -1;
@@ -116,14 +124,10 @@ public:
         {
             for (auto &itr : m_options)
             {
-                m_optTip += QString("%1: %2; ").arg(ParaLimitAbs::ValueString(itr.second), itr.first);
+                m_optTip += QString("%1: %2; ").arg(ParaLimitAbs::ValueString(itr.value), itr.name);
             }
         }
         return m_optTip;
-    }
-    const QVector<QPair<QString, QVariant> > &Opts()const
-    {
-        return m_options;
     }
 protected:
     int rowCount(const QModelIndex &parent = QModelIndex())const override
@@ -133,9 +137,9 @@ protected:
     QVariant data(const QModelIndex &index, int role)const override
     {
         if (Qt::DisplayRole == role)
-            return m_options[index.row()].first;
+            return m_options[index.row()].name;
         else if (Qt::UserRole + 1 == role)
-            return m_options[index.row()].second;
+            return m_options[index.row()].value;
 
         return QVariant();
     }
@@ -145,7 +149,8 @@ protected:
         return hash;
     }
 private:
-    QVector<QPair<QString, QVariant> > m_options;
+    friend class ParaLimitAbs;
+    QVector<OptStruct> m_options;
     QString m_optTip;
 };
 /////////////////////////////////////////////////////////////////////////////////////////////
@@ -232,6 +237,14 @@ void ParaLimitAbs::setShowType(int tp)
     }
 }
 
+QString ParaLimitAbs::getTranslate(const QString &s)
+{
+    if (!s.isEmpty())
+        return QApplication::translate(m_id.toUtf8().data(), s.toUtf8().data());
+
+    return QString();
+}
+
 void ParaLimitAbs::parseShowType(const QString &s)
 {
     if (ShowTypeString(Base16) == s)
@@ -251,17 +264,12 @@ int ParaLimitAbs::GetShowType() const
     return Normal;
 }
 
-const QVector<QPair<QString, QVariant> > * ParaLimitAbs::GetOpts() const
-{
-    return (m_vCanValues&&IsList()) ? &m_vCanValues->Opts() : nullptr;
-}
-
 int ParaLimitAbs::CountOpts() const
 {
     return (m_vCanValues&&IsList()) ? m_vCanValues->Count() : 0;
 }
 
-void ParaLimitAbs::AddValue(const QVariant &val, const QString &describe /*= QString()*/)
+void ParaLimitAbs::AddValue(const QVariant &val, const QString &describe, const QString &src)
 {
     if (IsScope() || val.type()!= GetType())
         return;
@@ -282,7 +290,7 @@ void ParaLimitAbs::SetBiggest(const QVariant &val)
 QVariant ParaLimitAbs::GetBiggest() const
 {
     if (IsScope() && m_vCanValues)
-        return m_vCanValues->GetLast().second;
+        return m_vCanValues->GetLast();
 
     return QVariant();
 }
@@ -299,7 +307,7 @@ void ParaLimitAbs::SetLeast(const QVariant &v)
 QVariant ParaLimitAbs::Getleast() const
 {
     if (IsScope() && m_vCanValues)
-        return m_vCanValues->GetFirst().second;
+        return m_vCanValues->GetFirst();
 
     return QVariant();
 }
@@ -323,17 +331,17 @@ void ParaLimitAbs::ParseContent(const QDomElement &e)
     if (m_id.isEmpty())
         return;
 
-    auto strTmp = e.attribute("name");
-    if (!strTmp.isEmpty())
-        m_name = QApplication::translate(m_id.toUtf8().data(), strTmp.toUtf8().data());
-    m_group = e.attribute("group", "undef");
+    m_nameSrc = e.attribute("name");
+    m_name = getTranslate(m_nameSrc);
+    m_groupSrc = e.attribute("group");
+    m_group = getTranslate(m_groupSrc);
     SetReadOnly(e.attribute("readonly", "false") == "true");
     parseShowType(e.attribute("show", "normal"));
-    strTmp = e.attribute("desc", QString());
-    if (!strTmp.isEmpty())
-        m_desc = QApplication::translate(m_id.toUtf8().data(), strTmp.toUtf8().data());
+    m_descSrc = e.attribute("desc");
+    m_desc = getTranslate(m_descSrc);
+    m_uintSrc = e.attribute("unit");
+    m_uint = getTranslate(m_uintSrc);
 
-    m_uint = e.attribute("unit", QString());
     bool bScope = e.hasAttribute("biggest") && e.hasAttribute("least");
     if (!parseList(e) && bScope)
     {
@@ -516,6 +524,45 @@ int ParaLimitAbs::GetValueIndex(const QVariant &v) const
     return -1;
 }
 
+bool ParaLimitAbs::SaveOpts(QDomElement &tag) const
+{
+    if (!IsList() || !m_vCanValues || m_vCanValues->Count() < 0)
+        return false;
+
+    QDomDocument doc;
+    for (auto itr : m_vCanValues->m_options)
+    {
+        QDomElement e = doc.createElement("value");
+        e.setAttribute("code", ParaLimitAbs::ValueString(itr.value));
+        e.appendChild(doc.createTextNode(itr.name));
+        tag.appendChild(e);
+    }
+    return m_vCanValues->m_options.size() > 0;
+}
+
+void ParaLimitAbs::setXmlContent(QDomElement &tag)const
+{
+    tag.setAttribute("type", TypeName(GetType()).toLower());
+    tag.setAttribute("id", m_id);
+    if (!m_uintSrc.isEmpty())
+        tag.setAttribute("unit", m_uintSrc);
+    tag.setAttribute("name", m_nameSrc);
+    if (!m_descSrc.isEmpty())
+        tag.setAttribute("desc", m_descSrc);
+    if (!m_groupSrc.isEmpty())
+        tag.setAttribute("group", m_groupSrc);
+
+    if (GetShowType() > 0)
+        tag.setAttribute("show", ParaLimitAbs::ShowTypeString(GetShowType()));
+    if (IsReadOnly())
+        tag.setAttribute("readonly", "true");
+    if (IsScope())
+    {
+        tag.setAttribute("least", ParaLimitAbs::ValueString(Getleast()));
+        tag.setAttribute("biggest", ParaLimitAbs::ValueString(GetBiggest()));
+    }
+}
+
 QString ParaLimitAbs::GetGroup() const
 {
     return m_group;
@@ -525,31 +572,29 @@ bool ParaLimitAbs::parseList(const QDomElement &e)
 {
     auto ret = false;
     QString ls = e.attribute("list");
+    SetList(true);
     if (!ls.isEmpty())
     {
-        SetList(true);
         for (const QString &itr : ls.split(";", QString::SkipEmptyParts))
         {
             QStringList ls = itr.split(":", QString::SkipEmptyParts);
+            if (ls.size() < 2) continue;
             QVariant tmp = ValueFromString(ls.first(), GetType());
-            AddValue(tmp, ls.size() > 1 ? ls.last() : QString());
+            AddValue(tmp, ls.last(), ls.last());
         }
         ret = true;
     }
     else
     {
-        QDomElement eVals = e.firstChildElement("value");
-        while (!eVals.isNull())
+        auto eVals = e.firstChildElement("value");
+        for (auto eVals = e.firstChildElement("value"); !eVals.isNull(); eVals = eVals.nextSiblingElement("value"))
         {
-            SetList(true);
             QVariant tmp = ValueFromString(eVals.attribute("code"), GetType());
-            auto str = eVals.text();
-            if (!str.isEmpty())
-                str = QApplication::translate(m_id.toUtf8().data(), str.toUtf8().data());
-            AddValue(tmp, str);
-            eVals = eVals.nextSiblingElement("value");
+            AddValue(tmp, getTranslate(eVals.text()), eVals.text());
             ret = true;
         }
     }
+    if (!ret)
+        SetList(false);
     return ret;
 }

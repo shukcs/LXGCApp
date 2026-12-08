@@ -214,7 +214,7 @@ void ParametersMgr::covertLimits(const QUrl &url)
                         QDomElement tag = doc.createElement("ParameterLimit");
                         auto lim = m_curParams->GetLimit(id);
                         if (lim)
-                            setXmlContent(tag, *lim);
+                            lim->setXmlContent(tag);
                         else
                             setXmlContent(tag, ele);
                         setParamOpts(tag, ele.firstChildElement("values"), lim);
@@ -331,32 +331,6 @@ void ParametersMgr::_addLabel(const QString &label)
     }
 }
 
-void ParametersMgr::setXmlContent(QDomElement &tag, const ParaLimitAbs &lim)
-{
-    auto uni = lim.GetUint();
-    tag.setAttribute("type", ParaLimitAbs::TypeName(lim.GetType()).toLower());
-    tag.setAttribute("id", lim.GetId());
-    if (!uni.isEmpty())
-        tag.setAttribute("unit", uni);
-    tag.setAttribute("name", lim.GetName());
-    uni = lim.GetDesc();
-    if (!uni.isEmpty())
-        tag.setAttribute("desc", uni);
-    uni = lim.GetGroup();
-    if (!uni.isEmpty())
-        tag.setAttribute("group", uni);
-
-    if (lim.GetShowType() > 0)
-        tag.setAttribute("show", ParaLimitAbs::ShowTypeString(lim.GetShowType()));
-    if (lim.IsReadOnly())
-        tag.setAttribute("readonly", "true");
-    if (lim.IsScope())
-    {
-        tag.setAttribute("least", ParaLimitAbs::ValueString(lim.Getleast()));
-        tag.setAttribute("biggest", ParaLimitAbs::ValueString(lim.GetBiggest()));
-    }
-}
-
 void ParametersMgr::setXmlContent(QDomElement &tag, const QDomElement &eCust)
 {
     tag.setAttribute("name", eCust.attribute("humanName"));
@@ -395,18 +369,7 @@ void ParametersMgr::setXmlContent(QDomElement &tag, const QDomElement &eCust)
 
 void ParametersMgr::setParamOpts(QDomElement &tag, const QDomElement &eCust, const ParaLimitAbs *l)
 {
-    if (l && l->CountOpts() > 0)
-    {
-        QDomDocument doc;
-        for (auto itr : *l->GetOpts())
-        {
-            QDomElement e = doc.createElement("value");
-            e.setAttribute("code", ParaLimitAbs::ValueString(itr.second));
-            e.appendChild(doc.createTextNode(itr.first));
-            tag.appendChild(e);
-        }
-    }
-    else if (!eCust.isNull())
+    if ((!l || !l->SaveOpts(tag)) && !eCust.isNull())
     {
         QDomDocument doc;
         auto e = eCust.firstChildElement("value");
@@ -430,7 +393,7 @@ void ParametersMgr::_addParamComments(QDomElement &root, const QStringList &keys
         if (auto lim = GetParemeterLimit(itr))
         {
             QDomElement tag = doc.createElement("ParameterLimit");
-            setXmlContent(tag, *lim);
+            lim->setXmlContent(tag);
             setParamOpts(tag, QDomElement(), lim);
             root.appendChild(tag);
         }

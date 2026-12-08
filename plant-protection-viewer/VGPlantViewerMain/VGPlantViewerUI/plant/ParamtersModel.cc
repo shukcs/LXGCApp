@@ -143,7 +143,7 @@ QVariant ParamtersModel::data(const QModelIndex & index, int role /*= Qt::Displa
     case ValueRole:
         return ParametersMgr::typProp(itr->m_v);
     case ValueType:
-        return itr->m_limit ? itr->m_limit->GetTypeDsc() : ParaLimitAbs::TypeName(itr->m_v.type());
+        return ParaLimitAbs::TypeName(itr->m_v.type());
     case Limit:
         return QVariant::fromValue<QObject *>(itr->m_limit);
     default:

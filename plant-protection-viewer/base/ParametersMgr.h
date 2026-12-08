@@ -64,7 +64,6 @@ protected:
 private:
     void parseParameterLimit(const QDomElement &e);
     void _addLabel(const QString &lab);
-    void setXmlContent(QDomElement &e, const ParaLimitAbs &lim);
     void setXmlContent(QDomElement &e, const QDomElement &eCust);
     void setParamOpts(QDomElement &e, const QDomElement &eCust, const ParaLimitAbs *l);
     void _addParamComments(QDomElement &e, const QStringList &keys);

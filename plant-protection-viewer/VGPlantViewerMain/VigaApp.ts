@@ -1082,12 +1082,12 @@
 <context>
     <name>ParaLimitAbs</name>
     <message>
-        <location filename="../base/ParameterLimit.cpp" line="502"/>
+        <location filename="../base/ParameterLimit.cpp" line="506"/>
         <source>Value scope:</source>
         <translation>取值范围:</translation>
     </message>
     <message>
-        <location filename="../base/ParameterLimit.cpp" line="492"/>
+        <location filename="../base/ParameterLimit.cpp" line="496"/>
         <source>Value Select:</source>
         <translation>选值:</translation>
     </message>
