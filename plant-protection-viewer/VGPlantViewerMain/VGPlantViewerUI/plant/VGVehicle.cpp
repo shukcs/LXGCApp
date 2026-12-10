@@ -138,7 +138,7 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
     case MAVLINK_MSG_ID_BATTERY_STATUS://电池
         _handleBattery(message); return;
     case MAVLINK_MSG_ID_ALTITUDE://高度
-        _handleAltitude(message); return;
+        emit _handleAltitude(message); return;
 	case MAVLINK_MSG_ID_AUTOPILOT_VERSION:
 		_handleAutopilotVersion(link, message); return;
     case MAVLINK_MSG_ID_WIND_COV://风速等
@@ -786,8 +786,8 @@ void VGVehicle::_handleGlobalPositon(const mavlink_message_t& message)
         if (m_bArm)
             m_altitudeRelative = newPosition.altitude();
 
-        emit postionChanged(m_latitude, m_longitude, m_altitudeRelative, m_nSatellites);
-        emit altitudeChanged(this, m_altitude);
+        emit postionChanged(m_latitude, m_longitude);
+        emit altitudeChanged(this, m_altitude, m_altitudeRelative);
         emit speedChanged(this, groundSpeed, verSpeed);
         m_countNoGPos = 0;
     }
@@ -802,13 +802,12 @@ void VGVehicle::_handleGpsSatellite(const mavlink_message_t& message)
     int nNum = 0;
     if (VGMavLinkCode::DecodeGpsSatlate(message, newPosition, nNum, fix, pre, cog))
     {
-        if (MAVTYPESURVEY == vehicleType())
-        {
-            m_latitude = newPosition.latitude();
-            m_longitude = newPosition.longitude();
-            m_altitude = newPosition.altitude();
-            emit altitudeChanged(this, m_altitude);
-        }
+        m_latitude = newPosition.latitude();
+        m_longitude = newPosition.longitude();
+        m_altitude = newPosition.altitude();
+        emit postionChanged(m_latitude, m_longitude);
+        emit altitudeChanged(this, m_altitude, m_altitudeRelative);
+
         if (int(1000 * (pre - m_preH)))
         {
             emit precisionChanged(this, pre);
@@ -822,7 +821,7 @@ void VGVehicle::_handleGpsSatellite(const mavlink_message_t& message)
         if (m_nSatellites != nNum)
         {
             m_nSatellites = nNum;
-            emit postionChanged(m_latitude, m_longitude, nNum, m_nSatellites);
+            emit satNumChanged(this, nNum);
         }
     }
 }
@@ -834,8 +833,8 @@ void VGVehicle::_handleGpsStatus(const mavlink_message_t& message)
 
     if (m_nSatellites != pos.satellites_visible)
     {
-        //m_nSatellites = pos.satellites_visible;
-        emit postionChanged(m_latitude, m_longitude, m_altitudeRelative, m_nSatellites);
+        m_nSatellites = pos.satellites_visible;
+        emit satNumChanged(this, m_nSatellites);
     }
 }
 
@@ -845,17 +844,10 @@ void VGVehicle::_handleAltitude(const mavlink_message_t& message)
     mavlink_msg_altitude_decode(&message, &alt_status);
     if (m_countNoGPos > 8)
     {
-        if (!m_bArm)
-            m_altitudeRelative = alt_status.altitude_local;
-
-        if (m_nSatellites)
-        {
-            m_altitude = alt_status.altitude_amsl;
-            emit altitudeChanged(this, m_altitude);
-        }
-        emit postionChanged(m_latitude, m_longitude, m_altitudeRelative, m_nSatellites);
+        m_altitudeRelative = alt_status.altitude_relative;
+        m_altitude = alt_status.altitude_amsl;
+        emit altitudeChanged(this, m_altitude, m_altitudeRelative);
     }
-    emit gndHeightChanged(this, alt_status.bottom_clearance);
 }
 
 void VGVehicle::_handleVfrHud(const mavlink_message_t& message)
@@ -865,7 +857,7 @@ void VGVehicle::_handleVfrHud(const mavlink_message_t& message)
 
     m_altitude = hud.alt;
     emit speedChanged(this, hud.groundspeed, hud.climb);
-    emit altitudeChanged(this, m_altitude);
+    emit altitudeChanged(this, m_altitude, m_altitudeRelative);
 }
 
 void VGVehicle::_handleBattery(const mavlink_message_t& message)

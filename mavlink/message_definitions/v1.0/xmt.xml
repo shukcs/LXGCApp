@@ -64,9 +64,9 @@
       <field type="int16_t" name="speed_N" units="m/s" >north speed of vehicle, [-100,100]	LSB：100/(2^15-1)</field>
       <field type="int16_t" name="speed_E" units="m/s">north speed of vehicle, [-100,100]	LSB：100/(2^15-1)</field>
       <field type="int16_t" name="speed_G" units="m/s">north speed of vehicle, [-100,100]	LSB：100/(2^15-1)</field>
-      <field type="int16_t" name="yaw" units="degree">Yaw of vehicle, [-180,180], LSB：180/(2^15-1)</field>
+      <field type="int16_t" name="roll" units="degree">Yaw of vehicle, [-180,180], LSB：180/(2^15-1)</field>
       <field type="int16_t" name="pitch" units="degree">Pitch of vehicle, [-90,90], LSB：180/(2^15-1)</field>
-      <field type="int16_t" name="campass" units="degree">Campass of vehicle, [-180,180], LSB：180/(2^15-1)</field>
+      <field type="int16_t" name="yaw" units="degree">Campass of vehicle, [-180,180], LSB：180/(2^15-1)</field>
       <field type="int16_t" name="acc_N" units="m/s^2" >north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)</field>
       <field type="int16_t" name="acc_E" units="m/s^2">north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)</field>
       <field type="int16_t" name="acc_G" units="m/s^2">north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)</field>

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // MESSAGE XMT_STATUS PACKING
 
 #include <stdint.h>
@@ -17,9 +17,9 @@ typedef struct __mavlink_xmt_status_t {
  int16_t speed_N; /*< [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)*/
  int16_t speed_E; /*< [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)*/
  int16_t speed_G; /*< [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)*/
- int16_t yaw; /*< [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)*/
+ int16_t roll; /*< [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)*/
  int16_t pitch; /*< [degree] Pitch of vehicle, [-90,90], LSB：180/(2^15-1)*/
- int16_t campass; /*< [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)*/
+ int16_t yaw; /*< [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)*/
  int16_t acc_N; /*< [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)*/
  int16_t acc_E; /*< [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)*/
  int16_t acc_G; /*< [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)*/
@@ -44,8 +44,8 @@ typedef struct __mavlink_xmt_status_t {
 #define MAVLINK_MSG_ID_13003_LEN 72
 #define MAVLINK_MSG_ID_13003_MIN_LEN 72
 
-#define MAVLINK_MSG_ID_XMT_STATUS_CRC 9
-#define MAVLINK_MSG_ID_13003_CRC 9
+#define MAVLINK_MSG_ID_XMT_STATUS_CRC 46
+#define MAVLINK_MSG_ID_13003_CRC 46
 
 
 
@@ -61,9 +61,9 @@ typedef struct __mavlink_xmt_status_t {
          { "speed_N", NULL, MAVLINK_TYPE_INT16_T, 0, 26, offsetof(mavlink_xmt_status_t, speed_N) }, \
          { "speed_E", NULL, MAVLINK_TYPE_INT16_T, 0, 28, offsetof(mavlink_xmt_status_t, speed_E) }, \
          { "speed_G", NULL, MAVLINK_TYPE_INT16_T, 0, 30, offsetof(mavlink_xmt_status_t, speed_G) }, \
-         { "yaw", NULL, MAVLINK_TYPE_INT16_T, 0, 32, offsetof(mavlink_xmt_status_t, yaw) }, \
+         { "roll", NULL, MAVLINK_TYPE_INT16_T, 0, 32, offsetof(mavlink_xmt_status_t, roll) }, \
          { "pitch", NULL, MAVLINK_TYPE_INT16_T, 0, 34, offsetof(mavlink_xmt_status_t, pitch) }, \
-         { "campass", NULL, MAVLINK_TYPE_INT16_T, 0, 36, offsetof(mavlink_xmt_status_t, campass) }, \
+         { "yaw", NULL, MAVLINK_TYPE_INT16_T, 0, 36, offsetof(mavlink_xmt_status_t, yaw) }, \
          { "acc_N", NULL, MAVLINK_TYPE_INT16_T, 0, 38, offsetof(mavlink_xmt_status_t, acc_N) }, \
          { "acc_E", NULL, MAVLINK_TYPE_INT16_T, 0, 40, offsetof(mavlink_xmt_status_t, acc_E) }, \
          { "acc_G", NULL, MAVLINK_TYPE_INT16_T, 0, 42, offsetof(mavlink_xmt_status_t, acc_G) }, \
@@ -97,9 +97,9 @@ typedef struct __mavlink_xmt_status_t {
          { "speed_N", NULL, MAVLINK_TYPE_INT16_T, 0, 26, offsetof(mavlink_xmt_status_t, speed_N) }, \
          { "speed_E", NULL, MAVLINK_TYPE_INT16_T, 0, 28, offsetof(mavlink_xmt_status_t, speed_E) }, \
          { "speed_G", NULL, MAVLINK_TYPE_INT16_T, 0, 30, offsetof(mavlink_xmt_status_t, speed_G) }, \
-         { "yaw", NULL, MAVLINK_TYPE_INT16_T, 0, 32, offsetof(mavlink_xmt_status_t, yaw) }, \
+         { "roll", NULL, MAVLINK_TYPE_INT16_T, 0, 32, offsetof(mavlink_xmt_status_t, roll) }, \
          { "pitch", NULL, MAVLINK_TYPE_INT16_T, 0, 34, offsetof(mavlink_xmt_status_t, pitch) }, \
-         { "campass", NULL, MAVLINK_TYPE_INT16_T, 0, 36, offsetof(mavlink_xmt_status_t, campass) }, \
+         { "yaw", NULL, MAVLINK_TYPE_INT16_T, 0, 36, offsetof(mavlink_xmt_status_t, yaw) }, \
          { "acc_N", NULL, MAVLINK_TYPE_INT16_T, 0, 38, offsetof(mavlink_xmt_status_t, acc_N) }, \
          { "acc_E", NULL, MAVLINK_TYPE_INT16_T, 0, 40, offsetof(mavlink_xmt_status_t, acc_E) }, \
          { "acc_G", NULL, MAVLINK_TYPE_INT16_T, 0, 42, offsetof(mavlink_xmt_status_t, acc_G) }, \
@@ -137,9 +137,9 @@ typedef struct __mavlink_xmt_status_t {
  * @param speed_N [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_E [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_G [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
- * @param yaw [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param roll [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param pitch [degree] Pitch of vehicle, [-90,90], LSB：180/(2^15-1)
- * @param campass [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param yaw [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param acc_N [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_E [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_G [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
@@ -163,7 +163,7 @@ typedef struct __mavlink_xmt_status_t {
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 static inline uint16_t mavlink_msg_xmt_status_pack(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg,
-                               uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t yaw, int16_t pitch, int16_t campass, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
+                               uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t roll, int16_t pitch, int16_t yaw, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_XMT_STATUS_LEN];
@@ -177,9 +177,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack(uint32_t system_id, uint8_t c
     _mav_put_int16_t(buf, 26, speed_N);
     _mav_put_int16_t(buf, 28, speed_E);
     _mav_put_int16_t(buf, 30, speed_G);
-    _mav_put_int16_t(buf, 32, yaw);
+    _mav_put_int16_t(buf, 32, roll);
     _mav_put_int16_t(buf, 34, pitch);
-    _mav_put_int16_t(buf, 36, campass);
+    _mav_put_int16_t(buf, 36, yaw);
     _mav_put_int16_t(buf, 38, acc_N);
     _mav_put_int16_t(buf, 40, acc_E);
     _mav_put_int16_t(buf, 42, acc_G);
@@ -211,9 +211,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack(uint32_t system_id, uint8_t c
     packet.speed_N = speed_N;
     packet.speed_E = speed_E;
     packet.speed_G = speed_G;
-    packet.yaw = yaw;
+    packet.roll = roll;
     packet.pitch = pitch;
-    packet.campass = campass;
+    packet.yaw = yaw;
     packet.acc_N = acc_N;
     packet.acc_E = acc_E;
     packet.acc_G = acc_G;
@@ -253,9 +253,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack(uint32_t system_id, uint8_t c
  * @param speed_N [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_E [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_G [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
- * @param yaw [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param roll [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param pitch [degree] Pitch of vehicle, [-90,90], LSB：180/(2^15-1)
- * @param campass [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param yaw [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param acc_N [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_E [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_G [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
@@ -279,7 +279,7 @@ static inline uint16_t mavlink_msg_xmt_status_pack(uint32_t system_id, uint8_t c
  * @return length of the message in bytes (excluding serial stream start sign)
  */
 static inline uint16_t mavlink_msg_xmt_status_pack_status(uint32_t system_id, uint8_t component_id, mavlink_status_t *_status, mavlink_message_t* msg,
-                               uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t yaw, int16_t pitch, int16_t campass, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
+                               uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t roll, int16_t pitch, int16_t yaw, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_XMT_STATUS_LEN];
@@ -293,9 +293,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack_status(uint32_t system_id, ui
     _mav_put_int16_t(buf, 26, speed_N);
     _mav_put_int16_t(buf, 28, speed_E);
     _mav_put_int16_t(buf, 30, speed_G);
-    _mav_put_int16_t(buf, 32, yaw);
+    _mav_put_int16_t(buf, 32, roll);
     _mav_put_int16_t(buf, 34, pitch);
-    _mav_put_int16_t(buf, 36, campass);
+    _mav_put_int16_t(buf, 36, yaw);
     _mav_put_int16_t(buf, 38, acc_N);
     _mav_put_int16_t(buf, 40, acc_E);
     _mav_put_int16_t(buf, 42, acc_G);
@@ -327,9 +327,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack_status(uint32_t system_id, ui
     packet.speed_N = speed_N;
     packet.speed_E = speed_E;
     packet.speed_G = speed_G;
-    packet.yaw = yaw;
+    packet.roll = roll;
     packet.pitch = pitch;
-    packet.campass = campass;
+    packet.yaw = yaw;
     packet.acc_N = acc_N;
     packet.acc_E = acc_E;
     packet.acc_G = acc_G;
@@ -372,9 +372,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack_status(uint32_t system_id, ui
  * @param speed_N [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_E [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_G [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
- * @param yaw [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param roll [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param pitch [degree] Pitch of vehicle, [-90,90], LSB：180/(2^15-1)
- * @param campass [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param yaw [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param acc_N [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_E [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_G [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
@@ -399,7 +399,7 @@ static inline uint16_t mavlink_msg_xmt_status_pack_status(uint32_t system_id, ui
  */
 static inline uint16_t mavlink_msg_xmt_status_pack_chan(uint32_t system_id, uint8_t component_id, uint8_t chan,
                                mavlink_message_t* msg,
-                                   uint32_t time_boot_ms,int32_t lat,int32_t lon,uint16_t atitude,int16_t speed_N,int16_t speed_E,int16_t speed_G,int16_t yaw,int16_t pitch,int16_t campass,int16_t acc_N,int16_t acc_E,int16_t acc_G,int16_t angu_vel_X,int16_t angu_vel_Y,int16_t angu_vel_Z,int16_t ctrl_rudder_1,int16_t ctrl_rudder_2,int16_t ctrl_rudder_3,int16_t ctrl_rudder_4,int16_t fdbk_rudder_1,int16_t fdbk_rudder_2,int16_t fdbk_rudder_3,int16_t fdbk_rudder_4,int16_t attack_angu,int16_t side_slip_angu,int16_t throttle,uint32_t target_dis,uint32_t sys_stat,uint32_t sys_data)
+                                   uint32_t time_boot_ms,int32_t lat,int32_t lon,uint16_t atitude,int16_t speed_N,int16_t speed_E,int16_t speed_G,int16_t roll,int16_t pitch,int16_t yaw,int16_t acc_N,int16_t acc_E,int16_t acc_G,int16_t angu_vel_X,int16_t angu_vel_Y,int16_t angu_vel_Z,int16_t ctrl_rudder_1,int16_t ctrl_rudder_2,int16_t ctrl_rudder_3,int16_t ctrl_rudder_4,int16_t fdbk_rudder_1,int16_t fdbk_rudder_2,int16_t fdbk_rudder_3,int16_t fdbk_rudder_4,int16_t attack_angu,int16_t side_slip_angu,int16_t throttle,uint32_t target_dis,uint32_t sys_stat,uint32_t sys_data)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_XMT_STATUS_LEN];
@@ -413,9 +413,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack_chan(uint32_t system_id, uint
     _mav_put_int16_t(buf, 26, speed_N);
     _mav_put_int16_t(buf, 28, speed_E);
     _mav_put_int16_t(buf, 30, speed_G);
-    _mav_put_int16_t(buf, 32, yaw);
+    _mav_put_int16_t(buf, 32, roll);
     _mav_put_int16_t(buf, 34, pitch);
-    _mav_put_int16_t(buf, 36, campass);
+    _mav_put_int16_t(buf, 36, yaw);
     _mav_put_int16_t(buf, 38, acc_N);
     _mav_put_int16_t(buf, 40, acc_E);
     _mav_put_int16_t(buf, 42, acc_G);
@@ -447,9 +447,9 @@ static inline uint16_t mavlink_msg_xmt_status_pack_chan(uint32_t system_id, uint
     packet.speed_N = speed_N;
     packet.speed_E = speed_E;
     packet.speed_G = speed_G;
-    packet.yaw = yaw;
+    packet.roll = roll;
     packet.pitch = pitch;
-    packet.campass = campass;
+    packet.yaw = yaw;
     packet.acc_N = acc_N;
     packet.acc_E = acc_E;
     packet.acc_G = acc_G;
@@ -485,7 +485,7 @@ static inline uint16_t mavlink_msg_xmt_status_pack_chan(uint32_t system_id, uint
  */
 static inline uint16_t mavlink_msg_xmt_status_encode(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg, const mavlink_xmt_status_t* xmt_status)
 {
-    return mavlink_msg_xmt_status_pack(system_id, component_id, msg, xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->yaw, xmt_status->pitch, xmt_status->campass, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
+    return mavlink_msg_xmt_status_pack(system_id, component_id, msg, xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->roll, xmt_status->pitch, xmt_status->yaw, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
 }
 
 /**
@@ -499,7 +499,7 @@ static inline uint16_t mavlink_msg_xmt_status_encode(uint32_t system_id, uint8_t
  */
 static inline uint16_t mavlink_msg_xmt_status_encode_chan(uint32_t system_id, uint8_t component_id, uint8_t chan, mavlink_message_t* msg, const mavlink_xmt_status_t* xmt_status)
 {
-    return mavlink_msg_xmt_status_pack_chan(system_id, component_id, chan, msg, xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->yaw, xmt_status->pitch, xmt_status->campass, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
+    return mavlink_msg_xmt_status_pack_chan(system_id, component_id, chan, msg, xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->roll, xmt_status->pitch, xmt_status->yaw, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
 }
 
 /**
@@ -513,7 +513,7 @@ static inline uint16_t mavlink_msg_xmt_status_encode_chan(uint32_t system_id, ui
  */
 static inline uint16_t mavlink_msg_xmt_status_encode_status(uint32_t system_id, uint8_t component_id, mavlink_status_t* _status, mavlink_message_t* msg, const mavlink_xmt_status_t* xmt_status)
 {
-    return mavlink_msg_xmt_status_pack_status(system_id, component_id, _status, msg,  xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->yaw, xmt_status->pitch, xmt_status->campass, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
+    return mavlink_msg_xmt_status_pack_status(system_id, component_id, _status, msg,  xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->roll, xmt_status->pitch, xmt_status->yaw, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
 }
 
 /**
@@ -527,9 +527,9 @@ static inline uint16_t mavlink_msg_xmt_status_encode_status(uint32_t system_id, 
  * @param speed_N [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_E [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
  * @param speed_G [m/s] north speed of vehicle, [-100,100]	LSB：100/(2^15-1)
- * @param yaw [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param roll [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param pitch [degree] Pitch of vehicle, [-90,90], LSB：180/(2^15-1)
- * @param campass [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
+ * @param yaw [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
  * @param acc_N [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_E [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
  * @param acc_G [m/s^2] north acceleration of vehicle, [-160,160], LSB：160/(2^15-1)
@@ -553,7 +553,7 @@ static inline uint16_t mavlink_msg_xmt_status_encode_status(uint32_t system_id, 
  */
 #ifdef MAVLINK_USE_CONVENIENCE_FUNCTIONS
 
-static inline void mavlink_msg_xmt_status_send(mavlink_channel_t chan, uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t yaw, int16_t pitch, int16_t campass, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
+static inline void mavlink_msg_xmt_status_send(mavlink_channel_t chan, uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t roll, int16_t pitch, int16_t yaw, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char buf[MAVLINK_MSG_ID_XMT_STATUS_LEN];
@@ -567,9 +567,9 @@ static inline void mavlink_msg_xmt_status_send(mavlink_channel_t chan, uint32_t 
     _mav_put_int16_t(buf, 26, speed_N);
     _mav_put_int16_t(buf, 28, speed_E);
     _mav_put_int16_t(buf, 30, speed_G);
-    _mav_put_int16_t(buf, 32, yaw);
+    _mav_put_int16_t(buf, 32, roll);
     _mav_put_int16_t(buf, 34, pitch);
-    _mav_put_int16_t(buf, 36, campass);
+    _mav_put_int16_t(buf, 36, yaw);
     _mav_put_int16_t(buf, 38, acc_N);
     _mav_put_int16_t(buf, 40, acc_E);
     _mav_put_int16_t(buf, 42, acc_G);
@@ -601,9 +601,9 @@ static inline void mavlink_msg_xmt_status_send(mavlink_channel_t chan, uint32_t 
     packet.speed_N = speed_N;
     packet.speed_E = speed_E;
     packet.speed_G = speed_G;
-    packet.yaw = yaw;
+    packet.roll = roll;
     packet.pitch = pitch;
-    packet.campass = campass;
+    packet.yaw = yaw;
     packet.acc_N = acc_N;
     packet.acc_E = acc_E;
     packet.acc_G = acc_G;
@@ -634,7 +634,7 @@ static inline void mavlink_msg_xmt_status_send(mavlink_channel_t chan, uint32_t 
 static inline void mavlink_msg_xmt_status_send_struct(mavlink_channel_t chan, const mavlink_xmt_status_t* xmt_status)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
-    mavlink_msg_xmt_status_send(chan, xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->yaw, xmt_status->pitch, xmt_status->campass, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
+    mavlink_msg_xmt_status_send(chan, xmt_status->time_boot_ms, xmt_status->lat, xmt_status->lon, xmt_status->atitude, xmt_status->speed_N, xmt_status->speed_E, xmt_status->speed_G, xmt_status->roll, xmt_status->pitch, xmt_status->yaw, xmt_status->acc_N, xmt_status->acc_E, xmt_status->acc_G, xmt_status->angu_vel_X, xmt_status->angu_vel_Y, xmt_status->angu_vel_Z, xmt_status->ctrl_rudder_1, xmt_status->ctrl_rudder_2, xmt_status->ctrl_rudder_3, xmt_status->ctrl_rudder_4, xmt_status->fdbk_rudder_1, xmt_status->fdbk_rudder_2, xmt_status->fdbk_rudder_3, xmt_status->fdbk_rudder_4, xmt_status->attack_angu, xmt_status->side_slip_angu, xmt_status->throttle, xmt_status->target_dis, xmt_status->sys_stat, xmt_status->sys_data);
 #else
     _mav_finalize_message_chan_send(chan, MAVLINK_MSG_ID_XMT_STATUS, (const char *)xmt_status, MAVLINK_MSG_ID_XMT_STATUS_MIN_LEN, MAVLINK_MSG_ID_XMT_STATUS_LEN, MAVLINK_MSG_ID_XMT_STATUS_CRC);
 #endif
@@ -648,7 +648,7 @@ static inline void mavlink_msg_xmt_status_send_struct(mavlink_channel_t chan, co
   is usually the receive buffer for the channel, and allows a reply to an
   incoming message with minimum stack space usage.
  */
-static inline void mavlink_msg_xmt_status_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t yaw, int16_t pitch, int16_t campass, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
+static inline void mavlink_msg_xmt_status_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  uint32_t time_boot_ms, int32_t lat, int32_t lon, uint16_t atitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, int16_t roll, int16_t pitch, int16_t yaw, int16_t acc_N, int16_t acc_E, int16_t acc_G, int16_t angu_vel_X, int16_t angu_vel_Y, int16_t angu_vel_Z, int16_t ctrl_rudder_1, int16_t ctrl_rudder_2, int16_t ctrl_rudder_3, int16_t ctrl_rudder_4, int16_t fdbk_rudder_1, int16_t fdbk_rudder_2, int16_t fdbk_rudder_3, int16_t fdbk_rudder_4, int16_t attack_angu, int16_t side_slip_angu, int16_t throttle, uint32_t target_dis, uint32_t sys_stat, uint32_t sys_data)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
     char *buf = (char *)msgbuf;
@@ -662,9 +662,9 @@ static inline void mavlink_msg_xmt_status_send_buf(mavlink_message_t *msgbuf, ma
     _mav_put_int16_t(buf, 26, speed_N);
     _mav_put_int16_t(buf, 28, speed_E);
     _mav_put_int16_t(buf, 30, speed_G);
-    _mav_put_int16_t(buf, 32, yaw);
+    _mav_put_int16_t(buf, 32, roll);
     _mav_put_int16_t(buf, 34, pitch);
-    _mav_put_int16_t(buf, 36, campass);
+    _mav_put_int16_t(buf, 36, yaw);
     _mav_put_int16_t(buf, 38, acc_N);
     _mav_put_int16_t(buf, 40, acc_E);
     _mav_put_int16_t(buf, 42, acc_G);
@@ -696,9 +696,9 @@ static inline void mavlink_msg_xmt_status_send_buf(mavlink_message_t *msgbuf, ma
     packet->speed_N = speed_N;
     packet->speed_E = speed_E;
     packet->speed_G = speed_G;
-    packet->yaw = yaw;
+    packet->roll = roll;
     packet->pitch = pitch;
-    packet->campass = campass;
+    packet->yaw = yaw;
     packet->acc_N = acc_N;
     packet->acc_E = acc_E;
     packet->acc_G = acc_G;
@@ -798,11 +798,11 @@ static inline int16_t mavlink_msg_xmt_status_get_speed_G(const mavlink_message_t
 }
 
 /**
- * @brief Get field yaw from xmt_status message
+ * @brief Get field roll from xmt_status message
  *
  * @return [degree] Yaw of vehicle, [-180,180], LSB：180/(2^15-1)
  */
-static inline int16_t mavlink_msg_xmt_status_get_yaw(const mavlink_message_t* msg)
+static inline int16_t mavlink_msg_xmt_status_get_roll(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_int16_t(msg,  32);
 }
@@ -818,11 +818,11 @@ static inline int16_t mavlink_msg_xmt_status_get_pitch(const mavlink_message_t* 
 }
 
 /**
- * @brief Get field campass from xmt_status message
+ * @brief Get field yaw from xmt_status message
  *
  * @return [degree] Campass of vehicle, [-180,180], LSB：180/(2^15-1)
  */
-static inline int16_t mavlink_msg_xmt_status_get_campass(const mavlink_message_t* msg)
+static inline int16_t mavlink_msg_xmt_status_get_yaw(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_int16_t(msg,  36);
 }
@@ -1046,9 +1046,9 @@ static inline void mavlink_msg_xmt_status_decode(const mavlink_message_t* msg, m
     xmt_status->speed_N = mavlink_msg_xmt_status_get_speed_N(msg);
     xmt_status->speed_E = mavlink_msg_xmt_status_get_speed_E(msg);
     xmt_status->speed_G = mavlink_msg_xmt_status_get_speed_G(msg);
-    xmt_status->yaw = mavlink_msg_xmt_status_get_yaw(msg);
+    xmt_status->roll = mavlink_msg_xmt_status_get_roll(msg);
     xmt_status->pitch = mavlink_msg_xmt_status_get_pitch(msg);
-    xmt_status->campass = mavlink_msg_xmt_status_get_campass(msg);
+    xmt_status->yaw = mavlink_msg_xmt_status_get_yaw(msg);
     xmt_status->acc_N = mavlink_msg_xmt_status_get_acc_N(msg);
     xmt_status->acc_E = mavlink_msg_xmt_status_get_acc_E(msg);
     xmt_status->acc_G = mavlink_msg_xmt_status_get_acc_G(msg);

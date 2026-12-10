@@ -54,8 +54,6 @@ class VGPlantInformation : public MapAbstractItem
     Q_PROPERTY(int satlateNumb READ GetSatlateNumb NOTIFY satlateNumbChanged)
     Q_PROPERTY(bool monitor READ IsMonitor NOTIFY monitorChanged)
     Q_PROPERTY(bool missionValible READ IsMissionValible NOTIFY missionValibleChanged)
-    Q_PROPERTY(QString accTip READ GetAccTip NOTIFY accTipChanged)
-    Q_PROPERTY(QString gpsTip READ GetGpsTip NOTIFY gpsTipChanged)
     Q_PROPERTY(bool wlcLose READ IsWlcLose NOTIFY wlcLoseChanged)
     Q_PROPERTY(bool restrain READ IsRestrain NOTIFY restrainChanged)
     Q_PROPERTY(QString qxacc READ GetQXAcc NOTIFY qxaccChanged)
@@ -202,6 +200,7 @@ public:
     void SendSupport(bool bEnter, VGCoordinate *spt);
     void SetSysStatus(uint8_t st);
     bool IsWlcLose()const;
+    void SetWlcLose(bool b);
     void SetMissionCount(int c, bool finish);
     void SetMissionItem(const MissionItem &item, bool finish);
     void SetDownMisson(bool b);
@@ -236,14 +235,9 @@ protected:
     void SetArm(bool b);
     bool IsMissionValible()const;
     QString GetPosTip()const;
-    QString GetAccTip()const;
-    QString GetGpsTip()const;
     void   showContent(bool b);
     void _arm(bool bArm);
     void _sysFlightMode();
-    void SetPosType(int t, bool bXmt=false);
-    void SetAccType(int t);
-    void SetGpsType(int t);
     VGVehicleMission *GetVehicleMission()const;
     void reqMissionFromNet(int idx);
     void SetAPointCoor(const QGeoCoordinate &a, bool clear = false);
@@ -350,7 +344,6 @@ private:
 	int				m_medicineGrade;
     double          m_precision; //航向精度
     int             m_tpPos;
-    int             m_acc;
     int             m_gps;
     bool            m_bMonitor;
     bool            m_bMissionValible;

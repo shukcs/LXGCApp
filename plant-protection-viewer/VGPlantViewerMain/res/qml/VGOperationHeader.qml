@@ -44,18 +44,13 @@ Rectangle{
         }
         VGParamView{
             width:      paramMed.width
-            iconName:   "postip"
-            strText:     curPlant ? curPlant.posTip :"N/A"
-        }
-        VGParamView{
-            width:      paramMed.width
             iconName:   "satellite"
             strText:    plantManager.connected ? curPlant.satlateNumb : "N/A"
         }
         VGParamView{
             width:      paramMed.width
             iconName:   "gps"
-            strText:    plantManager.connected ? curPlant.gpsTip:"N/A"
+            strText:     curPlant ? curPlant.posTip :"N/A"
         }
         VGParamView{
             width:      paramMed.width

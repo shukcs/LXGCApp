@@ -817,8 +817,8 @@ void VGPlantManager::prcsUavMavlink(VGPlantInformation *info, const mavlink_mess
     //    _prcsQXSdkCmd(*info, msg); break;
     //case MAVLINK_MSG_ID_ASSIST_POSITION:
     //    _prcsSupport(*info, msg);  break;
-    //case MAVLINK_MSG_ID_RC_CHANNELS:
-    //    _prcsRcChannels(*info, msg); break;
+    case MAVLINK_MSG_ID_RC_CHANNELS:
+        _prcsRcChannels(*info, msg); break;
     //case MAVLINK_MSG_ID_SPRAY_VALUE:
     //    _prcsSprayVal(*info, msg); break;
     case MAVLINK_MSG_ID_STATUSTEXT:
@@ -1343,6 +1343,7 @@ void VGPlantManager::_prcsRcChannels(VGPlantInformation &p, const mavlink_messag
         mavlink_rc_channels_t rc;
         mavlink_msg_rc_channels_decode(&m, &rc);
         qvgApp->controller()->OnRecvRCChannels(p.planeId(), rc);
+        p.SetWlcLose(rc.rssi == 255);
     }
 }
 

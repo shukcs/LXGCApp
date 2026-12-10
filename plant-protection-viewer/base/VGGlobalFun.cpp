@@ -245,20 +245,24 @@ QString VGGlobalFunc::GetPosTypeTip(int t)
 {
     switch (t)
     {
-    case 0:     //"未定位"
-        return QApplication::translate("VGGlobalFunc", "No position");      
-    case 1:     //"单点"
-        return QApplication::translate("VGGlobalFunc", "Single postion");
-    case 2:     //"RTD"
-        return QApplication::translate("VGGlobalFunc", "RTD");
-    case 4:     //"固定"
-        return QApplication::translate("VGGlobalFunc", "Fixed");
-    case 5:     //"浮点";
-        return QApplication::translate("VGGlobalFunc", "Float");
-    case 6:     //"惯导"
-        return QApplication::translate("VGGlobalFunc", "Inertia");
-    case 7:     //"用户设定"
-        return QApplication::translate("VGGlobalFunc", "User way");
+    case GPS_FIX_TYPE_NO_GPS:     //"无GPS"
+        return QApplication::translate("VGGlobalFunc", "No GPS");      
+    case GPS_FIX_TYPE_NO_FIX:     //"无位置"
+        return QApplication::translate("VGGlobalFunc", "no position");
+    case GPS_FIX_TYPE_2D_FIX:     //"不定高"
+        return QApplication::translate("VGGlobalFunc", "2D position");
+    case GPS_FIX_TYPE_3D_FIX:       //"单点"
+        return QApplication::translate("VGGlobalFunc", "3D position");
+    case GPS_FIX_TYPE_DGPS:         //"双GPS";
+        return QApplication::translate("VGGlobalFunc", "Double position");
+    case GPS_FIX_TYPE_RTK_FLOAT:     //"RTK浮点"
+        return QApplication::translate("VGGlobalFunc", "RTK float");
+    case GPS_FIX_TYPE_RTK_FIXED:     //"RTK固定"
+        return QApplication::translate("VGGlobalFunc", "RTK fix");
+    case GPS_FIX_TYPE_STATIC:       //"基站固定"
+        return QApplication::translate("VGGlobalFunc", "Base-station fix");
+    case GPS_FIX_TYPE_PPP:          //"PPP"
+        return QApplication::translate("VGGlobalFunc", "PPP");
     }
     return "N/A";
 }
@@ -268,8 +272,8 @@ int VGGlobalFunc::GetPosTypeByMavFix(int fix, int  &acc, int &gps)
     gps = (fix >> 6) & 0x03;
     acc = (fix >> 3) & 0x07;
     int rtk = fix & 0x07;
-    if (fix >= 3 && fix < 7)
-        gps = 3;
+    if (gps==0 && fix<7)
+        gps = fix;
     switch (rtk)
     {
     case GPS_FIX_TYPE_3D_FIX:

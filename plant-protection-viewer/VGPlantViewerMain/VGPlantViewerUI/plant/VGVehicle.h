@@ -140,8 +140,9 @@ private:
 signals:
     void    _sendMessageOnLinkOnThread(LinkInterface* link, const mavlink_message_t &message);
     void    speedChanged(VGVehicle* vehicle, double speedH, double speedV);
-    void    postionChanged(double lat, double lon, double alti, int nSatNum);
-    void    altitudeChanged(VGVehicle* vehicle, double altitude);
+    void    postionChanged(double lat, double lon);
+    void    satNumChanged(VGVehicle* vehicle, int nSatNum);
+    void    altitudeChanged(VGVehicle* vehicle, double alt, double reltAlt);
     void    gndHeightChanged(VGVehicle* vehicle, double height);
     void    precisionChanged(VGVehicle* vehicle, double pre);
     void    mavCommandResult(int command, bool bSuc);

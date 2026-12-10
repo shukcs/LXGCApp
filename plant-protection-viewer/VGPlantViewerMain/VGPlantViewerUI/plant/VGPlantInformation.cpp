@@ -108,10 +108,10 @@ VGPlantInformation::VGPlantInformation(QObject *parent) : MapAbstractItem(parent
 , m_powerPercent(0), m_medicineSpeed(0), m_medicineVol(0), m_precision(0), m_uploadVm(NULL)
 , m_bMonitor(false), m_lastTime(0), m_lastLacalTime(QDateTime::currentMSecsSinceEpoch())
 , m_lastPosChgTm(m_lastLacalTime),  m_bMissionValible(false), m_tpPos(0), m_homeCoor(NULL), m_cntnCoor(NULL)
-, m_planMissionLine(NULL), m_acc(0), m_baseMode(0), m_bSetArm(false), m_bSychUav(false), m_gndHeight(0)
-, m_bSys(false), m_powerGrade(0), m_medicineGrade(0), m_voltage(0), m_bWlcLose(true), m_bRestrain(false)
-, m_bArmOp(false), m_missionCount(0), m_bDownMs(false), m_rtl(NULL), m_devType(-1)
-, m_statSupport(GetHomeAndSupport),m_aPointCoor(NULL),m_bPointCoor(NULL), m_params(new ParamtersModel(this))
+, m_planMissionLine(NULL), m_baseMode(0), m_bSetArm(false), m_bSychUav(false), m_gndHeight(0), m_bSys(false)
+, m_powerGrade(0), m_medicineGrade(0), m_voltage(0), m_bWlcLose(true), m_bRestrain(false), m_bArmOp(false)
+, m_missionCount(0), m_bDownMs(false), m_rtl(NULL), m_devType(-1), m_statSupport(GetHomeAndSupport)
+,m_aPointCoor(NULL),m_bPointCoor(NULL), m_params(new ParamtersModel(this))
 {
     m_idTimer = startTimer(1000);
 }
@@ -157,9 +157,7 @@ void VGPlantInformation::SetStatus(PlantStatus status)
     emit statusChanged();
     if (status == UnConnect)
     {
-        SetPosType(0);
-        SetAccType(0);
-        SetGpsType(0);
+        SetFixType(0);;
         m_bSetArm = false;
         SetFlightMode(QString());
         if (!m_homeCoor || !m_homeCoor->IsValid())
@@ -268,7 +266,9 @@ void VGPlantInformation::setCoordinate(const QGeoCoordinate &coor)
     auto tm = QDateTime::currentMSecsSinceEpoch();
     bool bValidLast = m_lastPosition.isValid();
     bool bValid = coor.isValid();
+    auto alt = m_lastPosition.altitude();
     m_lastPosition = bValid ? coor : QGeoCoordinate();
+    m_lastPosition.setAltitude(alt);
     emit coordinateChanged();
     if (bValid != bValidLast)
     {
@@ -338,6 +338,7 @@ void VGPlantInformation::SetSatlateNumb(int n)
     if (n == m_satNum)
         return;
 
+    SetFixType(3);
     m_satNum = n;
     emit satlateNumbChanged(n);
 }
@@ -679,42 +680,13 @@ void VGPlantInformation::SetCurrentExecuteItem(int idx)
 
 void VGPlantInformation::SetFixType(unsigned char fixType)
 {
-    int acc, gps;
-    int rtk = VGGlobalFunc::GetPosTypeByMavFix(fixType, acc, gps);
-    SetPosType(rtk);
-    SetAccType(acc);
-    SetGpsType(gps);
-}
-
-void VGPlantInformation::SetPosType(int t, bool bXmt)
-{
-    if (m_tpPos == t)
+    if (m_tpPos == fixType)
         return;
-    if (bXmt && 0 == m_tpPos)
-        m_tpPos = t;
-    if (m_tpPos == 4 && m_uploadVm && GetStatus()==Connected)
-        qvgApp->SetQmlTip(tr("Navigate is un-difference, please land hurry"), true);//导航非差分，请尽快就近降落
+    if (m_tpPos > 2 && fixType == 3)
+        return;
 
-    m_tpPos = t;
+    m_tpPos = fixType;
     emit posTipChanged();
-}
-
-void VGPlantInformation::SetAccType(int t)
-{
-    if (m_acc == t)
-        return;
-
-    m_acc = t;
-    emit accTipChanged();
-}
-
-void VGPlantInformation::SetGpsType(int t)
-{
-    if (m_gps == t)
-        return;
-
-    m_gps = t;
-    emit gpsTipChanged();
 }
 
 void VGPlantInformation::SetMedicineGrade(int t)
@@ -866,13 +838,7 @@ void VGPlantInformation::SetSysStatus(uint8_t st)
         }
         setMissionRun();
     }
-    bool bLTmp = 0 != (st & 0x10);
-    if (m_bWlcLose != bLTmp)
-    {
-        m_bWlcLose = bLTmp;
-        emit wlcLoseChanged();
-    }
-    bLTmp = 0 != (st & 0x40);
+    bool bLTmp = 0 != (st & 0x40);
     if (m_bRestrain != bLTmp)
     {
         m_bRestrain = bLTmp;
@@ -883,6 +849,15 @@ void VGPlantInformation::SetSysStatus(uint8_t st)
 bool VGPlantInformation::IsWlcLose() const
 {
     return m_bWlcLose;
+}
+
+void VGPlantInformation::SetWlcLose(bool b)
+{
+    if (m_bWlcLose != b)
+    {
+        m_bWlcLose = b;
+        emit wlcLoseChanged();
+    }
 }
 
 void VGPlantInformation::SetMissionCount(int c, bool finish)
@@ -1614,45 +1589,6 @@ QString VGPlantInformation::GetPosTip() const
     return tr("N/A");
 }
 
-QString VGPlantInformation::GetAccTip() const
-{
-    if (GetStatus() == UnConnect || !lastCoordinate().isValid())
-        return tr("N/A");
-
-    switch (m_acc)
-    {
-    case 3:
-        return tr("invalid");   //"不可用"
-    case 5:
-        return tr("valid");     //"可用"
-    default:
-        break;
-    }
-
-    return tr("un-work");//"未工作"
-}
-
-QString VGPlantInformation::GetGpsTip() const
-{
-    if (!lastCoordinate().isValid())
-        return tr("N/A");
-
-    switch (m_gps)
-    {
-    case 0:
-        return tr("un-work");
-    case 1:
-        return tr("no position");// "未定位"
-    case 2:
-        return tr("2D position");//"2D定位"
-    case 3:
-        return tr("Single position");//"单点定位"
-    default:
-        break;
-    }
-    return tr("N/A");
-}
-
 void VGPlantInformation::showContent(bool b)
 {
     if (m_homeCoor)
@@ -2041,16 +1977,19 @@ void VGPlantInformation::_prcsBattaryStatus(const mavlink_message_t &msg)
 
 void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)
 {
-    mavlink_xmt_status_t xmtStat;
-    mavlink_msg_xmt_status_decode(&msg, &xmtStat);
-    auto lat = xmtStat.lat *  90.0 / 0x7fffffff;
-    auto lon = xmtStat.lon *  180.0 / 0x7fffffff;
-    auto alt = xmtStat.atitude*.1 - 500.0;
-    setCoordinate(QGeoCoordinate(lat, lon, alt));
-    auto spN = xmtStat.speed_N * 200.0 / (0xffff);
-    auto spE = xmtStat.speed_E * 200.0 / (0xffff);
-    SetSpeedHor(sqrt(spN*spN + spE*spN));
-    SetSpeedVer(xmtStat.speed_G * 200.0 / (0xffff));
+    mavlink_xmt_status_t st;
+    mavlink_msg_xmt_status_decode(&msg, &st);
+    auto lat = st.lat *  90.0 / 0x7fffffff;
+    auto lon = st.lon *  180.0 / 0x7fffffff;
+    setCoordinate(QGeoCoordinate(lat, lon));
+    SetAltitude(st.atitude*.1 - 500.0);
+    auto spN = st.speed_N * 100.0 / (0xffff);
+    auto spE = st.speed_E * 100.0 / (0xffff);
+    SetSpeedHor(sqrt(spN*spN + spE*spE));
+    SetSpeedVer(st.speed_G * 100.0 / (0x7fff));
+    SetCompassAngle(st.yaw *  180.0 / 0x7fff);
+    SetPitchAngle(st.pitch *  90.0 / 0x7fff);
+    SetRollAngle(st.roll *  180.0 / 0x7fff);
 }
 
 void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
@@ -2059,10 +1998,13 @@ void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
     mavlink_msg_fpv_status_decode(&msg, &st);
     auto lat = st.lat *  90.0 / 0x7fffffff;
     auto lon = st.lon *  180.0 / 0x7fffffff;
-    auto alt = st.altitude*.1 - 500.0;
-    setCoordinate(QGeoCoordinate(lat, lon, alt));
-    auto spN = st.speed_N * 200.0 / (0xffff);
-    auto spE = st.speed_E * 200.0 / (0xffff);
-    SetSpeedHor(sqrt(spN*spN + spE*spN));
-    SetSpeedVer(st.speed_G * 200.0 / (0xffff));
+    setCoordinate(QGeoCoordinate(lat, lon));
+    SetAltitude(st.altitude*.1 - 500.0);
+    auto spN = st.speed_N * 100.0 / (0x7fff);
+    auto spE = st.speed_E * 100.0 / (0x7fff);
+    SetSpeedHor(sqrt(spN*spN + spE*spE));
+    SetSpeedVer(st.speed_G * 100.0 / (0x7fff));
+    SetCompassAngle(st.yaw *  180.0 / 0x7fff);
+    SetPitchAngle(st.pitch *  90.0 / 0x7fff);
+    SetRollAngle(st.roll *  180.0 / 0x7fff);
 }

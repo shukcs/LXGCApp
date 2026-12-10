@@ -37,9 +37,10 @@ public slots:
     void    sltReceiveLogData(VGVehicle* vehicle, uint32_t ofs, uint16_t id, uint8_t count, const uint8_t* data);
 private slots:
     void onVehicelSpeedChanged(VGVehicle* vehicle, double speedX, double speedY);
-    void onVehicelGpsChanged(double lat, double lon, double alt, int nSatNum);
+    void onVehicelGpsChanged(double lat, double lon);
     void onPosTypeChanged(VGVehicle *vehicle, int fix);
-    void onVehicelAltitudeChanged(VGVehicle* vehicle, double altitude);
+    void onVehicelAltitudeChanged(VGVehicle* vehicle, double altitude, double relAlt);
+    void onVehicelSatNumChanged(VGVehicle* vehicle, int num);
     void onGndHeightChanged(VGVehicle* vehicle, double height);
     void onPrecisionChanged(VGVehicle* vehicle, double pre);
     void sltSetActiveVehiclePhase2(void);        //延迟设定当前生效飞机

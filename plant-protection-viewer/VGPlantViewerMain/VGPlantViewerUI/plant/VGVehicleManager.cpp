@@ -44,6 +44,7 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     vehicle->setAutoDisconnect(true);
     connect(this, &VGVehicleManager::sigMavlinkMessageReceived, vehicle, &VGVehicle::_mavlinkMessageReceived);
     connect(vehicle, &VGVehicle::altitudeChanged, this, &VGVehicleManager::onVehicelAltitudeChanged);
+    connect(vehicle, &VGVehicle::satNumChanged, this, &VGVehicleManager::onVehicelSatNumChanged);
     connect(vehicle, &VGVehicle::gndHeightChanged, this, &VGVehicleManager::onGndHeightChanged);
     connect(vehicle, &VGVehicle::speedChanged, this, &VGVehicleManager::onVehicelSpeedChanged);
     connect(vehicle, &VGVehicle::postionChanged, this, &VGVehicleManager::onVehicelGpsChanged);
@@ -318,22 +319,34 @@ void VGVehicleManager::onVehicleDestroyed(QObject *v)
     }
 }
 
-void VGVehicleManager::onVehicelAltitudeChanged(VGVehicle *vehicle, double altitude)
+void VGVehicleManager::onVehicelAltitudeChanged(VGVehicle *vehicle, double altitude, double reltAlt)
 {
     if (!vehicle)
         return;
 
     if (altitude + 1 == altitude)
         altitude = 0.0;
+    if (reltAlt + 1 == reltAlt)
+        altitude = 0.0;
 
     if (vehicle->vehicleType() == MAVTYPESURVEY)
     {
         qvgApp->surveyMonitor()->SetAltitude(altitude);
+        qvgApp->surveyMonitor()->SetRelativeAltitude(reltAlt);
     }
     else if (auto plant = qvgApp->plantManager()->GetPlantViaDrect(vehicle))
     {
         plant->SetAltitude(altitude);
+        plant->SetRelativeAltitude(reltAlt);
     }
+}
+
+void VGVehicleManager::onVehicelSatNumChanged(VGVehicle* vehicle, int num)
+{
+    if (vehicle->vehicleType() == MAVTYPESURVEY)
+        qvgApp->surveyMonitor()->SetSatNum(num);
+    else if (VGPlantInformation *plant = qvgApp->plantManager()->GetPlantViaDrect(vehicle))
+        plant->SetSatlateNumb(num);
 }
 
 void VGVehicleManager::onGndHeightChanged(VGVehicle* vehicle, double height)
@@ -346,7 +359,7 @@ void VGVehicleManager::onGndHeightChanged(VGVehicle* vehicle, double height)
         plant->SetGndHeight(height);
 }
 
-void VGVehicleManager::onVehicelGpsChanged(double lat, double lon, double alt, int nSatNum)
+void VGVehicleManager::onVehicelGpsChanged(double lat, double lon)
 {
     VGVehicle *vehicle = qobject_cast<VGVehicle*>(sender());
     if (!vehicle)
@@ -357,27 +370,11 @@ void VGVehicleManager::onVehicelGpsChanged(double lat, double lon, double alt, i
         return;
     if (lon + 1 == lon)
         return;
-    if (alt + 1 == alt)
-        return;
 
     if (vehicle->vehicleType() == MAVTYPESURVEY)
-    {
-        if (VGSurveyMonitor *mnt = qvgApp->surveyMonitor())
-        {
-            mnt->SetSatNum(nSatNum);
-            mnt->SetRelativeAltitude(alt);
-            mnt->SetLatAndLon(lat, lon, vehicle->vehicleType() < 1);
-        }
-    }
-    else if (VGPlantManager *mgr = qvgApp->plantManager())
-    {
-        if (VGPlantInformation *plant = mgr ? mgr->GetPlantViaDrect(vehicle) : NULL)
-        {
-            plant->SetSatlateNumb(nSatNum);
-            plant->setCoordinate(QGeoCoordinate(lat, lon));
-            plant->SetRelativeAltitude(alt);
-        }
-    }
+        qvgApp->surveyMonitor()->SetLatAndLon(lat, lon, vehicle->vehicleType() < 1);
+    else if (auto plant = qvgApp->plantManager()->GetPlantViaDrect(vehicle))
+        plant->setCoordinate(QGeoCoordinate(lat, lon));
 }
 
 void VGVehicleManager::onPosTypeChanged(VGVehicle *vehicle, int fix)

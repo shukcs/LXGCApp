@@ -5,7 +5,7 @@
 #include <vector>
 #include <list>
 #include <map>
-#include <functional>
+#include <filesystem>
 
 #include "tinyxml.h"
 
@@ -78,10 +78,8 @@ static void ModifyTsNode(std::vector<Translate> &trans, const std::string &src, 
             return;
         }
     }
-    Translate itr;
-    itr.source = src;
-    itr.location = row;
-    trans.push_back(itr);
+
+    trans.push_back(Translate{src, std::string(), row});
 }
 // 收集节点及其所有子孙节点的 name/desc 属性
 static void collectAttributes(const TiXmlElement *elem,
@@ -306,7 +304,7 @@ int main(int argc, char *argv[])
     }
 
     collectContexts(docXml.RootElement(), contexts, tsAttribes, keyAttr, bText);
-
+    
     if (!writeTsFile(outputPath, contexts, inputPath)) {
         std::cerr << "无法写入文件: " << outputPath << std::endl;
         return 1;
