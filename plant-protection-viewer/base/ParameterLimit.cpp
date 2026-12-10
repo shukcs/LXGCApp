@@ -57,7 +57,15 @@ public:
     }
     void Add(const QString &opt, const QVariant &v, const QString &src = QString())
     {
-        m_options << OptStruct(opt, v, src);
+        for (int i = 0; i < m_options.size(); ++i)
+        {
+            if (v < m_options[i].value)
+            {
+                m_options.insert(i, OptStruct(opt, v, src));
+                return;
+            }
+        }
+        m_options.insert(m_options.size(), OptStruct(opt, v, src));
     }
     int Count()const
     {
@@ -100,14 +108,14 @@ public:
         }
         return QString();
     }
-    QVariant OptionValue(const QString &opt)const
+    OptStruct *OptionStruct(const QString &opt)
     {
         for (auto &itr : m_options)
         {
             if (itr.name == opt)
-                return itr.value;
+                return &itr;
         }
-        return QVariant();
+        return nullptr;
     }
     int ValIndex(const QVariant &v)const
     {
@@ -222,6 +230,30 @@ void ParaLimitAbs::_initOpts()
     if (!m_vCanValues) m_vCanValues = new ParamOptsModel();
 }
 
+void ParaLimitAbs::_initTsContext(QVector<QString> &src, QVector<QString> &ts)
+{
+    src << m_descSrc << m_nameSrc;
+    ts << m_desc << m_name;
+    if (!m_groupSrc.isEmpty())
+    {
+        src << m_groupSrc;
+        ts << m_group;
+    }
+    if (!m_uintSrc.isEmpty())
+    {
+        src << m_uintSrc;
+        ts << m_uint;
+    }
+    if (IsList() && m_vCanValues)
+    {
+        for (auto itr : m_vCanValues->m_options)
+        {
+            src << itr.nameSrc;
+            ts << itr.name;
+        }
+    }
+}
+
 bool ParaLimitAbs::IsList() const
 {
     return m_stat & ListVal;
@@ -275,7 +307,7 @@ void ParaLimitAbs::AddValue(const QVariant &val, const QString &describe, const 
         return;
     _initOpts();
     if (m_vCanValues)
-        m_vCanValues->Add(describe, val);
+        m_vCanValues->Add(describe, val, src);
 }
 
 void ParaLimitAbs::SetBiggest(const QVariant &val)
@@ -442,8 +474,8 @@ QVariant ParaLimitAbs::ValueFromString(const QString &str, int tp)
 
 QVariant ParaLimitAbs::ValueFrom(const QString &str)const
 {
-    if (IsList() && m_vCanValues)
-        return m_vCanValues->OptionValue(str);
+    if (auto st = (IsList() && m_vCanValues)  ? m_vCanValues->OptionStruct(str) :  nullptr)
+        return st->value;
 
     bool b = true;
     QVariant ret;
@@ -540,15 +572,19 @@ bool ParaLimitAbs::SaveOpts(QDomElement &tag) const
     return m_vCanValues->m_options.size() > 0;
 }
 
-void ParaLimitAbs::setXmlContent(QDomElement &tag)const
+void ParaLimitAbs::setXmlContent(QDomElement &tag, const QDomElement &cust)
 {
     tag.setAttribute("type", TypeName(GetType()).toLower());
     tag.setAttribute("id", m_id);
     if (!m_uintSrc.isEmpty())
         tag.setAttribute("unit", m_uintSrc);
+    if (m_nameSrc == m_name&&!cust.isNull() && cust.hasAttribute("humanName"))
+        m_nameSrc = cust.attribute("humanName");
     tag.setAttribute("name", m_nameSrc);
-    if (!m_descSrc.isEmpty())
-        tag.setAttribute("desc", m_descSrc);
+    if (!m_descSrc.isEmpty() && m_descSrc==m_desc&&!cust.isNull() && cust.hasAttribute("documentation"))
+        m_descSrc = cust.attribute("documentation");
+    tag.setAttribute("desc", m_descSrc);
+
     if (!m_groupSrc.isEmpty())
         tag.setAttribute("group", m_groupSrc);
 
@@ -560,6 +596,47 @@ void ParaLimitAbs::setXmlContent(QDomElement &tag)const
     {
         tag.setAttribute("least", ParaLimitAbs::ValueString(Getleast()));
         tag.setAttribute("biggest", ParaLimitAbs::ValueString(GetBiggest()));
+    }
+    auto eValues = (IsList() && m_vCanValues) ? cust.firstChildElement("values") : QDomElement();
+    if (!eValues.isNull())
+    {
+        for (auto e = eValues.firstChildElement("value"); !e.isNull(); e = e.nextSiblingElement("value"))
+        {
+            auto v = ValueFromString(e.attribute("code"), GetType());
+            auto idx = m_vCanValues->ValIndex(v);
+            if (idx >= 0)
+                m_vCanValues->m_options[idx].nameSrc = e.text();
+            else
+                m_vCanValues->Add(e.text(), v, e.text());
+        }
+    }
+}
+
+void ParaLimitAbs::saveToTs(QDomElement &tag)
+{
+    QVector<QString> src;
+    QVector<QString> ts;
+    _initTsContext(src, ts);
+    if (ts.isEmpty())
+        return;
+
+    QDomDocument doc;
+    auto eName = doc.createElement("name");
+    eName.appendChild(doc.createTextNode(m_id));
+    tag.appendChild(eName);
+    for (int i = 0; i < src.size(); ++i)
+    {
+        if (src[i] == ts[i]) continue;
+        auto eMS = doc.createElement("message");
+
+        auto eSrc = doc.createElement("source");
+        eSrc.appendChild(doc.createTextNode(src[i]));
+        eMS.appendChild(eSrc);
+        auto eTr = doc.createElement("translation");
+        eTr.appendChild(doc.createTextNode(ts[i]));
+        eMS.appendChild(eTr);
+
+        tag.appendChild(eMS);
     }
 }
 

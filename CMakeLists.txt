@@ -82,6 +82,7 @@ endif()
 #----------------------------------------------------------------------
 add_subdirectory(tinyxml)
 add_subdirectory(xml2ts)
+add_subdirectory(mavlink_log_viewer)
 add_subdirectory(common-librarys)
 add_subdirectory(protobuf)
 add_subdirectory(vgmapplugin)

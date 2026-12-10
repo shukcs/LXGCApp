@@ -1,7 +1,5 @@
-﻿#include <cstring>
+﻿#include <iostream>
 #include <fstream>
-#include <iostream>
-#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -161,10 +159,8 @@ static void ParseContent(const TiXmlElement *elem, Contexts *contexts)
                     if (idx < 0)
                     {
                         idx = vct.size();
-                        vct.push_back(Translate());
+                        vct.push_back(Translate{ tmp,tras, -1});
                     }
-                    vct[idx].source = tmp;
-                    vct[idx].translate = tras;
                 }
             }
         }
@@ -204,15 +200,18 @@ static bool writeTsFile(const std::string &path, const Contexts &contexts, const
     for (auto itr : contexts) {
         out << "<context>\n"
                "    <name>" << escaped(itr.first) << "</name>\n";
-        for (std::vector<std::string>::size_type j = 0; j < itr.second.size(); ++j) {
+        auto &vct = itr.second;
+        for (auto &itr : vct) {
             out << "    <message>\n";
-            out << "        <location filename=\"" << src << "\" line=\"" << itr.second[j].location << "\" />\n";
-            out << "        <source>" << escaped(itr.second[j].source) << "</source>\n";
-            if (itr.second[j].translate.empty())
+            if (itr.location > 0)
+                out << "        <location filename=\"" << src << "\" line=\"" << itr.location << "\" />\n";
+            out << "        <source>" << escaped(itr.source) << "</source>\n";
+            if (itr.translate.empty())
                 out << "        <translation type=\"unfinished\"></translation>\n";
+            else if (itr.location < 0)
+                out << "        <translation type=\"vanished\">" << itr.translate <<"</translation>";
             else
-                out << "        <translation>"<< itr.second[j].translate << "</translation>\n";
-
+                out << "        <translation>"<< itr.translate << "</translation>\n";
             out << "    </message>\n";
         }
         out << "</context>\n";
@@ -288,37 +287,25 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    std::string data;
-
     Contexts contexts;
-    if (readFile(outputPath, &data))
-    {
-        TiXmlDocument doc;
-        if (doc.Parse(data.c_str()))
-        {
-            ParseContent(doc.RootElement(), &contexts);
-        }
-    }
+    TiXmlDocument docOld;
+    if (docOld.LoadFile(outputPath.c_str()))
+        ParseContent(docOld.RootElement(), &contexts);
 
-    data.clear();
-    if (!readFile(inputPath, &data)) {
+    if (inputPath[0] == '"')
+        inputPath = inputPath.substr(1, inputPath.length() - 2);
+    TiXmlDocument docXml;
+    if (!docXml.LoadFile(inputPath.c_str())) {
         std::cerr << "无法打开文件: " << inputPath << std::endl;
         return 1;
     }
-    if (inputPath[0] == '"')
-        inputPath = inputPath.substr(1, inputPath.length() - 2);
-    TiXmlDocument doc;
-    if (!doc.Parse(data.c_str())) {
-        std::cerr << "XML 解析失败: " << inputPath
-                  << " (line " << doc.ErrorRow() << "): " << doc.ErrorDesc() << std::endl;
-        return 1;
-    }
-    if (!doc.RootElement()) {
+
+    if (!docXml.RootElement()) {
         std::cerr << "XML 中没有根节点: " << inputPath << std::endl;
         return 1;
     }
 
-    collectContexts(doc.RootElement(), contexts, tsAttribes, keyAttr, bText);
+    collectContexts(docXml.RootElement(), contexts, tsAttribes, keyAttr, bText);
 
     if (!writeTsFile(outputPath, contexts, inputPath)) {
         std::cerr << "无法写入文件: " << outputPath << std::endl;

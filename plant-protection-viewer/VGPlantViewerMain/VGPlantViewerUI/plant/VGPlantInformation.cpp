@@ -500,7 +500,10 @@ void VGPlantInformation::SetDirectLink(VGVehicle *v)
         return;
 
     if (v)
+    { 
         ChangeFlightMode(v->flightMode());
+        SetFixType(v->GetFixType());
+    }
     m_directLink = v;
     emit posTipChanged();
 }
@@ -683,11 +686,12 @@ void VGPlantInformation::SetFixType(unsigned char fixType)
     SetGpsType(gps);
 }
 
-void VGPlantInformation::SetPosType(int t)
+void VGPlantInformation::SetPosType(int t, bool bXmt)
 {
     if (m_tpPos == t)
         return;
-
+    if (bXmt && 0 == m_tpPos)
+        m_tpPos = t;
     if (m_tpPos == 4 && m_uploadVm && GetStatus()==Connected)
         qvgApp->SetQmlTip(tr("Navigate is un-difference, please land hurry"), true);//导航非差分，请尽快就近降落
 
@@ -2039,8 +2043,8 @@ void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)
 {
     mavlink_xmt_status_t xmtStat;
     mavlink_msg_xmt_status_decode(&msg, &xmtStat);
-    auto lat = xmtStat.lat / 10e-7;
-    auto lon = xmtStat.lon / 10e-7;
+    auto lat = xmtStat.lat *  90.0 / 0x7fffffff;
+    auto lon = xmtStat.lon *  180.0 / 0x7fffffff;
     auto alt = xmtStat.atitude*.1 - 500.0;
     setCoordinate(QGeoCoordinate(lat, lon, alt));
     auto spN = xmtStat.speed_N * 200.0 / (0xffff);
@@ -2053,8 +2057,8 @@ void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
 {
     mavlink_fpv_status_t st;
     mavlink_msg_fpv_status_decode(&msg, &st);
-    auto lat = st.lat / 10e-7;
-    auto lon = st.lon / 10e-7;
+    auto lat = st.lat *  90.0 / 0x7fffffff;
+    auto lon = st.lon *  180.0 / 0x7fffffff;
     auto alt = st.altitude*.1 - 500.0;
     setCoordinate(QGeoCoordinate(lat, lon, alt));
     auto spN = st.speed_N * 200.0 / (0xffff);

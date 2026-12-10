@@ -268,6 +268,8 @@ int VGGlobalFunc::GetPosTypeByMavFix(int fix, int  &acc, int &gps)
     gps = (fix >> 6) & 0x03;
     acc = (fix >> 3) & 0x07;
     int rtk = fix & 0x07;
+    if (fix >= 3 && fix < 7)
+        gps = 3;
     switch (rtk)
     {
     case GPS_FIX_TYPE_3D_FIX:
@@ -283,7 +285,7 @@ int VGGlobalFunc::GetPosTypeByMavFix(int fix, int  &acc, int &gps)
     default:
         break;
     }
-    return 0;
+    return rtk;
 }
 
 QString VGGlobalFunc::getDecString(double f)

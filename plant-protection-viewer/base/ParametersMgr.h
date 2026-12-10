@@ -67,7 +67,8 @@ private:
     void setXmlContent(QDomElement &e, const QDomElement &eCust);
     void setParamOpts(QDomElement &e, const QDomElement &eCust, const ParaLimitAbs *l);
     void _addParamComments(QDomElement &e, const QStringList &keys);
-    void _save(const QDomDocument &doc);
+    void _save(const QDomDocument &doc, const QString &file);
+    void _saveTs();
 signals:
     void labelsChanged();
     void parasChanged();

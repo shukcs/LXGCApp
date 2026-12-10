@@ -212,9 +212,9 @@ void ParametersMgr::covertLimits(const QUrl &url)
                             root = doc.createElement("recource");
 
                         QDomElement tag = doc.createElement("ParameterLimit");
-                        auto lim = m_curParams->GetLimit(id);
+                        auto lim = GetParemeterLimit(id);
                         if (lim)
-                            lim->setXmlContent(tag);
+                            lim->setXmlContent(tag, ele);
                         else
                             setXmlContent(tag, ele);
                         setParamOpts(tag, ele.firstChildElement("values"), lim);
@@ -233,7 +233,8 @@ void ParametersMgr::covertLimits(const QUrl &url)
         {
             _addParamComments(root, paramCommentKeys);
             doc.appendChild(root);
-            _save(doc);
+            _save(doc, qvgApp->AppFile("UavParameterLimits.xml"));
+            _saveTs();
         }
     }
 }
@@ -393,16 +394,16 @@ void ParametersMgr::_addParamComments(QDomElement &root, const QStringList &keys
         if (auto lim = GetParemeterLimit(itr))
         {
             QDomElement tag = doc.createElement("ParameterLimit");
-            lim->setXmlContent(tag);
+            lim->setXmlContent(tag, QDomElement());
             setParamOpts(tag, QDomElement(), lim);
             root.appendChild(tag);
         }
     }
 }
 
-void ParametersMgr::_save(const QDomDocument &doc)
+void ParametersMgr::_save(const QDomDocument &doc, const QString &file)
 {
-    QFile f(qvgApp->AppFile("UavParameterLimits.xml"));
+    QFile f(file);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
     {
         QTextStream st;
@@ -411,4 +412,23 @@ void ParametersMgr::_save(const QDomDocument &doc)
         doc.save(st, 4);
         f.close();
     }
+}
+
+void ParametersMgr::_saveTs()
+{
+    QDomDocument doc;
+    QDomProcessingInstruction cmt = doc.createProcessingInstruction("xml", "version=\"1.0\" encoding=\"UTF-8\"");
+    doc.appendChild(cmt); // 追加到文档最前面
+    doc.appendChild(doc.createComment("DOCTYPE TS"));
+    auto root = doc.createElement("TS");
+    root.setAttribute("version", 2.1);
+    root.setAttribute("language", "zh_CN");
+    for (auto itr : m_params)
+    {
+        auto tag = doc.createElement("context");
+        itr->saveToTs(tag);
+        root.appendChild(tag);
+    }
+    doc.appendChild(root);
+    _save(doc, qvgApp->AppFile("xml.ts"));
 }

@@ -1,0 +1,426 @@
+﻿#include "MainWindow.h"
+#include <QAction>
+#include <QApplication>
+#include <QDateTime>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QHeaderView>
+#include <QLabel>
+#include <QMap>
+#include <QMenu>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QSplitter>
+#include <QTableWidget>
+#include <QTableWidgetItem>
+#include <QVBoxLayout>
+#include <QUdpSocket>
+#include <QNetworkProxy>
+#include <QTimer>
+
+#include <QtEndian>
+#pragma execution_character_set("utf-8")
+
+// 允许 STX 不在记录边界: 找到下一个有效 MAVLink 帧起点
+static int findFrameStart(const uint8_t *data, int size, int from)
+{
+    for (int i = from; i < size - 2; ++i) {
+        uint8_t stx = data[i];
+        uint8_t len = data[i + 1];
+        if (stx == MAVLINK_STX_MAVLINK1 && len <= 255) {
+            if (i + 6 + len + 2 <= size) return i;
+        } else if (stx == MAVLINK_STX && len <= 255) {
+            if (i + 10 + len + 2 <= size) {
+                uint8_t incompat = data[i + 2];
+                uint16_t frame_len = 10 + len + 2 + ((incompat & 0x01) ? 13 : 0);
+                if (i + frame_len <= size) return i;
+            }
+        }
+    }
+    return -1;
+}
+
+// 计算完整 MAVLink 帧字节数(从 STX 算起, 不含时间戳)
+static uint16_t calcFrameLen(const uint8_t *frame, int available)
+{
+    if (available < 2) return 0;
+    uint8_t stx = frame[0];
+    uint8_t len = frame[1];
+    if (stx == MAVLINK_STX_MAVLINK1) {
+        return 6 + len + 2;
+    }
+    if (stx == MAVLINK_STX && available >= 10) {
+        uint8_t incompat = frame[2];
+        uint16_t base = 10 + len + 2;
+        if (incompat & 0x01) base += 13;
+        return base;
+    }
+    return 0;
+}
+
+// 通用地从 mavlink_message_t 里按反射取字段值
+static QString fieldValueAsString(const mavlink_field_info_t &finfo,
+                                  const mavlink_message_t &msg)
+{
+    const char *payload = (const char *)_MAV_PAYLOAD(&msg);
+    const char *p = payload + finfo.wire_offset;
+
+    bool is_array = (finfo.array_length != 0);
+    QStringList values;
+
+    for (unsigned int i = 0; i < (is_array ? finfo.array_length : 1); ++i) {
+        QString val;
+        switch (finfo.type) {
+        case MAVLINK_TYPE_CHAR:
+            val = QString::fromLatin1(reinterpret_cast<const char *>(p),
+                                      is_array ? finfo.array_length : 1);
+            if (!is_array) break;
+            {
+                int nul = val.indexOf(QChar(0));
+                if (nul >= 0) val.truncate(nul);
+            }
+            return val;
+
+        case MAVLINK_TYPE_UINT8_T:  val = QString::number((quint8)  p[i]); break;
+        case MAVLINK_TYPE_INT8_T:   val = QString::number((qint8)   p[i]); break;
+        case MAVLINK_TYPE_UINT16_T: val = QString::number(qFromLittleEndian<quint16>(p + i * 2)); break;
+        case MAVLINK_TYPE_INT16_T:  val = QString::number(qFromLittleEndian<qint16>(p + i * 2)); break;
+        case MAVLINK_TYPE_UINT32_T: val = QString::number(qFromLittleEndian<quint32>(p + i * 4)); break;
+        case MAVLINK_TYPE_INT32_T:  val = QString::number(qFromLittleEndian<qint32>(p + i * 4)); break;
+        case MAVLINK_TYPE_UINT64_T: val = QString::number(qFromLittleEndian<quint64>(p + i * 8)); break;
+        case MAVLINK_TYPE_INT64_T:  val = QString::number(qFromLittleEndian<qint64>(p + i * 8)); break;
+        case MAVLINK_TYPE_FLOAT:    val = QString::number(qFromLittleEndian<float>(p + i * 4), 'g', 8); break;
+        case MAVLINK_TYPE_DOUBLE:   val = QString::number(qFromLittleEndian<double>(p + i * 8), 'g', 12); break;
+        default: val = "?";
+        }
+        values.append(val);
+    }
+    return values.join(", ");
+}
+
+static QString fieldTypeToString(unsigned int t, unsigned int array_len)
+{
+    static const char *names[] = {
+        "char", "uint8", "int8", "uint16", "int16",
+        "uint32", "int32", "uint64", "int64",
+        "float", "double"
+    };
+    QString s = (t <= MAVLINK_TYPE_DOUBLE) ? names[t] : "unknown";
+    if (array_len > 1)
+        s += QString("[%1]").arg(array_len);
+    return s;
+}
+
+//==========================================================================
+// MainWindow
+//==========================================================================
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent), m_udp(nullptr)
+{
+    setupUi();
+
+    QAction *openAction = new QAction(tr("打开 .mavlink 日志文件"), this);
+    openAction->setShortcut(QKeySequence::Open);
+    connect(openAction, &QAction::triggered, this, &MainWindow::onOpenFile);
+
+    QMenu *fileMenu = menuBar()->addMenu(tr("文件"));
+    fileMenu->addAction(openAction);
+
+    m_fileLabel->setText(tr("未打开文件"));
+    m_summaryLabel->setText(tr("请通过 文件 -> 打开 载入日志"));
+}
+
+void MainWindow::setupUi()
+{
+    auto *central = new QWidget(this);
+    auto *mainLayout = new QVBoxLayout(central);
+
+    // 顶部信息栏
+    m_fileLabel = new QLabel(central);
+    m_summaryLabel = new QLabel(central);
+    m_summaryLabel->setStyleSheet("color: #666;");
+    mainLayout->addWidget(m_fileLabel);
+    mainLayout->addWidget(m_summaryLabel);
+
+    // 三栏分割: msg id 列表 | 记录列表 | 字段详情
+    auto *splitter = new QSplitter(Qt::Horizontal, central);
+
+    // --- 左侧: msg ID 列表 ---
+    m_msgIdTable = new QTableWidget(0, 3, splitter);
+    m_msgIdTable->setHorizontalHeaderLabels({tr("消息 ID"), tr("名称"), tr("条数")});
+    m_msgIdTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_msgIdTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_msgIdTable->verticalHeader()->setVisible(false);
+    m_msgIdTable->horizontalHeader()->setStretchLastSection(true);
+    m_msgIdTable->setSortingEnabled(true);
+    splitter->addWidget(m_msgIdTable);
+
+    // --- 中间: 记录列表 ---
+    m_recordTable = new QTableWidget(0, 5, splitter);
+    m_recordTable->setHorizontalHeaderLabels({tr("时间(UTC)"), tr("消息 ID"),
+                                              tr("消息名"), tr("Sys/Comp"), tr("Seq")});
+    m_recordTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_recordTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_recordTable->verticalHeader()->setVisible(false);
+    m_recordTable->horizontalHeader()->setStretchLastSection(true);
+    m_recordTable->setSortingEnabled(true);
+    m_recordTable->setAlternatingRowColors(true);
+    splitter->addWidget(m_recordTable);
+
+    // --- 右侧: 字段详情 ---
+    m_fieldTable = new QTableWidget(0, 3, splitter);
+    m_fieldTable->setHorizontalHeaderLabels({tr("字段名"), tr("类型"), tr("值")});
+    m_fieldTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_fieldTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_fieldTable->verticalHeader()->setVisible(false);
+    m_fieldTable->horizontalHeader()->setStretchLastSection(true);
+    splitter->addWidget(m_fieldTable);
+
+    splitter->setStretchFactor(0, 2);
+    splitter->setStretchFactor(1, 4);
+    splitter->setStretchFactor(2, 3);
+    splitter->setSizes(QList<int>() << 220 << 520 << 400);
+
+    mainLayout->addWidget(splitter, 1);
+    setCentralWidget(central);
+    resize(1280, 720);
+
+    connect(m_msgIdTable, &QTableWidget::itemSelectionChanged,
+            this, &MainWindow::onMsgIdSelectionChanged);
+    connect(m_recordTable, &QTableWidget::itemSelectionChanged,
+            this, &MainWindow::onRecordSelectionChanged);
+}
+
+void MainWindow::onOpenFile()
+{
+    QString path = QFileDialog::getOpenFileName(
+        this, tr("打开 MAVLink 日志"), QString(),
+        tr("MAVLink 日志 (*.mavlink *.log *.tlog *.bin);;所有文件 (*)"));
+    if (path.isEmpty()) return;
+
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    bool ok = parseLog(path);
+    QApplication::restoreOverrideCursor();
+
+    if (!ok) {
+        QMessageBox::warning(this, tr("打开失败"), tr("无法打开或解析该文件"));
+        return;
+    }
+
+    m_fileLabel->setText(tr("文件: %1  (共 %2 条记录)")
+                         .arg(QFileInfo(path).fileName()).arg(m_allRecords.size()));
+
+    // 汇总按 msgid 计数
+    QMap<uint32_t, int> counts;
+    for (int i = 0; i < m_allRecords.size(); ++i)
+        counts[m_allRecords.at(i).msg.msgid]++;
+
+    // 填左侧 msg ID 列表
+    m_msgIdTable->setSortingEnabled(false);
+    m_msgIdTable->setRowCount(counts.size() + 1);   // +1 "全部" 行
+    int row = 0;
+    m_msgIdTable->setItem(row, 0, new QTableWidgetItem(tr("(全部)")));
+    m_msgIdTable->setItem(row, 1, new QTableWidgetItem(tr("—")));
+    m_msgIdTable->setItem(row, 2, new QTableWidgetItem(QString::number(m_allRecords.size())));
+    ++row;
+    for (auto it = counts.begin(); it != counts.end(); ++it) {
+        m_msgIdTable->setItem(row, 0, new QTableWidgetItem(QString::number(it.key())));
+        m_msgIdTable->setItem(row, 1, new QTableWidgetItem(msgName(it.key())));
+        m_msgIdTable->setItem(row, 2, new QTableWidgetItem(QString::number(it.value())));
+        ++row;
+    }
+    m_msgIdTable->setSortingEnabled(true);
+    m_msgIdTable->selectRow(0);
+
+    onMsgIdSelectionChanged();
+}
+
+bool MainWindow::parseLog(const QString &filePath)
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly)) return false;
+
+    QDataStream strm;
+    strm.setDevice(&file);
+
+    int size = file.bytesAvailable();
+    m_allRecords.clear();
+
+    const int channel = 0;
+
+    int offset = 0;
+    while (size - offset > 8) {
+        mavlink_reset_channel_status(channel);
+        qint64 ts;
+        strm >> ts;
+        offset += 8;
+
+        mavlink_message_t msg;
+        mavlink_status_t st;
+        while (1)
+        {
+            ++offset;
+            if (size < offset)
+                return false;
+
+            uint8_t c;
+            strm >> c;
+            if (1 == mavlink_parse_char(channel, c, &msg, &st))
+            {
+                LogRecord rec;
+                rec.timestampUsec = ts;
+                rec.msg = msg;
+                m_allRecords.append(rec);
+                break;
+            }
+        }
+    }
+    m_curTm = m_allRecords.size()>0 ? m_allRecords.first().timestampUsec : 0;
+    _sendUdp();
+    return true;
+}
+
+void MainWindow::onMsgIdSelectionChanged()
+{
+    int row = m_msgIdTable->currentRow();
+    if (row < 0 || row >= m_msgIdTable->rowCount()) row = 0;
+
+    uint32_t selectedMsgId = 0xFFFFFFFF;
+    if (row > 0) {
+        QTableWidgetItem *item = m_msgIdTable->item(row, 0);
+        selectedMsgId = item->text().toUInt();
+    }
+
+    m_filteredIndices.clear();
+    for (int i = 0; i < m_allRecords.size(); ++i) {
+        if (row == 0 || m_allRecords.at(i).msg.msgid == selectedMsgId)
+            m_filteredIndices.append(i);
+    }
+
+    // 填中间记录列表
+    m_recordTable->setSortingEnabled(false);
+    m_recordTable->setRowCount(m_filteredIndices.size());
+    for (int r = 0; r < m_filteredIndices.size(); ++r) {
+        const LogRecord &rec = m_allRecords.at(m_filteredIndices.at(r));
+        m_recordTable->setItem(r, 0,
+            new QTableWidgetItem(formatTimestamp(rec.timestampUsec)));
+        m_recordTable->setItem(r, 1,
+            new QTableWidgetItem(QString::number(rec.msg.msgid)));
+        m_recordTable->setItem(r, 2,
+            new QTableWidgetItem(msgName(rec.msg.msgid)));
+        m_recordTable->setItem(r, 3,
+            new QTableWidgetItem(QString("%1/%2").arg(rec.msg.sysid).arg(rec.msg.compid)));
+        m_recordTable->setItem(r, 4,
+            new QTableWidgetItem(QString::number(rec.msg.seq)));
+    }
+    m_recordTable->setSortingEnabled(true);
+
+    m_fieldTable->setRowCount(0);
+    if (!m_filteredIndices.isEmpty()) m_recordTable->selectRow(0);
+}
+
+void MainWindow::onRecordSelectionChanged()
+{
+    int row = m_recordTable->currentRow();
+    if (row < 0 || row >= m_filteredIndices.size()) {
+        m_fieldTable->setRowCount(0);
+        return;
+    }
+    showRecordDetail(m_allRecords.at(m_filteredIndices.at(row)));
+}
+
+void MainWindow::showRecordDetail(const LogRecord &rec)
+{
+    const mavlink_message_info_t *info = mavlink_get_message_info(&rec.msg);
+
+    QStringList headNames = {
+        tr("时间戳(微秒)"), tr("帧版本"), tr("消息 ID"), tr("消息名"),
+        tr("Sys ID"), tr("Comp ID"), tr("Seq"),
+        tr("Payload 长度"), tr("v2 标志位 (incompat/compat)")
+    };
+    QStringList headVals;
+    headVals << QString::number(rec.timestampUsec);
+    headVals << ((rec.msg.magic == MAVLINK_STX) ? "v2 (0xFD)" : "v1 (0xFE)");
+    headVals << QString::number(rec.msg.msgid);
+    headVals << (info ? QString::fromLatin1(info->name) : tr("(未知)"));
+    headVals << QString::number(rec.msg.sysid);
+    headVals << QString::number(rec.msg.compid);
+    headVals << QString::number(rec.msg.seq);
+    headVals << QString::number(rec.msg.len);
+    if (rec.msg.magic == MAVLINK_STX) {
+        headVals << QString("0x%1 / 0x%2").arg(rec.msg.incompat_flags, 2, 16, QChar('0'))
+                                        .arg(rec.msg.compat_flags, 2, 16, QChar('0'));
+    } else {
+        headVals << QString::fromLatin1("-");
+    }
+
+    int row = 0;
+    m_fieldTable->setRowCount(headNames.size() + (info ? info->num_fields : 0));
+    for (int i = 0; i < headNames.size(); ++i) {
+        m_fieldTable->setItem(row, 0, new QTableWidgetItem(headNames[i]));
+        m_fieldTable->setItem(row, 1, new QTableWidgetItem(tr("header")));
+        m_fieldTable->setItem(row, 2, new QTableWidgetItem(headVals[i]));
+        ++row;
+    }
+
+    if (info) {
+        for (unsigned int i = 0; i < info->num_fields; ++i) {
+            const mavlink_field_info_t &finfo = info->fields[i];
+            m_fieldTable->setItem(row, 0, new QTableWidgetItem(QString::fromLatin1(finfo.name)));
+            m_fieldTable->setItem(row, 1,
+                new QTableWidgetItem(fieldTypeToString(finfo.type, finfo.array_length)));
+            m_fieldTable->setItem(row, 2,
+                new QTableWidgetItem(fieldValueAsString(finfo, rec.msg)));
+            ++row;
+        }
+    }
+}
+
+
+void MainWindow::_sendUdp()
+{
+    if (!m_udp)
+    {
+        m_udp = new QUdpSocket(this);
+        m_udp->setProxy(QNetworkProxy::NoProxy);
+        if (!m_udp->bind(QHostAddress::LocalHost, 14551, QAbstractSocket::ReuseAddressHint | QUdpSocket::ShareAddress))
+        {
+            delete m_udp;
+            m_udp = nullptr;
+        }     
+    }
+    if (!m_udp) return;
+
+    for (auto &itr : m_allRecords)
+    {
+        if (m_curTm >= itr.timestampUsec)
+        {
+            uint8_t buff[256];
+            auto len = mavlink_msg_to_send_buffer(buff, &itr.msg);
+            m_udp->writeDatagram((const char*)buff, len, QHostAddress::LocalHost, 14550);
+            continue;
+        }
+        auto ms = (itr.timestampUsec - m_curTm)/1000;
+        QTimer::singleShot(ms, this, &MainWindow::_sendUdp);
+        m_curTm = itr.timestampUsec;
+        break;
+    }
+}
+
+QString MainWindow::formatTimestamp(quint64 usec) const
+{
+    return QDateTime::fromMSecsSinceEpoch(usec / 1000).toString("yyyy-MM-dd HH:mm:ss.zzz");
+}
+
+QString MainWindow::msgName(uint32_t msgid) const
+{
+    for (int i = 0; i < m_allRecords.size(); ++i) {
+        if (m_allRecords.at(i).msg.msgid == msgid) {
+            const mavlink_message_info_t *info = mavlink_get_message_info(&m_allRecords.at(i).msg);
+            return info ? QString::fromLatin1(info->name) : QString::number(msgid);
+        }
+    }
+    return QString::number(msgid);
+}

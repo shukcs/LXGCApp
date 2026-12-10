@@ -52,7 +52,8 @@ public:
     virtual int GetType()const;
     int GetValueIndex(const QVariant &v)const;
     bool SaveOpts(QDomElement &tag)const;
-    void setXmlContent(QDomElement &tag)const;
+    void setXmlContent(QDomElement &tag, const QDomElement &cust);
+    void saveToTs(QDomElement &tag);
 public:
     void ParseContent(const QDomElement &e);
     const QString &GetDesc()const;
@@ -77,6 +78,7 @@ protected:
     bool parseList(const QDomElement &e);
 private:
     void _initOpts();
+    void _initTsContext(QVector<QString> &src, QVector<QString> &ts);
 protected:
     uint32_t                m_stat;
     QString                 m_id;

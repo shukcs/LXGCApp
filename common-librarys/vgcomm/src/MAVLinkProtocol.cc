@@ -161,10 +161,6 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, const QByteArray &b)
     for (int position = 0; position < b.size(); position++)
     {
         unsigned int decodeState = mavlink_parse_char(mavlinkChannel, (uint8_t)(b[position]), &message, &status);
-        if (message.msgid == 220)
-        {
-            decodeState = decodeState;
-        }
         if (decodeState == 0 && !link->IsDecodedMavlink())
         {
             nonmavlinkCount++;

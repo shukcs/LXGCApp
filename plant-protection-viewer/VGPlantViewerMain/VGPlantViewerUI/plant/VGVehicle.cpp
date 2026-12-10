@@ -753,6 +753,11 @@ void VGVehicle::sendMavCommandAck(MAV_CMD command, uint16_t rslt)
     sendMessageOnLink(link, msg);
 }
 
+uint8_t VGVehicle::GetFixType() const
+{
+    return m_fix;
+}
+
 void VGVehicle::_handleAttitudeQuaternion(const mavlink_message_t& message)
 {
     mavlink_attitude_quaternion_t attitude;
@@ -829,7 +834,7 @@ void VGVehicle::_handleGpsStatus(const mavlink_message_t& message)
 
     if (m_nSatellites != pos.satellites_visible)
     {
-        m_nSatellites = pos.satellites_visible;
+        //m_nSatellites = pos.satellites_visible;
         emit postionChanged(m_latitude, m_longitude, m_altitudeRelative, m_nSatellites);
     }
 }

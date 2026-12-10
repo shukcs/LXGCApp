@@ -762,7 +762,7 @@ void VGPlantManager::onPlantConnectChanged()
 {
     VGPlantInformation *p = GetCurrentPlant();
     if (p && sender() == p)
-        emit connectedChanged(IsConnected());
+        emit connectedChanged();
 }
 
 void VGPlantManager::onSendUavErro(const QString &id, int res)
@@ -894,7 +894,7 @@ void VGPlantManager::SetCurrentPlant(VGPlantInformation *pl)
     qvgApp->controller()->SetCurUav(pl);
 
     emit currentPlantChanged();
-    emit connectedChanged(IsConnected());
+    emit connectedChanged();
     emit imGndChanged();
     emit spsChanged();
     emit qxsdkChanged();

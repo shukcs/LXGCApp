@@ -241,7 +241,7 @@ protected:
     void   showContent(bool b);
     void _arm(bool bArm);
     void _sysFlightMode();
-    void SetPosType(int t);
+    void SetPosType(int t, bool bXmt=false);
     void SetAccType(int t);
     void SetGpsType(int t);
     VGVehicleMission *GetVehicleMission()const;

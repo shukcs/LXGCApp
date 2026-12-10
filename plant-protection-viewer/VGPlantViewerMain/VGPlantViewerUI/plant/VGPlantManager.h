@@ -150,7 +150,7 @@ signals:
     void voiceSpeedChanged(bool b);
     void voiceVSChanged(bool b);
     void voiceSatChanged(bool b);
-    void connectedChanged(bool b);
+    void connectedChanged();
     void imGndChanged();
     void spsChanged();
     void qxsdkChanged();
