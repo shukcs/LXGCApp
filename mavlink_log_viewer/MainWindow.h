@@ -45,7 +45,8 @@ private:
     class QTableWidget *m_recordTable;
     class QTableWidget *m_fieldTable;
     class QUdpSocket    *m_udp;
-    int64_t              m_curTm;
+    int64_t             m_curTm;
+    int                 m_curSnd;
 };
 
 #endif // MAINWINDOW_H

@@ -1,5 +1,5 @@
 ﻿#include "ParameterLimit.h"
-#include <QApplication>
+#include <VGApplication.h>
 #include <QDomElement>
 #include <QDomDocument>
 #include <QAbstractListModel>
@@ -367,7 +367,11 @@ void ParaLimitAbs::ParseContent(const QDomElement &e)
     m_name = getTranslate(m_nameSrc);
     m_groupSrc = e.attribute("group");
     m_group = getTranslate(m_groupSrc);
-    SetReadOnly(e.attribute("readonly", "false") == "true");
+    if ("BRD_SERIAL_NUM" == m_id)
+        SetReadOnly(!qvgApp->IsCusttomParamLimits());
+    else
+        SetReadOnly(e.attribute("readonly", "false") == "true");
+
     parseShowType(e.attribute("show", "normal"));
     m_descSrc = e.attribute("desc");
     m_desc = getTranslate(m_descSrc);

@@ -130,6 +130,7 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
     case MAVLINK_MSG_ID_FPV_STATUS:
     case MAVLINK_MSG_ID_COMMAND_INT:
     case MAVLINK_MSG_ID_COMMAND_LONG:
+    case MAVLINK_MSG_ID_PARAM_ERROR:
         emit recvMavlink(this, message); return;
     case MAVLINK_MSG_ID_VFR_HUD://HUD速率等
         _handleVfrHud(message); return;
@@ -486,7 +487,7 @@ void VGVehicle::_prcsParameters()
     PairParameter p = m_mavParameterQue.takeFirst();
     if (p.second.second >= MaxRetry)
     {
-        _removeParam(p.first);
+        removeParamQue(p.first);
         return;
     }
 
@@ -504,7 +505,7 @@ void VGVehicle::_prcsParameters()
     m_mavParameterQue.append(p);
 }
 
-void VGVehicle::_removeParam(const QString &key)
+void VGVehicle::removeParamQue(const QString &key)
 {
     for (auto itr = m_mavParameterQue.begin(); itr != m_mavParameterQue.end(); ++itr)
     {

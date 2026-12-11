@@ -217,8 +217,6 @@ signals:
     void authChanged(bool enabled);
     /** @brief Emitted if version check is enabled / disabled */
     void versionCheckChanged(bool enabled);
-    /** @brief Emitted if a message from the protocol should reach the user */
-    void protocolStatusMessage(const QString& title, const QString& message);
     /** @brief Emitted if a new system ID was set */
     void systemIdChanged(int);
     /** @brief Emitted if a new component ID was set */
@@ -235,20 +233,6 @@ signals:
     void actionRetransmissionTimeoutChanged(int ms);
     /** @brief Update the packet loss from one system */
     void receiveLossChanged(int uasId, float loss);
-
-    /**
-     * @brief Emitted if a new radio status packet received
-     *
-     * @param rxerrors receive errors
-     * @param fixed count of error corrected packets
-     * @param rssi local signal strength in dBm
-     * @param remrssi remote signal strength in dBm
-     * @param txbuf how full the tx buffer is as a percentage
-     * @param noise background noise level
-     * @param remnoise remote background noise level
-     */
-    void radioStatusChanged(LinkInterface* link, unsigned rxerrors, unsigned fixed, int rssi, int remrssi,
-    unsigned txbuf, unsigned noise, unsigned remnoise);
 private:
     void _sendMessage(mavlink_message_t message);
     void _sendMessage(LinkInterface* link, mavlink_message_t message);
@@ -259,8 +243,6 @@ private:
     void _stopLogging(void);
 
     bool _logSuspendError;      ///< true: Logging suspended due to error
-    bool _logSuspendReplay;     ///< true: Logging suspended due to replay
-    bool _logPromptForSave;     ///< true: Prompt for log save when appropriate
     QFile *_LogFile;
     QString _filename;
 #endif

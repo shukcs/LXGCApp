@@ -93,10 +93,10 @@ public:
     void requestDataStream(MAV_DATA_STREAM tp, uint16_t rate);
     void sendMavCommandAck(MAV_CMD command, uint16_t rslt);
     uint8_t GetFixType()const;
+    void removeParamQue(const QString &key);
 protected:
     void timerEvent(QTimerEvent *event);
     void _prcsParameters();
-    void _removeParam(const QString &key);
     void _sendMavCommandAgain();
     void _connectionLostTimeout(void);   //连接超时
 protected slots:

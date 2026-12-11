@@ -7,10 +7,7 @@
 #include <MapAbstractItem.h>
 #include <VGVehicle.h>
 
-#define Imitation_Mode      "MPC_ALT_MODE"
-#define Imitation_Precision "MPC_Z_P"
 #define SPS_Permision       "COM_ARM_SPS"
-#define QX_UserSdk          "RTCM_SOURCE"
 class VGMissionPlan;
 class VGVehicleMission;
 class VGCoordinate;
@@ -317,6 +314,7 @@ private:
     void _removeParamOp(const QString &key);
     void _prcsSysStatus(const mavlink_message_t &msg);
     void _prcsBattaryStatus(const mavlink_message_t &msg);
+    void _prcsParamError(const mavlink_message_t &msg);
     void _prcsXMT_STATUS(const mavlink_message_t &msg);
     void _prcsFPV_STATUS(const mavlink_message_t &msg);
 private:

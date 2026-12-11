@@ -827,6 +827,8 @@ void VGPlantManager::prcsUavMavlink(VGPlantInformation *info, const mavlink_mess
         info->_prcsFPV_STATUS(msg); break;
     case MAVLINK_MSG_ID_XMT_STATUS:
         info->_prcsXMT_STATUS(msg); break;
+    case MAVLINK_MSG_ID_PARAM_ERROR:
+        info->_prcsParamError(msg); break;
     default:
         break;
     }
@@ -957,12 +959,10 @@ void VGPlantManager::DealParam(VGPlantInformation *info, const QString &id, cons
     if (info->DealPlantParameter(id, var, count) && GetCurrentPlant()==info)
     {
         emit paramChanged(id);
-        if (Imitation_Mode == id)
-            emit imGndChanged();
-        else if (SPS_Permision == id)
+        if (SPS_Permision == id)
             emit spsChanged();
-        else if (QX_UserSdk == id)
-            emit qxsdkChanged();
+        //else if (QX_UserSdk == id)
+        //    emit qxsdkChanged();
     }
 }
 
@@ -984,8 +984,8 @@ bool VGPlantManager::IsSpsPermission() const
 
 bool VGPlantManager::IsQXUseSdk() const
 {
-    if (VGPlantInformation *info = GetCurrentPlant())
-        return info->GetParamValue(QX_UserSdk) != 0;
+    //if (VGPlantInformation *info = GetCurrentPlant())
+    //    return info->GetParamValue(QX_UserSdk) != 0;
 
     return false;
 }
@@ -1264,6 +1264,8 @@ void VGPlantManager::_prcsParamVal(VGPlantInformation &p, const mavlink_message_
     QVariant v;
     int count;
     QString key = VGMavLinkCode::DecodeParameter(m, v, &count);
+    if (auto link = p.DirectLink())
+        link->removeParamQue(key);
     DealParam(&p, key, v, count);
 }
 

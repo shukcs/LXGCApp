@@ -33,6 +33,8 @@ VGVehicleManager::VGVehicleManager(QObject *parent) : QObject(parent)
 void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int vehicleFirmwareType, int vehicleType)
 {
     bool bVehivle = vehicleType != MAVTYPESURVEY;
+    // Mark link as active
+    link->SetActive(true);
     if (auto v = getVehicleById(vehicleId, vehicleFirmwareType))
     {
         if (bVehivle)
@@ -77,8 +79,6 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     }
 
     _vehicles.append(vehicle);
-    // Mark link as active
-    link->SetActive(true);
 }
 
 VGVehicle *VGVehicleManager::getVehicleById(int vehicleId, int fw)
@@ -122,8 +122,10 @@ void VGVehicleManager::setActiveVehicle(VGVehicle* vehicle)
 
         // See explanation in _deleteVehiclePhase1
         _vehicleBeingSetActive = vehicle;
-        QTimer::singleShot(50, this, &VGVehicleManager::sltSetActiveVehiclePhase2);
+        QTimer::singleShot(10, this, &VGVehicleManager::sltSetActiveVehiclePhase2);
     }
+    if (vehicle)
+        vehicle->setAutoDisconnect(true);
 }
 
 void VGVehicleManager::processSurveysMavLink(const mavlink_message_t &msg)

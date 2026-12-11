@@ -83,8 +83,8 @@ private:
     bool _connectionsSuspendedMsg(void);
     void _updateAutoConnectLinks(void);
     void _updateSerialPorts();
-    void _addLink(LinkInterface *link);
-	void _addCmd(LinkCommand *cmd);
+    void _addLink(LinkInterface *link, bool bAutoSerials=false);
+	void _addCmd(LinkCommand *cmd, bool bAutoSerials=false);
     void _checkUdpLink();
     void _checkTcpLink();
     void _checkBleLink();
@@ -107,10 +107,10 @@ private:                 ///< true: Link configurations have been loaded
     bool            m_bCheckPx4;
     long            m_UAVRadioBaud;         //波特率
 
-    QList<LinkCommand *> m_linkCmds;
-    QList<SerialCommand *> m_autolinkCmds;
+    QList<LinkCommand *>    m_linkCmds;
+    QList<SerialCommand *>  m_autolinkCmds;
     QMap<QString, int>  m_autoconnectWaitList;   ///< key: SerialPortInfo.systemLocation, value: wait count
-    QStringList m_commPortDisplayList;
+    QStringList         m_commPortDisplayList;
 };
 
 #endif

@@ -20,28 +20,30 @@ Rectangle {
                 parameters.covertLimits(fileUrl)
         }
     }
-    VGTextButton    {
-        id: btnLoad
+    Column {
+        id: colBtn
         anchors {top:parent.top; right: parent.right; rightMargin: 10}
-        strText: qsTr("Upload paramters file")
-        onBtnClicked: {       
-            fileDialog.title = qsTr("Please select a parameters file") //"请选择一个文件"
-            fileDialog.nameFilters = ["Parameters file(*.param)"]//参数文件
-            fileDialog.selectExisting = true
-            fileDialog.work = 0
-            fileDialog.open()
+        spacing: 8
+        VGTextButton    {
+            strText: qsTr("Upload paramters file")
+            onBtnClicked: {
+                fileDialog.title = qsTr("Please select a parameters file") //"请选择一个文件"
+                fileDialog.nameFilters = ["Parameters file(*.param)"]//参数文件
+                fileDialog.selectExisting = true
+                fileDialog.work = 0
+                fileDialog.open()
+            }
         }
-    }
-    VGTextButton    {
-        id: btnConvert
-        anchors {top:btnLoad.bottom; topMargin: 8; right: parent.right; rightMargin: 10}
-        strText: qsTr("Parameters comment file")
-        onBtnClicked: {
-            fileDialog.title = qsTr("Please select a parameters comment file") //"请选择一个文件"
-            fileDialog.nameFilters = ["*.xml"]//参数文件
-            fileDialog.selectExisting = true
-            fileDialog.work = 1
-            fileDialog.open()
+        VGTextButton    {
+            strText: qsTr("Parameters comment file")
+            visible: parameters.custom
+            onBtnClicked: {
+                fileDialog.title = qsTr("Please select a parameters comment file") //"请选择一个文件"
+                fileDialog.nameFilters = ["*.xml"]//参数文件
+                fileDialog.selectExisting = true
+                fileDialog.work = 1
+                fileDialog.open()
+            }
         }
     }
     Column {
@@ -102,7 +104,7 @@ Rectangle {
     }
     Flickable {
         id:                     flickParas
-        anchors {top: parent.top; bottom: parent.bottom; right:btnLoad.left; left: colLabel.right; leftMargin: 20; rightMargin: 12}
+        anchors {top: parent.top; bottom: parent.bottom; right:colBtn.left; left: colLabel.right; leftMargin: 20; rightMargin: 12}
         clip:                   true
         contentWidth:           width
         contentHeight:          colParas.height
@@ -158,6 +160,7 @@ Rectangle {
                             id:         editV
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !reptDsc.visible
+                            readOnly: limit && limit.readOnly
                             width: 180
                             bBorder: true
                             inputMethodHints:   Qt.ImhPreferNumbers
@@ -169,7 +172,7 @@ Rectangle {
                             id: btnCf
                             anchors.verticalCenter: parent.verticalCenter
                             strText: qsTr("Confirm")
-                            visible: idText===colParas.curIndex
+                            visible: idText===colParas.curIndex && !editV.readOnly
                             onBtnClicked: {
                                 if (reptDsc.visible)
                                     plantManager.setParameter(idText, reptDsc.currentText)
@@ -179,9 +182,9 @@ Rectangle {
                         }
                         Label {
                             anchors {verticalCenter: parent.verticalCenter}
-                            visible: idText!==colParas.curIndex && limit
+                            visible: idText!==colParas.curIndex
                             width: colParas.width-400
-                            text: limit.tip
+                            text: limit ? limit.tip : "("+valType+")"
                             elide: Text.ElideRight
                         }
                         Label {

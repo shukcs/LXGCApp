@@ -278,6 +278,7 @@ bool MainWindow::parseLog(const QString &filePath)
         }
     }
     m_curTm = m_allRecords.size()>0 ? m_allRecords.first().timestampUsec : 0;
+    m_curSnd = 0;
     _sendUdp();
     return true;
 }
@@ -391,22 +392,31 @@ void MainWindow::_sendUdp()
             m_udp = nullptr;
         }     
     }
-    if (!m_udp) return;
+    if (!m_udp || m_curTm==0) return;
 
-    for (auto &itr : m_allRecords)
+    for (int i = m_curSnd; i < m_allRecords.count(); ++i)
     {
+        auto &itr = m_allRecords[i];
         if (m_curTm >= itr.timestampUsec)
         {
-            uint8_t buff[256];
-            auto len = mavlink_msg_to_send_buffer(buff, &itr.msg);
-            m_udp->writeDatagram((const char*)buff, len, QHostAddress::LocalHost, 14550);
+            if (auto entry = mavlink_get_msg_entry(itr.msg.msgid))
+            {
+                auto msg = itr.msg;
+                mavlink_finalize_message_target(&msg, 0xA5, 0x5A, entry->min_msg_len, entry->max_msg_len, entry->crc_extra, msg.target_sysid);
+                uint8_t buff[256];
+                auto len = mavlink_msg_to_send_buffer(buff, &msg);
+                m_udp->writeDatagram((const char*)buff, len, QHostAddress::LocalHost, 14550);
+            }
             continue;
         }
         auto ms = (itr.timestampUsec - m_curTm)/1000;
+        ms = ms < 5 ? 5 : ms;
         QTimer::singleShot(ms, this, &MainWindow::_sendUdp);
-        m_curTm = itr.timestampUsec;
-        break;
+        m_curTm += ms * 1000;
+        m_curSnd = i;
+        return;
     }
+    m_curTm = 0;
 }
 
 QString MainWindow::formatTimestamp(quint64 usec) const

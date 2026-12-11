@@ -231,11 +231,13 @@ bool VGMavLinkCode::EncodeSetParameter(mavlink_message_t &msg, const QString &ke
         paramVal.type = MAV_PARAM_TYPE_INT16;
         paramVal.param_float = v.value<short>();
         break;
-    case QVariant::UInt:
+    case QMetaType::UInt:
+    case QMetaType::ULong:
         paramVal.type = MAV_PARAM_TYPE_UINT32;
         paramVal.param_float = v.toUInt();
         break;
     case QVariant::Int:
+    case QMetaType::Long:
         paramVal.type = MAV_PARAM_TYPE_INT32;
         paramVal.param_float = v.toInt();
         break;
@@ -376,8 +378,7 @@ QString VGMavLinkCode::DecodeParameter(const mavlink_message_t &msg, QVariant &v
         v = QVariant();
     }
 
-    QByteArray bytes(param.param_id, MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN);
-    return QString::fromUtf8(bytes);
+    return QString::fromUtf8(QByteArray(param.param_id, MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN));
 }
 
 int VGMavLinkCode::DecodeMissionRequest(const mavlink_message_t &msg, uint16_t *type)

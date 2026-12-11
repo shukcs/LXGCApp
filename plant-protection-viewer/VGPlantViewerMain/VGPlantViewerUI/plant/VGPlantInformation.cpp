@@ -748,8 +748,8 @@ void VGPlantInformation::SetSychBegin()
 
 bool VGPlantInformation::IsImitateGround()
 {
-    QVariant var = GetParamValue(Imitation_Mode);
-    return var.toInt() != 0;
+    //QVariant var = GetParamValue(Imitation_Mode);
+    return /*var.toInt() != 0*/false;
 }
 
 bool VGPlantInformation::IsSpsPermission()
@@ -1421,24 +1421,14 @@ bool VGPlantInformation::DealPlantParameter(const QString &key, const QVariant &
     _removeParamOp(key);
     if (!m_params->Contains(key))
         qvgApp->parameters()->ParameterAdd(key);
-    m_params->insert(key, v);
-    m_lastParamTm = QDateTime::currentMSecsSinceEpoch();
-    if (qvgApp->parameters()->hasParam(key))
+    if("BRD_SERIAL_NUM" == key && m_planeId.isEmpty())
     {
-        if (m_params->Contains(key))
-        {
-            if (key == "SPRAY_QUAN")
-                m_params->insert(key, v.toFloat() / 1000);
-
-            return true;
-        }
-        else
-        {
-            if (key == Imitation_Mode || key == Imitation_Precision)
-                _checkParams();
-        }
+        m_planeId = QString::number(v.toInt());
+        emit planeIdChanged(m_planeId);
     }
 
+    m_params->insert(key, v);
+    m_lastParamTm = QDateTime::currentMSecsSinceEpoch();
     return false;
 }
 
@@ -1672,10 +1662,6 @@ void VGPlantInformation::setParameter(const QString &str, const QVariant &var, b
     {
         bool bSend = m_strLsReqParams.size() == 0 || doAnyway;
         _doParam(str, var);
-
-        if (var.isValid() && str == Imitation_Mode && var.toInt() == 0)
-            _doParam(Imitation_Precision, 1.2f);
-
         if (bSend)
             qvgApp->netManager()->SendControlUav(m_planeId, m_strLsReqParams);
     }
@@ -1872,41 +1858,6 @@ void VGPlantInformation::_prcsSetHome(bool res)
 
 void VGPlantInformation::_checkParams()
 {
-    QVariant var = GetParamValue("MPC_Z_P");
-    bool bImitateGround = IsImitateGround();
-    if (!var.isValid() && bImitateGround)
-        return;
-
-    bool bSend = m_strLsReqParams.count() < 1;
-    float fZP = var.isNull() ? -1 : var.toFloat();
-    if (!IsImitateGround() || DoubleEqu(fZP, 1.2))
-    {
-        _doParam("MPC_ALT_KP", float(3.0));
-        _doParam("MPC_ALT_KI", float(.15));
-        _doParam("MPC_ALT_KD", float(.5));
-        _doParam("EKF2_DISFILTER_N", 50);
-    }
-    else if (DoubleEqu(fZP, 1.0))
-    {
-        _doParam("MPC_ALT_KP", float(2.0));
-        _doParam("MPC_ALT_KI", float(.0));
-        _doParam("MPC_ALT_KD", float(.75));
-        _doParam("EKF2_DISFILTER_N", 50);
-    }
-    else if (DoubleEqu(fZP, .8))
-    {
-        _doParam("MPC_ALT_KP", float(1.4));
-        _doParam("MPC_ALT_KI", float(.0));
-        _doParam("MPC_ALT_KD", float(1.1));
-        _doParam("EKF2_DISFILTER_N", 50);
-    }
-    else
-    {
-        return;
-    }
-
-    if (!bSend)
-        qvgApp->netManager()->SendControlUav(m_planeId, m_strLsReqParams);
 }
 
 void VGPlantInformation::_showContinue(bool b)
@@ -1973,6 +1924,16 @@ void VGPlantInformation::_prcsBattaryStatus(const mavlink_message_t &msg)
     mavlink_battery_status_t bat_status;
     mavlink_msg_battery_status_decode(&msg, &bat_status);
     SetPowerPercent(bat_status.battery_remaining);
+}
+
+void VGPlantInformation::_prcsParamError(const mavlink_message_t &msg)
+{
+    mavlink_param_error_t err;
+    mavlink_msg_param_error_decode(&msg, &err);
+    auto id = QString::fromUtf8(QByteArray(err.param_id, MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN));
+    if (m_directLink)
+        m_directLink->removeParamQue(id);
+    _removeParamOp(id);
 }
 
 void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)

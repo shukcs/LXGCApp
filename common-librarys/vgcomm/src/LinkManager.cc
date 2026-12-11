@@ -65,7 +65,6 @@ void LinkManager::_checkUdpLink()
     }
 
     auto udpConfig = LinkCommand::createSettings(LinkCommand::TypeUdp, this);
-	_addCmd(udpConfig); 
     udpConfig->connectLink();
     _addLink(udpConfig->link());
 }
@@ -88,7 +87,6 @@ void LinkManager::_checkTcpLink()
 
     if (auto config = LinkCommand::createSettings(LinkCommand::TypeTcp, this))
     {
-        _addCmd(config);
         config->connectLink();
         _addLink(config->link());
     }
@@ -217,23 +215,23 @@ void LinkManager::_updateAutoSerialLinks(QStringList &currentPorts)
 
                     pSerialCmd->setName(portInfo.systemLocation());
                     connect(pSerialCmd, &QObject::destroyed, this, &LinkManager::onLinkDistroied);
-                    m_autolinkCmds.append(pSerialCmd);
                     pSerialCmd->connectLink();
-                    _addLink(pSerialCmd->link());
+                    _addLink(pSerialCmd->link(), true);
                 }
             }
         }
     }
 }
 
-void LinkManager::_addLink(LinkInterface *link)
+void LinkManager::_addLink(LinkInterface *link, bool bAutoSerials)
 {
     if (!link || !link->getLinkCommand())
         return;
 
     if (!containsLink(link))
     {
-        int i = 1;
+        _addCmd(link->getLinkCommand(), bAutoSerials);
+        int i = 0;
         for (; i<32; i++)
         {
             if (!(m_mavlinkChannelsUsedBitMask & (1 << i)))
@@ -254,15 +252,19 @@ void LinkManager::_addLink(LinkInterface *link)
     m_mavlinkProtocol->resetMetadataForLink(link);
 }
  
-void LinkManager::_addCmd(LinkCommand *cmd)
+void LinkManager::_addCmd(LinkCommand *cmd, bool bAutoSerials)
 {
-	if (m_linkCmds.contains(cmd))
-		return;
-
-	m_linkCmds.append(cmd);
-	connect(cmd, &QObject::destroyed, this, [=](QObject *obj) {
-		m_linkCmds.removeAll((LinkCommand*)obj);
-	});
+    if (!bAutoSerials && !m_linkCmds.contains(cmd))
+    {
+        m_linkCmds.append(cmd);
+        connect(cmd, &QObject::destroyed, this, [=](QObject *obj) {
+            m_linkCmds.removeAll((LinkCommand*)obj);
+        });
+    }
+    else if (bAutoSerials && !m_autolinkCmds.contains((SerialCommand*)cmd))
+    {
+        m_autolinkCmds.append((SerialCommand*)cmd);
+    }
 }
 
 void LinkManager::DeleteLink(LinkInterface *link)
@@ -443,7 +445,6 @@ void LinkManager::endCreateLinkCmd(LinkCommand *cmd, bool bLink)
         return;
     }
 
-	_addCmd(cmd);
     cmd->connectLink();
     _addLink(cmd->link());
 }

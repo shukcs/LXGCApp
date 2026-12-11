@@ -42,8 +42,6 @@ MAVLinkProtocol::MAVLinkProtocol(LinkManager* linkMgr)
     , m_componentId(BASE::defaultComponentId)
 #ifndef __mobile__
     , _logSuspendError(false)
-    , _logSuspendReplay(false)
-    , _logPromptForSave(false)
     ,_LogFile(NULL)
 #endif
     , _linkMgr(linkMgr)
@@ -175,8 +173,6 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, const QByteArray &b)
                 else
                 {
                     warnedUserNonMavlink = true;
-                    emit protocolStatusMessage(tr("MAVLink Protocol"), tr("There is a MAVLink Version or Baud Rate Mismatch. "
-                                                                          "Please check if the baud rates of QGroundControl and your autopilot are the same."));
                 }
             }
         }
@@ -194,48 +190,18 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, const QByteArray &b)
                 {
                     mavlink_message_t msg;
                     mavlink_msg_ping_pack(getSystemId(), getComponentId(), &msg, ping.time_usec, ping.seq, message.sysid, message.compid);
-                    _sendMessage(msg);
+                    _sendMessage(link, msg);
                 }
-            }
-
-            if(message.msgid == MAVLINK_MSG_ID_RADIO_STATUS)
-            {
-                // process telemetry status message
-                mavlink_radio_status_t rstatus;
-                mavlink_msg_radio_status_decode(&message, &rstatus);
-                int rssi = rstatus.rssi,
-                    remrssi = rstatus.remrssi;
-                // 3DR Si1k radio needs rssi fields to be converted to dBm
-                if (message.sysid == '3' && message.compid == 'D') {
-                    /* Per the Si1K datasheet figure 23.25 and SI AN474 code
-                     * samples the relationship between the RSSI register
-                     * and received power is as follows:
-                     *
-                     *                       10
-                     * inputPower = rssi * ------ 127
-                     *                       19
-                     *
-                     * Additionally limit to the only realistic range [-120,0] dBm
-                     */
-                    rssi    = qMin(qMax(qRound(static_cast<qreal>(rssi)    / 1.9 - 127.0), - 120), 0);
-                    remrssi = qMin(qMax(qRound(static_cast<qreal>(remrssi) / 1.9 - 127.0), - 120), 0);
-                }
-
-                emit radioStatusChanged(link, rstatus.rxerrors, rstatus.fixed, rssi, remrssi,
-                    rstatus.txbuf, rstatus.noise, rstatus.remnoise);
             }
 #ifndef __mobile__
+            bool bReview = 0xA5==message.sysid && 0x5A==message.compid; ///复现发送的标记，不用第2次保存了
             // Log data
-            if (!_logSuspendError && !_logSuspendReplay && _LogFile && _LogFile->isOpen())
+            if (!_logSuspendError && !bReview && _LogFile && _LogFile->isOpen())
             {
                 uint8_t buf[MAVLINK_MAX_PACKET_LEN+sizeof(quint64)];
-
                 // Write the uint64 time in microseconds in big endian format before the message.
-                // This timestamp is saved in UTC time. We are only saving in ms precision because
-                // getting more than this isn't possible with Qt without a ton of extra code.
                 quint64 time = (quint64)QDateTime::currentMSecsSinceEpoch() * 1000;
                 qToBigEndian(time, buf);
-
                 // Then write the message to the buffer
                 int len = mavlink_msg_to_send_buffer(buf + sizeof(quint64), &message);
 
@@ -247,34 +213,23 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, const QByteArray &b)
                 if (_LogFile->write(ba) != len)
                 {
                     qDebug() << "MAVLinkProtocol::receiveBytes:write err, mav file= " << _LogFile->fileName();
-                    // If there's an error logging data, raise an alert and stop logging.
-                    emit protocolStatusMessage(tr("MAVLink Protocol"), tr("MAVLink Logging failed. Could not write to file %1, logging disabled.").arg(_LogFile->fileName()));
                     _stopLogging();
                     _logSuspendError = true;
                 }
                 _LogFile->flush();
-
-                // Check for the vehicle arming going by. This is used to trigger log save.
-                if (!_logPromptForSave && message.msgid == MAVLINK_MSG_ID_HEARTBEAT)
-                {
-                    mavlink_heartbeat_t state;
-                    mavlink_msg_heartbeat_decode(&message, &state);
-                    if (state.base_mode & MAV_MODE_FLAG_DECODE_POSITION_SAFETY) {
-                        _logPromptForSave = true;
-                    }
-                }
             }
 #endif
             if (message.msgid == MAVLINK_MSG_ID_HEARTBEAT)
             {
 #ifndef __mobile__
                 // Start loggin on first heartbeat
-                _startLogging(_filename);
+                if (!bReview)
+                    _startLogging(_filename);
 #endif
+                link->setTarget(message.sysid, message.compid);
                 mavlink_heartbeat_t heartbeat;
                 mavlink_msg_heartbeat_decode(&message, &heartbeat);
                 emit vehicleHeartbeatInfo(link, message.sysid, heartbeat.mavlink_version, heartbeat.autopilot, heartbeat.type);
-                link->setTarget(message.sysid, message.compid);
             }
 
             // Increase receive counter

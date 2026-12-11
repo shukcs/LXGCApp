@@ -586,7 +586,7 @@
     <ParameterLimit id="BATT_AMP_OFFSET" type="float" name="AMP offset" desc="Voltage offset at zero current on current sensor" unit="V"/>
     <ParameterLimit id="BATT_CAPACITY" least="1000" biggest="9000" type="int" name="Battery capacity" desc="Capacity of the battery in mAh when full" unit="mAh"/>
     <ParameterLimit id="BATT_WATT_MAX" type="int16" name="Maximum allowed power (Watts)" desc="If battery wattage (voltage * current) exceeds this value then the system will reduce max throttle (THR_MAX, TKOFF_THR_MAX and THR_MIN for reverse thrust) to satisfy this limit. This helps limit high current to low C rated batteries regardless of battery voltage. The max throttle will slowly grow back to THR_MAX (or TKOFF_THR_MAX ) and THR_MIN if demanding the current max and under the watt max. Use 0 to disable." unit="W"/>
-    <ParameterLimit id="BATT_SERIAL_NUM" type="int" name="Battery serial number" desc="Battery serial number, automatically filled in for SMBus batteries, otherwise will be -1. With UAVCAN it is the battery_id."/>
+    <ParameterLimit id="BATT_SERIAL_NUM" type="int" name="Battery serial number" desc="Battery serial number, automatically filled in for SMBus batteries, otherwise will be -1. With UAVCAN it is the battery_id." readonly="true"/>
     <ParameterLimit id="BATT_LOW_TIMER" least="0" biggest="120" type="int8" name="Low voltage timeout" desc="This is the timeout in seconds before a low voltage event will be triggered. For aircraft with low C batteries it may be necessary to raise this in order to cope with low voltage on long takeoffs. A value of zero disables low voltage errors." unit="s"/>
     <ParameterLimit id="BATT_FS_VOLTSRC" type="int8" name="Failsafe voltage source" desc="Voltage type used for detection of low voltage event">
         <value code="0">Raw Voltage</value>
@@ -4612,10 +4612,11 @@
         <value code="0">Disable</value>
         <value code="1">Enable</value>
     </ParameterLimit>
-    <ParameterLimit id="STAT_BOOTCNT" type="int16" name="Boot Count" desc="Number of times board has been booted"/>
-    <ParameterLimit id="STAT_FLTTIME" type="int" name="Total FlightTime" desc="Total FlightTime (seconds)" unit="s"/>
-    <ParameterLimit id="STAT_RUNTIME" type="int" name="Total RunTime" desc="Total time autopilot has run" unit="s"/>
-    <ParameterLimit id="STAT_RESET" type="int" name="Statistics Reset Time" desc="Seconds since January 1st 2016 (Unix epoch+1451606400) since statistics reset (set to 0 to reset statistics)" unit="s"/>
+    <ParameterLimit id="STAT_BOOTCNT" type="int16" name="Boot Count" desc="Number of times board has been booted" readonly="true"/>
+    <ParameterLimit id="STAT_FLTTIME" type="int" name="Total FlightTime" desc="Total FlightTime (seconds)" unit="s" readonly="true"/>
+    <ParameterLimit id="STAT_FLTCNT" type="int" name="Cumulative flight count" desc="Cumulative flight count, i.e., the number of takeoffs recorded by the flight control system" readonly="true"/>
+    <ParameterLimit id="STAT_RUNTIME" type="int" name="Total RunTime" desc="Total time autopilot has run" unit="s" readonly="true" />
+    <ParameterLimit id="STAT_RESET" type="int" name="Statistics Reset Time" desc="Seconds since January 1st 2016 (Unix epoch+1451606400) since statistics reset (set to 0 to reset statistics)" unit="s" readonly="true"/>
     <ParameterLimit id="STEER2SRV_TCONST" least="0.4" biggest="1" type="float" name="Steering Time Constant" desc="This controls the time constant in seconds from demanded to achieved steering angle. A value of 0.75 is a good default and will work with nearly all rovers. Ground steering in aircraft needs a bit smaller time constant, and a value of 0.5 is recommended for best ground handling in fixed wing aircraft. A value of 0.75 means that the controller will try to correct any deviation between the desired and actual steering angle in 0.75 seconds. Advanced users may want to reduce this time to obtain a faster response but there is no point setting a time less than the vehicle can achieve." unit="s"/>
     <ParameterLimit id="STEER2SRV_P" least="0.1" biggest="10" type="float" name="Steering turning gain" desc="The proportional gain for steering. This should be approximately equal to the diameter of the turning circle of the vehicle at low speed and maximum steering angle"/>
     <ParameterLimit id="STEER2SRV_I" least="0" biggest="1" type="float" name="Integrator Gain" desc="This is the gain from the integral of steering angle. Increasing this gain causes the controller to trim out steady offsets due to an out of trim vehicle."/>
