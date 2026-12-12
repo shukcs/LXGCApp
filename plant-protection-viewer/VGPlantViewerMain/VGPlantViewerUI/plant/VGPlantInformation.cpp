@@ -1316,6 +1316,20 @@ double VGPlantInformation::GetLon() const
     return m_lastPosition.longitude();
 }
 
+bool VGPlantInformation::IsCorrect() const
+{
+    return m_bCorrect;
+}
+
+void VGPlantInformation::SetCorrect(bool b)
+{
+    if (m_bCorrect != b)
+    {
+        m_bCorrect = b;
+        emit correctChanged();
+    }
+}
+
 VGVehicleMission *VGPlantInformation::beginOperation(VGMissionPlan *fr)
 {
     m_prepareVm = nullptr;
@@ -1725,6 +1739,24 @@ void VGPlantInformation::sendCommandInt(MAV_CMD cmd, float f1, float f2, float f
     {
         mavlink_message_t msg;
         VGMavLinkCode::EncodeCommandInt(msg, 0, cmd, 0, 0, f1, f2, f3, f4, x, y, z);
+        nm->SendControlUav(m_planeId, msg);
+    }
+}
+
+void VGPlantInformation::ProcssOisFD02(const mavlink_optic_integrfd02_t &oisFD02)
+{
+    auto ois = oisFD02;
+    ois.correct_flag = m_bCorrect ? 1 : 0;
+    if (m_directLink)
+    {
+        mavlink_message_t msg;
+        mavlink_msg_optic_integrfd02_encode(0, 0, &msg, &ois);
+        m_directLink->sendMessage(msg);
+    }
+    else if (VGNetManager *nm = qvgApp->netManager())
+    {
+        mavlink_message_t msg;
+        mavlink_msg_optic_integrfd02_encode(0, 0, &msg, &ois);
         nm->SendControlUav(m_planeId, msg);
     }
 }

@@ -28,7 +28,7 @@
 
 static QStringList kSupportedBaudRates;
 SerialLink::SerialLink(SerialCommand* cmd) :LinkInterface(cmd)
-, _port(NULL), _stopp(false), _reqReset(false)
+, _port(NULL), m_protocol(Unknow)
 {
     qDebug() << "Create SerialLink " << cmd->getName() << cmd->baud() << cmd->flowControl()
              << cmd->parity() << cmd->dataBits() << cmd->stopBits();
@@ -36,8 +36,6 @@ SerialLink::SerialLink(SerialCommand* cmd) :LinkInterface(cmd)
 
 void SerialLink::requestReset()
 {
-    QMutexLocker locker(&this->_stoppMutex);
-    _reqReset = true;
 }
 
 SerialLink::~SerialLink()
@@ -206,10 +204,18 @@ void SerialLink::_readBytes(void)
     qint64 byteCount = _port->bytesAvailable();
     if (byteCount > 0)
     {
-        QByteArray buffer;
-        buffer.resize(byteCount);
-        _port->read(buffer.data(), buffer.size());
-        emit bytesReceived(this, buffer);
+        if (getProtocol() == MavLink)
+        {
+            emit bytesReceived(this, _port->readAll());
+        }
+        else
+        {
+            auto arr = _port->readAll();
+            m_bufRcv += arr;
+            if (getProtocol() == LinkInterface::Unknow)
+                emit bytesReceived(this, arr);
+            pickOPTIC_INTEGRFD02Protocol();
+        }
     }
 }
 
@@ -217,6 +223,13 @@ void SerialLink::linkError(QSerialPort::SerialPortError error)
 {
     if (error != QSerialPort::NoError)
         qDebug() << "SerialLink::linkError" << error;
+}
+
+void SerialLink::setProtocol(ProtocolType t)
+{
+    LinkInterface::setProtocol(t);
+    if (MavLink == t)
+        m_bufRcv.clear();
 }
 
 bool SerialLink::isConnected() const
@@ -281,6 +294,36 @@ void SerialLink::_resetConfiguration()
         _port->setStopBits      (static_cast<QSerialPort::StopBits>(cmd->stopBits()));
         _port->setParity        (static_cast<QSerialPort::Parity>(cmd->parity()));
     }
+}
+
+bool SerialLink::pickOPTIC_INTEGRFD02Protocol()
+{
+    auto data = (uint8_t*)m_bufRcv.data();
+    auto pos = m_bufRcv.indexOf("\xeb\x90");
+    while (pos >= 0)
+    {
+        if (m_bufRcv.size() - pos < 3)
+            break;
+
+        auto len = data[pos + 2] + 4;
+        if (pos + len > m_bufRcv.size())
+            break;
+        uint16_t crc = (data[pos+len-2]) | data[pos+len-1] << 8;
+        auto crcCheck = crc16Compute(data + pos, len - 2);
+        if (crc == crcCheck)
+        {
+            LinkInterface::setProtocol(OPTIC_INTEGRFD02);
+            emit oisFD02Protocol(this, m_bufRcv.mid(pos, len + 2));
+            pos += len-1;
+        }
+        pos = m_bufRcv.indexOf("\xeb\x90", pos+1);
+    }
+    if (pos < 0 && !m_bufRcv.isEmpty())
+        m_bufRcv = (uint8_t)m_bufRcv.back()==0xeb ? "\xeb" : QByteArray();
+    else if (pos > 0)
+        m_bufRcv = m_bufRcv.mid(pos);
+
+    return false;
 }
 
 void SerialLink::_emitLinkError(const QString& errorMsg)
@@ -353,6 +396,9 @@ void SerialCommand::setName(const QString& portName)
 void SerialCommand::setBaud(int baud)
 {
     m_baud = baud;
+    emit baudChanged();
+    if (m_link)
+        m_link->reset();
 }
 
 void SerialCommand::setDataBits(int databits)

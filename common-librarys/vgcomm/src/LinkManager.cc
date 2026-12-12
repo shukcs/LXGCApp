@@ -208,13 +208,17 @@ void LinkManager::_updateAutoSerialLinks(QStringList &currentPorts)
 
                 if (pSerialCmd)
                 {
-                    if (boardType == SerialPortInfo::BoardTypeSiKRadio)
+                    auto itr = m_serialsBaut.find(portInfo.systemLocation());
+                    if (itr != m_serialsBaut.end())
+                        pSerialCmd->setBaud(itr.value());
+                    else if (boardType == SerialPortInfo::BoardTypeSiKRadio)
                         pSerialCmd->setBaud(m_UAVRadioBaud);
                     else
                         pSerialCmd->setBaud(115200);
 
                     pSerialCmd->setName(portInfo.systemLocation());
                     connect(pSerialCmd, &QObject::destroyed, this, &LinkManager::onLinkDistroied);
+                    connect(pSerialCmd, &SerialCommand::baudChanged, this, [=] { UpdateBaut(*pSerialCmd); });
                     pSerialCmd->connectLink();
                     _addLink(pSerialCmd->link(), true);
                 }
@@ -249,6 +253,8 @@ void LinkManager::_addLink(LinkInterface *link, bool bAutoSerials)
 
     connect(link, &LinkInterface::bytesReceived, m_mavlinkProtocol, &MAVLinkProtocol::receiveBytes, Qt::UniqueConnection);
     connect(link, &LinkInterface::communicationError, this, &LinkManager::communicationError, Qt::UniqueConnection);
+    if (link->linkType() == LinkCommand::TypeSerial)
+        connect((SerialLink*)link, &SerialLink::oisFD02Protocol, this, &LinkManager::oisFD02Protocol, Qt::UniqueConnection);
     m_mavlinkProtocol->resetMetadataForLink(link);
 }
  
@@ -293,6 +299,11 @@ void LinkManager::SetBleAutotLink(bool b)
 
     m_bBleAutoLink = b;
     emit bleAutotLinkChanged();
+}
+
+void LinkManager::UpdateBaut(const SerialCommand &cmd)
+{
+    m_serialsBaut[cmd.getName()] = cmd.baud();
 }
 
 void LinkManager::onShutdown(const QList<LinkCommand*> &cmds)
@@ -447,6 +458,21 @@ void LinkManager::endCreateLinkCmd(LinkCommand *cmd, bool bLink)
 
     cmd->connectLink();
     _addLink(cmd->link());
+}
+
+void LinkManager::setBautSerial(const QString &name, int baut)
+{
+    if (name.isEmpty() || baut < 1)
+        return;
+    for (auto itr : m_autolinkCmds)
+    {
+        if (itr && SerialCommand::cleanPortDisplayname(itr->getName())==name)
+        {
+            itr->setBaud(baut);
+            return;
+        }
+    }
+    m_serialsBaut[name] = baut;
 }
 
 bool LinkManager::isLinked(const QString &name, int tp)

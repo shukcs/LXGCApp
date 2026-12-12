@@ -189,7 +189,7 @@ bool UDPLink::_hardwareConnect()
     if (m_socket)
     {
         m_socket->deleteLater();
-        m_socket = NULL;
+        m_socket = nullptr;
     }
     m_socket = new QUdpSocket();
     m_socket->setProxy(QNetworkProxy::NoProxy);
@@ -243,6 +243,11 @@ qint64 UDPLink::getCurrentInDataRate() const
 qint64 UDPLink::getCurrentOutDataRate() const
 {
     return 0;
+}
+
+void UDPLink::reset()
+{
+
 }
 
 void UDPLink::_registerZeroconf(uint16_t port, const std::string &regType)
@@ -322,6 +327,8 @@ void UDPCommand::setHost(const QString &host, uint16_t port)
     emit hostChanged(host);
     emit localPortChanged(port);
     emit nameChanged(getName());
+    if (m_link)
+        m_link->reset();
 }
 
 void UDPCommand::SetLastRcvHost(const QString &host, int port)

@@ -47,9 +47,11 @@ public:
     void DeleteLink(LinkInterface *cmd);
     bool IsBleAutotLink()const;
     void SetBleAutotLink(bool b);
+    void UpdateBaut(const SerialCommand &cmd);
 protected:
     Q_INVOKABLE LinkCommand *createLinkCmd(int tp);
-    Q_INVOKABLE void endCreateLinkCmd(LinkCommand* cmd, bool bLink=true);
+    Q_INVOKABLE void endCreateLinkCmd(LinkCommand* cmd, bool bLink = true);
+    Q_INVOKABLE void setBautSerial(const QString &name, int baut);
     Q_INVOKABLE bool isLinked(const QString &name, int tp);
     Q_INVOKABLE void shutdown(int tp);
     bool IsAutoLinkPX4()const;
@@ -72,6 +74,7 @@ signals:
     void _shutdown(const QList<LinkCommand*> &cmds);
     void bleAutotLinkChanged();
     void autoLinkPX4Changed();
+    void oisFD02Protocol(LinkInterface *link, const QByteArray &arr);
 private slots:
     void onShutdown(const QList<LinkCommand*> &cmds);
     void onCommandDeleted(LinkInterface *link);
@@ -110,6 +113,7 @@ private:                 ///< true: Link configurations have been loaded
     QList<LinkCommand *>    m_linkCmds;
     QList<SerialCommand *>  m_autolinkCmds;
     QMap<QString, int>  m_autoconnectWaitList;   ///< key: SerialPortInfo.systemLocation, value: wait count
+    QMap<QString, int>  m_serialsBaut;   ///记录串口默认baut率
     QStringList         m_commPortDisplayList;
 };
 

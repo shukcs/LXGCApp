@@ -80,7 +80,7 @@ public slots:
     void writeBytes(const QByteArray &array);
     void linkError(QSerialPort::SerialPortError error);
 protected:
-
+    void setProtocol(ProtocolType t)override;
 private slots:
     void _readBytes(void);
 private:
@@ -93,16 +93,15 @@ private:
     bool _hardwareConnect(QSerialPort::SerialPortError& error, QString& errorString);
     bool _isBootloader();
     void _resetConfiguration();
+    bool pickOPTIC_INTEGRFD02Protocol();
 signals:
     void aboutToCloseFlag();
+    void oisFD02Protocol(LinkInterface *link, const QByteArray &arr);
 private:
     friend class SerialCommand;
-    QSerialPort* _port;
-    int     _timeout;
-
-    volatile bool        _stopp;
-    volatile bool        _reqReset;
-    QMutex               _stoppMutex;      // Mutex for accessing _stopp
+    QSerialPort     *_port;
+    ProtocolType    m_protocol;
+    QByteArray      m_bufRcv;
 };
 
 #endif // SERIALLINK_H

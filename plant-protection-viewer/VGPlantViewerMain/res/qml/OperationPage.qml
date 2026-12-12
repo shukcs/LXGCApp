@@ -752,6 +752,12 @@ Page {
                         text:   object.master.length>0?object.master:qsTr("Unnamed")//"未命名"
                         width: 70
                     }
+                    VGCheckBox {
+                        anchors {left: parent.left;leftMargin: 2; top: parent.top; topMargin: 2}
+                        text: qsTr("FD02 correct")
+                        checked: object.correct
+                        onCheckedChanged: object.correct = checked
+                    }
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {

@@ -56,6 +56,7 @@ public:
     VGFriendsManager        *friendsManager() const;
     VGMainPage              *mainPage()const;
     SensorsMgr              *getSensorsMgr()const;
+    class OisFD02           *oisFD02()const;
 
     int                     getNetConnectStat()const;
 	QString					GetUserId()const;
@@ -95,6 +96,7 @@ private:
     ParametersMgr   *m_paramsLimit;
     VGPlantEvents   *m_plantEvents;
     VGController    *m_controller;
+    class OisFD02    *m_oisFD02;
 	QString         m_defualtPath;
     bool            m_bCustomParamLims = false;
 };

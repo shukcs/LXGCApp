@@ -168,6 +168,9 @@ void VGVehicle::_sendMessageOnLink(LinkInterface* link, const mavlink_message_t 
     // Write message into buffer, prepending start sign
     uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
     int len = mavlink_msg_to_send_buffer(buffer, &message);
+    QString str;
+    if (message.msgid == MAVLINK_MSG_ID_OPTIC_INTEGRFD02)
+        str = QByteArray((char*)buffer, len).toHex(' ').data();
     link->writeBytes(QByteArray((const char*)buffer, len));
 }
 

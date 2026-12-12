@@ -56,6 +56,9 @@ Rectangle {
                     serialCmd.baud = parseInt(linkManager.serialBaudRates[index])
                 }
             }
+            onCurrentTextChanged: {
+                linkManager.setBautSerial(commPortCombo.currentText, parseInt(currentText))
+            }
             Component.onCompleted: {
                 var baud = "57600"
                 if(serialCmd != null)

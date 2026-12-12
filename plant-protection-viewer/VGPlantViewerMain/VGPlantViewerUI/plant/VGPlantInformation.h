@@ -8,6 +8,7 @@
 #include <VGVehicle.h>
 
 #define SPS_Permision       "COM_ARM_SPS"
+typedef struct __mavlink_optic_integrfd02_t mavlink_optic_integrfd02_t;
 class VGMissionPlan;
 class VGVehicleMission;
 class VGCoordinate;
@@ -36,6 +37,7 @@ class VGPlantInformation : public MapAbstractItem
     Q_PROPERTY(QString posTip READ GetPosTip NOTIFY posTipChanged)
     Q_PROPERTY(bool landed READ IsLanded NOTIFY landedChanged)
 
+    Q_PROPERTY(bool correct READ IsCorrect WRITE SetCorrect NOTIFY correctChanged)
     Q_PROPERTY(double compass READ GetCompassAngle  NOTIFY compassAngleChanged)
     Q_PROPERTY(double roll READ GetRollAngle  NOTIFY rollAngleChanged)
     Q_PROPERTY(double pitch READ GetPitchAngle  NOTIFY pitchAngleChanged)
@@ -221,6 +223,7 @@ public:
 
     void sendCommand(MAV_CMD cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, float f5 = 0, float f6 = 0, float f7 = 0);
     void sendCommandInt(MAV_CMD cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, int x = 0, int y = 0, float z = 0);
+    void ProcssOisFD02(const mavlink_optic_integrfd02_t &oisFD02);
 public:
     static QString GetFlightModeDscb(const QString &str);
     static QString GetQxStatDscb(int stat);
@@ -249,6 +252,8 @@ protected:
     bool IsShowWay(const QGeoCoordinate &coor, uint32_t tm)const;
     double GetLat()const;
     double GetLon()const;
+    bool IsCorrect()const;
+    void SetCorrect(bool b);
     Q_INVOKABLE VGVehicleMission *beginOperation(VGMissionPlan *fr);
     Q_INVOKABLE void setFlyMode(int);
     void timerEvent(QTimerEvent *e)override;
@@ -290,6 +295,7 @@ signals:
     void appsecretChanged();
     void devidChanged();
     void devtypeChanged();
+    void correctChanged();
 protected slots:
     void onSysFinish(const QString &id);
     void onContentDestroied(QObject *o);
@@ -385,6 +391,7 @@ private:
     QList<VGBlock *>        m_blocks;
     ParamtersModel          *m_params = nullptr;
     int                     m_idTimer;
+    bool                    m_bCorrect = false;
 };
 
 #endif // VGPLANEINFORMATION_H

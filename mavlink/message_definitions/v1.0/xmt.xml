@@ -90,7 +90,7 @@
     </message>
 	<message id="13004" name="OPTIC_INTEGRFD02">
       <description>Fiber optic integrated navigation system FD02</description>
-      <field type="uint8_t" name="work_status" >Work status： Bit0, 0：对准 1：导航; Bit1~2, 00：待机状态 01：粗对准 10：精对准 11：对准故障; Bit3~4, 00: 纯惯性导航信息 01: M_BD/惯性组合导航信息 10: S_BD/惯性组合导航信息 11: 预留; Bit5 滤波状态字预留; Bit6-7, 1: 对准精度等级I(精度最高) 02: 对准精度等级II 03: 对准精度等级III(精度最差，退出流程)</field>
+      <field type="uint8_t" name="work_status" >Work status： Bit0, 0：对准 1：导航; Bit1~2, 00：wait 01：粗对准 10：精对准 11：对准故障; Bit3~4, 00: 纯惯性导航信息 01: M_BD/惯性组合导航信息 10: S_BD/惯性组合导航信息 11: 预留; Bit5 滤波状态字预留; Bit6-7, 1: 对准精度等级I(精度最高) 02: 对准精度等级II 03: 对准精度等级III(精度最差，退出流程)</field>
       <field type="float" name="ang_vel_x" units="degree/second" >X-axis angular velocity of vehicle</field>
       <field type="float" name="ang_vel_y" units="degree/second" >Y-axis-axis angular velocity of carrier machine system</field>
       <field type="float" name="ang_vel_z" units="degree/second" >Z-axis angular velocity of carrier machine system</field>
@@ -103,18 +103,39 @@
       <field type="int16_t" name="speed_N" units="m/s" >north speed of vehicle,	LSB：0.01</field>
       <field type="int16_t" name="speed_E" units="m/s" >east speed of vehicle, LSB：0.01</field>
       <field type="int16_t" name="speed_G" units="m/s"> ground speed of vehicle, LSB：0.01</field>
-      <field type="int16_t" name="roll" units="degree">Yaw of vehicle, [-180,180], LSB：0.0</field>
-      <field type="int16_t" name="pitch" units="degree">Pitch of vehicle, [-90,90], LSB：0.0</field>
+      <field type="int16_t" name="roll" units="degree">Yaw of vehicle, [-180,180], LSB：0.01</field>
+      <field type="int16_t" name="pitch" units="degree">Pitch of vehicle, [-90,90], LSB：0.01</field>
       <field type="uint16_t" name="yaw" units="degree">Campass of vehicle, [0,360], LSB：0.01</field>
-      <field type="int16_t" name="roll_iner" units="degree">Pure inertia roll angle, [-180,180], LSB：0.0</field>
-      <field type="int16_t" name="pitch_iner" units="degree">Pure inertia pitch angle, [-90,90], LSB：0.0</field>
+      <field type="int16_t" name="roll_iner" units="degree">Pure inertia roll angle, [-180,180], LSB：0.01</field>
+      <field type="int16_t" name="pitch_iner" units="degree">Pure inertia pitch angle, [-90,90], LSB：0.01</field>
       <field type="uint16_t" name="yaw_iner" units="degree">Pure inertia yaw angle, [0,360], LSB：0.01</field>
-      <field type="int16_t" name="roll_attitude" units="degree">Attitude roll angle, [-180,180], LSB：0.0</field>
-      <field type="int16_t" name="pitch_attitude" units="degree">Attitude pitch angle, [-90,90], LSB：0.0</field>
+      <field type="int16_t" name="roll_attitude" units="degree">Attitude roll angle, [-180,180], LSB：0.01</field>
+      <field type="int16_t" name="pitch_attitude" units="degree">Attitude pitch angle, [-90,90], LSB：0.01</field>
       <field type="uint16_t" name="yaw_attitude" units="degree">Attitude yaw angle, [0,360], LSB：0.01</field>
       <field type="uint8_t" name="nav_deceived_f" >Navigation deceived flag, Equal to 1 indicates being deceived; Equal to 0 indicates normal operation. This symbol is mainly aimed at identifying whether satellite navigation has been deceived by combining navigation or inertial navigation</field>
       <field type="uint8_t" name="sensor_flag" >Sensor flag, 1：故障，0：正常; Bit0：X陀螺状态，Bit1：Y陀螺状态, Bit2：Z陀螺状态, Bit3：陀螺采集板状态, Bit4：X加表状态, Bit5：Y加表状态, Bit6：Z加表状态, Bit7：加表采集板状态</field>
-      <field type="int64_t" name="target_dis" units="ms">utc </field>
+	  <field type="uint8_t" name="seq" >fram sequence</field>
+	  <field type="uint8_t" name="correct_flag" >Sensor flag, 0：disable，1：enable</field>
+      <field type="int64_t" name="utc_us" units="ms">utc </field>
+    </message>
+    <message id="13005" name="GNSS_STATUS">
+      <description>GNSS raw data frame: position/velocity/UTC/satellites/PDOP/fix status</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">系统时标</field>
+      <field type="int32_t" name="lon" units="deg">经度，LSB 180/(2^31-1)</field>
+      <field type="int32_t" name="lat" units="deg">纬度，LSB 90/(2^31-1)</field>
+      <field type="uint16_t" name="altitude" units="m">高度，LSB 0.1，零偏 -500</field>
+      <field type="int16_t" name="speed_N" units="m/s">北向速度，LSB 100/(2^15-1)</field>
+      <field type="int16_t" name="speed_E" units="m/s">东向速度，LSB 100/(2^15-1)</field>
+      <field type="int16_t" name="speed_G" units="m/s">地向速度，LSB 100/(2^15-1)</field>
+      <field type="uint16_t" name="utc_year">UTC 年</field>
+      <field type="uint8_t" name="utc_month">UTC 月 [1,12]</field>
+      <field type="uint8_t" name="utc_day">UTC 日 [1,31]</field>
+      <field type="uint8_t" name="utc_hour">UTC 时 [0,23]</field>
+      <field type="uint8_t" name="utc_minute">UTC 分 [0,59]</field>
+      <field type="uint32_t" name="utc_second_frac">UTC 秒的小数部分 [0,1]，LSB 1/(2^32-1)</field>
+      <field type="uint8_t" name="sats">卫星数 [0,64]</field>
+      <field type="uint8_t" name="pdop">PDOP，LSB 0.1</field>
+      <field type="uint8_t" name="gnss_status">状态字：bit0..3 fix_type，bit4 位置有效，bit5 速度有效</field>
     </message>
   </messages>
 </mavlink>

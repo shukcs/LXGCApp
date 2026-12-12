@@ -834,6 +834,14 @@ void VGPlantManager::prcsUavMavlink(VGPlantInformation *info, const mavlink_mess
     }
 }
 
+void VGPlantManager::procssOisFD02(const mavlink_optic_integrfd02_t &oisFD02)
+{
+    for (auto p : m_plants)
+    {
+        p->ProcssOisFD02(oisFD02);
+    }
+}
+
 void VGPlantManager::onReceiveProto(const google::protobuf::Message &msg)
 {
     string name = msg.GetTypeName();

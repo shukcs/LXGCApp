@@ -23,6 +23,7 @@
 #include "VGMainPage.h"
 #include "VGController.h"
 #include "VGPlantManager.h"
+#include "../oisFD02/OisFD02.h"
 
 #ifdef __mobile__
 #include <QStandardPaths>
@@ -236,6 +237,11 @@ SensorsMgr *VGApplication::getSensorsMgr() const
     return m_pMainUIInterface->getSensorsMgr();
 }
 
+OisFD02 *VGApplication::oisFD02() const
+{
+    return m_oisFD02;
+}
+
 int VGApplication::getNetConnectStat() const
 {
     if (m_pMainUIInterface && m_pMainUIInterface->netManager())
@@ -388,6 +394,7 @@ void VGApplication::_initMember()
     if (m_controller = new VGController(this))
         connect(plantManager(), &VGPlantManager::paramChanged,
             m_controller, &VGController::OnParamChanged);
+    m_oisFD02 = new OisFD02(m_toolBox->linkManager());
 }
 
 void VGApplication::_initSettings()

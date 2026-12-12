@@ -11,6 +11,7 @@ class VGVehicleMission;
 class VGVehicle;
 class QStandardItemModel;
 typedef struct __mavlink_message mavlink_message_t;
+typedef struct __mavlink_optic_integrfd02_t mavlink_optic_integrfd02_t;
 
 namespace google {
     namespace protobuf {
@@ -101,6 +102,7 @@ public:
     VGPlantInformation *GetCurrentPlant()const;
 
     void prcsUavMavlink(VGPlantInformation *info, const mavlink_message_t &msg, bool finish);
+    void procssOisFD02(const mavlink_optic_integrfd02_t &oisFD02);
 public:
     static bool IsPlantId(const QString &id);
 protected:

@@ -70,7 +70,7 @@ void TCPLink::_writeDebugBytes(const QByteArray data)
 
 void TCPLink::writeBytes(const QByteArray &array)
 {
-    if (!m_socket || !m_thread || !m_thread->isFinished())
+    if (!m_socket || !m_thread || m_thread->isFinished())
         return;
 
     emit sendData(array);

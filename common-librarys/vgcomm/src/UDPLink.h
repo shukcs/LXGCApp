@@ -63,6 +63,7 @@ public:
     qint64 getConnectionSpeed() const;
     qint64 getCurrentInDataRate() const;
     qint64 getCurrentOutDataRate() const;
+    virtual void reset();
 public slots:
     void writeBytes(const QByteArray &array);
 protected slots:
