@@ -81,6 +81,7 @@ public slots:
     void linkError(QSerialPort::SerialPortError error);
 protected:
     void setProtocol(ProtocolType t)override;
+    void timerEvent(QTimerEvent *e)override;
 private slots:
     void _readBytes(void);
 private:
@@ -101,6 +102,7 @@ private:
     friend class SerialCommand;
     QSerialPort     *_port;
     ProtocolType    m_protocol;
+    int             m_timerId = -1;
     QByteArray      m_bufRcv;
 };
 

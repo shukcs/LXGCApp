@@ -30,6 +30,7 @@ public:
     bool    IsOpen()const;
     void    startGetGps(int timeOut = 30);     //单位为秒
     void    stopGetGps();
+    void    PositionUpdate(double lat, double lon, double alt, bool bPre=false); ///bPre=true, 优先使用
 protected:
 signals :
     void    errorInfoChanged(int errorInfo);
@@ -57,6 +58,7 @@ private:
     bool                    m_bOpenGps;
     bool                    m_bStart;
     int                     m_countSatellites;
+    int64_t                 m_tmLastPre;
 };
 
 #endif // VGGETGPSLOCATION_H

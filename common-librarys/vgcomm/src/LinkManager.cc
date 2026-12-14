@@ -42,6 +42,7 @@ LinkManager::LinkManager(QObject *parent) : QObject(parent), m_mavlinkChannelsUs
     connect(this, &LinkManager::_shutdown, this, &LinkManager::onShutdown);
     m_bOpenUdp = _readUdpLinkConfig();
     m_bOpenTcp = _readTcpLinkConfig();
+    _readSerialConfig();
 }
 
 LinkManager::~LinkManager()
@@ -150,6 +151,19 @@ void LinkManager::_writeTcpLinkConfig()
     }
 }
 
+void LinkManager::_readSerialConfig()
+{
+    if (QSettings *st = Application::Instance()->GetSettings())
+    {
+        st->beginGroup("serialConfig");
+        for (auto itr : st->allKeys())
+        {
+            m_serialsBaut[itr] = st->value(itr).toInt();
+        }
+        st->endGroup();
+    }
+}
+
 void LinkManager::_updateAutoSerialLinks(QStringList &currentPorts)
 {
     for (const SerialPortInfo portInfo : SerialPortInfo::availablePorts())
@@ -208,7 +222,7 @@ void LinkManager::_updateAutoSerialLinks(QStringList &currentPorts)
 
                 if (pSerialCmd)
                 {
-                    auto itr = m_serialsBaut.find(portInfo.systemLocation());
+                    auto itr = m_serialsBaut.find(SerialCommand::cleanPortDisplayname(portInfo.systemLocation()));
                     if (itr != m_serialsBaut.end())
                         pSerialCmd->setBaud(itr.value());
                     else if (boardType == SerialPortInfo::BoardTypeSiKRadio)
@@ -218,7 +232,7 @@ void LinkManager::_updateAutoSerialLinks(QStringList &currentPorts)
 
                     pSerialCmd->setName(portInfo.systemLocation());
                     connect(pSerialCmd, &QObject::destroyed, this, &LinkManager::onLinkDistroied);
-                    connect(pSerialCmd, &SerialCommand::baudChanged, this, [=] { UpdateBaut(*pSerialCmd); });
+                    connect(pSerialCmd, &SerialCommand::baudChanged, this, [=] { _updateBaut(SerialCommand::cleanPortDisplayname(pSerialCmd->getName()), pSerialCmd->baud()); });
                     pSerialCmd->connectLink();
                     _addLink(pSerialCmd->link(), true);
                 }
@@ -301,9 +315,19 @@ void LinkManager::SetBleAutotLink(bool b)
     emit bleAutotLinkChanged();
 }
 
-void LinkManager::UpdateBaut(const SerialCommand &cmd)
+void LinkManager::_updateBaut(const QString &serialName, int baud)
 {
-    m_serialsBaut[cmd.getName()] = cmd.baud();
+    auto itr = m_serialsBaut.find(serialName);
+    if (itr == m_serialsBaut.end() || itr.value() != baud)
+    {
+        m_serialsBaut[serialName] = baud;
+        if (QSettings *st = Application::Instance()->GetSettings())
+        {
+            st->beginGroup("serialConfig");
+            st->setValue(serialName, baud);
+            st->endGroup();
+        }
+    }
 }
 
 void LinkManager::onShutdown(const QList<LinkCommand*> &cmds)
@@ -472,7 +496,7 @@ void LinkManager::setBautSerial(const QString &name, int baut)
             return;
         }
     }
-    m_serialsBaut[name] = baut;
+    _updateBaut(name, baut);
 }
 
 bool LinkManager::isLinked(const QString &name, int tp)
@@ -484,6 +508,13 @@ bool LinkManager::isLinked(const QString &name, int tp)
     }
 
     return false;
+}
+
+int LinkManager::serialBautIndex(const QString &name)
+{
+    auto itr = m_serialsBaut.find(name);
+    auto baud = itr == m_serialsBaut.end() ? 57600 : itr.value();
+    return serialBaudRates().indexOf(QString::number(baud));
 }
 
 void LinkManager::shutdown(int tp)

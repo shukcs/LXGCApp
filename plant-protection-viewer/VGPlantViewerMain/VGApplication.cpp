@@ -412,10 +412,6 @@ void VGApplication::_initSettings()
         m_setting->setValue("batteryAlarm", 30.0);
         m_setting->endGroup();
 
-        m_setting->beginGroup("serialPort");
-        m_setting->setValue("baud", QVariant("57600"));
-        m_setting->endGroup();
-
         m_setting->beginGroup("udpLinkConfig");
         m_setting->setValue("open", IsPcApp());
         m_setting->setValue("ip", "0.0.0.0");

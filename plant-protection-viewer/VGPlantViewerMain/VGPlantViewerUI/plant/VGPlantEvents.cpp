@@ -18,7 +18,6 @@ VGPlantEvent::VGPlantEvent(const QString &id, const QString &des, Event_Leave lv
 , m_time(QDateTime::currentMSecsSinceEpoch()), m_strUav(id)
 , m_strDesc(des), m_leave(lv), m_bVisible(true)
 {
-
 }
 
 QString VGPlantEvent::GetDescribe() const
@@ -53,7 +52,7 @@ QString VGPlantEvent::GetEvent() const
     if (m_strUav.isEmpty())
         return  QString("(%1): %2").arg(QDateTime::fromMSecsSinceEpoch(m_time).toString("hh:mm:ss"), m_strDesc);
 
-    return QString("(%1)%2: \r\n%3").arg(QDateTime::fromMSecsSinceEpoch(m_time).toString("hh:mm:ss"), m_strUav, m_strDesc);
+    return QString("(%1)%2: %3").arg(QDateTime::fromMSecsSinceEpoch(m_time).toString("hh:mm:ss"), m_strUav, m_strDesc);
 }
 
 bool VGPlantEvent::IsVisible() const

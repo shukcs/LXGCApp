@@ -79,18 +79,14 @@ public:
     qint64 getConnectionSpeed() const;
     qint64 getCurrentInDataRate() const;
     qint64 getCurrentOutDataRate() const;
-
-    // These are left unimplemented in order to cause linker errors which indicate incorrect usage of
-    // connect/disconnect on link directly. All connect/disconnect calls should be made through LinkManager.
-    bool connect(void);
-    bool disconnect(void);
 public slots:
     void writeBytes(const QByteArray &array);
-protected slots:
-    void _socketError(QAbstractSocket::SocketError socketError);
+protected:
+    void _socketConnected(bool b);
 
     // From LinkInterface
     virtual void readBytes(void);
+    void timerEvent(QTimerEvent *e)override;
 private:
     // Links are only created/destroyed by LinkManager so constructor/destructor is not public
     TCPLink(TCPCommand *config);
@@ -107,6 +103,7 @@ signals:
 #ifdef TCPLINK_READWRITE_DEBUG
     void _writeDebugBytes(const QByteArray data);
 #endif
+    void connectSocket(bool);
 private:
     friend class TCPCommand;
     friend class LinkManager;

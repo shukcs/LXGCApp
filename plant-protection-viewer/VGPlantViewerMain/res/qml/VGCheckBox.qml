@@ -8,25 +8,30 @@ import QtQuick.Controls.Styles 1.4
 */
 CheckBox {
     id:     control
-	style:	CheckBoxStyle {
-		label:      Label{
-			text: control.text
-			font: vgMainPage.font()
-		}
-		indicator:  Rectangle {
-			implicitWidth: 16
-			implicitHeight: 16
-			radius: 3
-			border.color:control.activeFocus ? "#003f0f" : "gray"
-			border.width: 1
-			Rectangle {
-				visible: control.checked
-				color: "#555"
-				border.color:"#333"
-				radius: 1
-				anchors.margins: 4
-				anchors.fill: parent
-			}
-		}
-	}
+    property bool bold: false
+    property color colText: "black"
+    style:	CheckBoxStyle {
+        id: cbStyle
+        label:      Label{
+            text: control.text
+            font: vgMainPage.littleFont(bold)
+            color: colText
+        }
+        indicator:  Rectangle {
+            implicitWidth: 16
+            implicitHeight: 16
+            anchors {left: control.left; verticalCenter: control.verticalCenter}
+            radius: 3
+            border.color:control.activeFocus ? "#003f0f" : "gray"
+            border.width: 1
+            Rectangle {
+                visible: control.checked
+                color: "#555"
+                border.color:"#333"
+                radius: 1
+                anchors.margins: 4
+                anchors.fill: parent
+            }
+        }
+    }
 }

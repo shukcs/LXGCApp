@@ -1,14 +1,4 @@
-﻿/*=====================================================================
-======================================================================*/
-/**
- * @file
- *   @brief Cross-platform support for serial ports
- *
- *   @author Lorenz Meier <mavteam@student.ethz.ch>
- *
- */
-
-#include <QTimer>
+﻿#include <QTimer>
 #include <QDebug>
 #include <QSettings>
 #include <QMutexLocker>
@@ -18,11 +8,12 @@
 #else
 #include <QSerialPort>
 #endif
+#include <QThread>
+#include <QDateTime>
+#include <QEvent>
 
 #include "SerialLink.h"
 #include "base.h"
-#include <QThread>
-#include <QDateTime>
 
 #include "SerialPortInfo.h"
 
@@ -156,9 +147,9 @@ bool SerialLink::_hardwareConnect(QSerialPort::SerialPortError& error, QString& 
         return false; // couldn't create serial port.
 
     connect(_port, static_cast<void (QSerialPort::*)(QSerialPort::SerialPortError)>(&QSerialPort::error),
-                     this, &SerialLink::linkError);
-    connect(_port, &QIODevice::readyRead, this, &SerialLink::_readBytes);
-
+        this, &SerialLink::linkError);
+    if (m_timerId < 1) ///-hsj2026-12-14修改10ms自主读取别相应QIODevice::readyRead更及时
+        m_timerId = startTimer(10);
 #ifdef __android__
     _port->open(QIODevice::ReadWrite);
 #else
@@ -227,9 +218,19 @@ void SerialLink::linkError(QSerialPort::SerialPortError error)
 
 void SerialLink::setProtocol(ProtocolType t)
 {
-    LinkInterface::setProtocol(t);
-    if (MavLink == t)
+    if (getProtocol() != t && MavLink == t)
         m_bufRcv.clear();
+    LinkInterface::setProtocol(t);
+}
+
+void SerialLink::timerEvent(QTimerEvent *e)
+{
+    if (e->timerId() == m_timerId)
+    {
+        _readBytes();
+        return;
+    }
+    LinkInterface::timerEvent(e);
 }
 
 bool SerialLink::isConnected() const

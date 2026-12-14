@@ -146,7 +146,7 @@ void UDPLink::timerEvent(QTimerEvent *e)
     if (e->timerId() == m_timerId)
         writeBytes("$QGC\r\n");
     else
-        QObject::timerEvent(e);
+        LinkInterface::timerEvent(e);
 }
 
 void UDPLink::_disconnect(void)

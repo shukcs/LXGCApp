@@ -47,12 +47,12 @@ public:
     void DeleteLink(LinkInterface *cmd);
     bool IsBleAutotLink()const;
     void SetBleAutotLink(bool b);
-    void UpdateBaut(const SerialCommand &cmd);
 protected:
     Q_INVOKABLE LinkCommand *createLinkCmd(int tp);
     Q_INVOKABLE void endCreateLinkCmd(LinkCommand* cmd, bool bLink = true);
     Q_INVOKABLE void setBautSerial(const QString &name, int baut);
     Q_INVOKABLE bool isLinked(const QString &name, int tp);
+    Q_INVOKABLE int serialBautIndex(const QString &name);
     Q_INVOKABLE void shutdown(int tp);
     bool IsAutoLinkPX4()const;
     void SetAutoLinkPX4(bool b);
@@ -96,10 +96,12 @@ private:
 
     bool _readTcpLinkConfig()const;
     void _writeTcpLinkConfig();
+    void _readSerialConfig();
     void _updateAutoSerialLinks(QStringList &currentPorts);
 #ifndef __ios__
     SerialCommand* _autoconnectCommandOfName(const QString& portName);
 #endif
+    void _updateBaut(const QString &serialName, int baud);
 private:                 ///< true: Link configurations have been loaded
     uint32_t m_mavlinkChannelsUsedBitMask;
     MAVLinkProtocol *m_mavlinkProtocol;

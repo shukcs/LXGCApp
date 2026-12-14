@@ -17,7 +17,7 @@ Rectangle {
             width:     20
             height:    width
             iconName: "minimum"
-            onImgClicked: plantEvents.showAll=false
+            onImgClicked: plantEvents.showAll = false
         }
         VGImage {
             id:        imgMax
@@ -25,7 +25,7 @@ Rectangle {
             width:     20
             height:    width
             iconName: "maximum"
-            onImgClicked: plantEvents.showAll=true
+            onImgClicked: plantEvents.showAll = true
         }
     }
     Flickable {

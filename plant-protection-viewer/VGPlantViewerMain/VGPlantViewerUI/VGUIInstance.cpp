@@ -41,6 +41,7 @@
 #include "VGMissionHistory.h"
 #include "SensorsMgr.h"
 #include "AcceleratMeterCal.h"
+#include "OisFD02.h"
 
 VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
 , m_mapManager(new VGMapManager(this)), m_vgMainPage(new VGMainPage(this))
@@ -91,6 +92,7 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
     qmlRegisterUncreatableType<SensorsMgr>("VGGroundControl", 1, 0, "SensorsMgr", "Reference only");
     qmlRegisterUncreatableType<AcceleratMeterCal>("VGGroundControl", 1, 0, "AcceleratMeterCal", "Reference only");
     qmlRegisterUncreatableType<ParaLimitAbs>("VGGroundControl", 1, 0, "ParaLimitAbs", "Reference only");
+    qmlRegisterUncreatableType<OisFD02>("VGGroundControl", 1, 0, "OisFD02", "Reference only");
 
     qRegisterMetaType<QList<double>>("QList<double>");
 
@@ -142,6 +144,7 @@ void VGUIInstance::createQml()
     m_qmlEngine->rootContext()->setContextProperty("controller", qvgApp->controller());
     m_qmlEngine->rootContext()->setContextProperty("missionHistory", m_missionHistory);
     m_qmlEngine->rootContext()->setContextProperty("sensorsMgr", m_sensorCals);
+    m_qmlEngine->rootContext()->setContextProperty("oisFD02", qvgApp->oisFD02());
 
 	m_qmlEngine->load(QUrl("qrc:/qml/main.qml"));
 

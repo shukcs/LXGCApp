@@ -1437,7 +1437,7 @@ bool VGPlantInformation::DealPlantParameter(const QString &key, const QVariant &
         qvgApp->parameters()->ParameterAdd(key);
     if("BRD_SERIAL_NUM" == key && m_planeId.isEmpty())
     {
-        m_planeId = QString::number(v.toInt());
+        m_planeId = QString("Vehi:%1").arg(v.toInt(), 8, 16, QChar('0'));
         emit planeIdChanged(m_planeId);
     }
 

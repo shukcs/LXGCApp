@@ -1,11 +1,14 @@
 #include "OisFD02.h"
-#include <time.h>
 #include <QDateTime>
+#include <QEvent>
+#include <time.h>
 #include "LinkManager.h"
 #include "LinkInterface.h"
 #include "mavlink.h"
 #include "VGApplication.h"
 #include "VGPlantManager.h"
+#include "VGLandManager.h"
+#include "VGGetGpsLocation.h"
 
 static int64_t timeStamp(int y, int m, int d, int h, int nM, int s, int ms)
 {
@@ -21,9 +24,32 @@ static int64_t timeStamp(int y, int m, int d, int h, int nM, int s, int ms)
 }
 
 OisFD02::OisFD02(LinkManager* linkMgr):QObject(), m_linkMgr(linkMgr)
+, m_idTimer(-1), m_nNoDataCont(5)
 {
     if (linkMgr)
         connect(linkMgr, &LinkManager::oisFD02Protocol, this, &OisFD02::receiveProtocal);
+}
+
+bool OisFD02::IsConnect() const
+{
+    return m_nNoDataCont < 5;
+}
+
+void OisFD02::timerEvent(QTimerEvent *e)
+{
+    if (e->timerId() == m_idTimer)
+    {
+        if (m_nNoDataCont < 5)
+        {
+            ++m_nNoDataCont;
+            if (m_nNoDataCont > 4)
+                emit connectChanged(false);
+        }
+    }
+    else
+    {
+        QObject::timerEvent(e);
+    }
 }
 
 void OisFD02::receiveProtocal(LinkInterface* link, const QByteArray &b)
@@ -58,4 +84,14 @@ void OisFD02::receiveProtocal(LinkInterface* link, const QByteArray &b)
     msg.utc_us = timeStamp(b[66], b[67], b[68], b[69], b[70], b[71], 10*b[72])*1000;
     msg.seq = b[73];
     qvgApp->plantManager()->procssOisFD02(msg);
+    auto bC = IsConnect();
+    m_nNoDataCont = 0;
+    if (auto gps = qvgApp->landManager()->GetGps())
+        gps->PositionUpdate(msg.latitude/1e7, msg.longitude / 1e7, msg.atitude, true);
+    if (!bC)
+    {
+        if (m_idTimer <= 0)
+            m_idTimer = startTimer(200);
+        emit connectChanged(true);
+    }
 }

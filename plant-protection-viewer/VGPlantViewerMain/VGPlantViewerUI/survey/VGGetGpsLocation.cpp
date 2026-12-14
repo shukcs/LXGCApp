@@ -2,7 +2,6 @@
 #include <QDebug>
 #include "VGApplication.h"
 #include "VGMapManager.h"
-#include "VGGlobalFun.h"
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -11,7 +10,7 @@
 VGGetGpsLocation::VGGetGpsLocation(QObject *parent) : QObject(parent)
 , m_PosInfoSource(NULL), m_updateInterval(1), m_bOpenGps(false)
 , m_countSatellites(0), m_SatelliteSource(NULL)
-, m_bStart(false)
+, m_bStart(false), m_tmLastPre(0)
 {
     connect(this, &VGGetGpsLocation::sigStartGetGps, this, &VGGetGpsLocation::onStartGetGps);
     connect(this, &VGGetGpsLocation::sigStopGetGps, this, &VGGetGpsLocation::onStopGetGps);
@@ -38,12 +37,7 @@ void VGGetGpsLocation::sltPositionUpdate(const QGeoPositionInfo &info)
     }
 
     QGeoCoordinate coordinate = info.coordinate();
-    double longitude = coordinate.longitude();
-    double latitude = coordinate.latitude();
-    double alt = coordinate.altitude();
-    ShareFunction::gpsCorrect(latitude, longitude, qvgApp->mapManager()->mapTypeID());
-
-    emit sigGetGpsCoordinate(latitude, longitude, alt, m_countSatellites);
+    PositionUpdate(coordinate.latitude(), coordinate.longitude(), coordinate.altitude());
 }
 
 void VGGetGpsLocation::sltUpdateTimeout()
@@ -180,6 +174,17 @@ void VGGetGpsLocation::startGetGps(int timeOut)
 void VGGetGpsLocation::stopGetGps()
 {
     emit sigStopGetGps();
+}
+
+void VGGetGpsLocation::PositionUpdate(double lat, double lon, double alt, bool bPre)
+{
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    if (bPre)
+        m_tmLastPre = ms;
+    else if (ms - m_tmLastPre < 1000)
+        return;
+
+    emit sigGetGpsCoordinate(lat, lon, alt, m_countSatellites);
 }
 
 void VGGetGpsLocation::setErrorInfo(int error)

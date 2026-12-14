@@ -697,8 +697,8 @@ Page {
             Repeater{
                 model: mapManager.getSpecItems(MapAbstractItem.Type_PlantInfo)
                 delegate: Rectangle{
-                    height:     50
-                    width:      52+name.contentWidth
+                    height:     colC.height + 4 > 50 ? colC.height + 4 : 50
+                    width:      imgPlant.width + 15 +colC.width
                     visible:    object.monitor
                     color:      "#1F5F5FFF"
                     border  {width: 1; color:object===curPlant?"#0b81ff":"transparent"}
@@ -709,58 +709,7 @@ Page {
                         width:	height
                         iconName: "craft"
                         bImgNormal: object.status===VGPlantInformation.Connected
-                        bMosEnable: false
-                    }
-                    VGImage{
-                        visible: object.binded
-                        anchors {left: parent.left;leftMargin: 2; top: parent.top; topMargin: 2}
-                        height: 16
-                        width: height
-                        iconName: "bind"
-                        bMosEnable: false
-                    }
-                    VGImage{
-                        visible: !object.wlcLose && object.status===VGPlantInformation.Connected
-                        anchors {left: parent.left;leftMargin: 2; bottom: parent.bottom; bottomMargin: 2}
-                        height: 16
-                        width: height
-                        iconName: "wlc"
-                        bMosEnable: false
-                    }
-                    VGImage{
-                        visible: object.status===VGPlantInformation.Connected
-                        anchors {bottom: parent.bottom;bottomMargin: 2; right: imgPlant.right; rightMargin: 2}
-                        height: 16
-                        width: height
-                        iconName: object.restrain ? "checked":"forbidden"
-                        bMosEnable: false
-                    }
-                    Text{
-                        id:     name
-                        anchors {left: imgPlant.right;leftMargin: 5; top:parent.verticalCenter; topMargin: 1}
-                        font:  vgMainPage.littleFont()
-                        color: "gray"
-                        elide: Text.ElideLeft
-                        text:   object.planeId.length>0?object.planeId:qsTr("00000000")
-                    }
-                    Text{
-                        id:     mastor
-                        anchors {left: name.left; bottom:parent.verticalCenter; bottomMargin: 1}
-                        font:  vgMainPage.littleFont(true)
-                        color: "black"
-                        elide: Text.ElideLeft
-                        text:   object.master.length>0?object.master:qsTr("Unnamed")//"未命名"
-                        width: 70
-                    }
-                    VGCheckBox {
-                        anchors {left: parent.left;leftMargin: 2; top: parent.top; topMargin: 2}
-                        text: qsTr("FD02 correct")
-                        checked: object.correct
-                        onCheckedChanged: object.correct = checked
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
+                        onImgClicked: {
                             plantManager.currentPlant = object
                             if (mapManager.showMission)
                                 missionCtrl.enterVMission()
@@ -768,6 +717,61 @@ Page {
                                 mapRect.center = object.coordinate
                         }
                     }
+                    VGImage{
+                        visible: object.binded
+                        anchors {left: imgPlant.left;leftMargin: -3; top: imgPlant.top; topMargin: -3}
+                        height: 16
+                        width: height
+                        iconName: "bind"
+                        bMosEnable: false
+                    }
+                    VGImage{
+                        visible: !object.wlcLose && object.status===VGPlantInformation.Connected
+                        anchors {left: imgPlant.left;leftMargin: -3; bottom: imgPlant.bottom; bottomMargin: -3}
+                        height: 16
+                        width: height
+                        iconName: "wlc"
+                        bMosEnable: false
+                    }
+                    VGImage{
+                        visible: object.status===VGPlantInformation.Connected
+                        anchors {bottom: imgPlant.bottom;bottomMargin: -3; right: imgPlant.right; rightMargin: -3}
+                        height: 16
+                        width: height
+                        iconName: object.restrain ? "checked":"forbidden"
+                        bMosEnable: false
+                    }
+                    Column {
+                        id: colC
+                        anchors {left: imgPlant.right; leftMargin: 5; verticalCenter: parent.verticalCenter}
+                        spacing: 3
+                        VGCheckBox {
+                            id:   idCB
+                            visible: oisFD02.connect
+                            bold: true
+                            width:  implicitWidth<colC.width ? colC.width : implicitWidth
+                            text: qsTr("Correct")
+                            colText: "#47ffff"
+                            onCheckedChanged: object.correct = checked
+                        }
+                        Text{
+                            id:     mastor
+                            width:  implicitWidth<colC.width ? colC.width : implicitWidth
+                            font:  vgMainPage.littleFont(true)
+                            color: "#47ffff"
+                            elide: Text.ElideLeft
+                            text:   object.master.length>0?object.master:qsTr("Unnamed")//"未命名"
+                        }
+                        Text{
+                            id:     name
+                            width:  implicitWidth<colC.width ? colC.width : implicitWidth
+                            font:  vgMainPage.littleFont()
+                            color: "#47ffff"
+                            elide: Text.ElideLeft
+                            text:   object.planeId.length>0?object.planeId:qsTr("00000000")
+                        }
+                    }
+                    Component.onCompleted: idCB.checked = object.correct
                 }
             }
         }

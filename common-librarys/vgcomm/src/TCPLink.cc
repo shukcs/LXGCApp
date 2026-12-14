@@ -86,7 +86,7 @@ void TCPLink::readBytes()
 {
     if (m_socket) {
         qint64 byteCount = m_socket->bytesAvailable();
-        if (byteCount)
+        if (byteCount>0)
         {
             QByteArray buffer;
             buffer.resize(byteCount);
@@ -99,6 +99,12 @@ void TCPLink::readBytes()
     }
 }
 
+void TCPLink::timerEvent(QTimerEvent *e)
+{
+    readBytes();
+    LinkInterface::timerEvent(e);
+}
+
 /**
  * @brief Disconnect the connection.
  *
@@ -109,15 +115,15 @@ void TCPLink::_disconnect(void)
     if (!m_thread || !m_thread->isRunning())
         return;
 
-    m_thread->quit();
-    m_thread->wait();
+    m_connectState = false;
     if (m_socket)
     {
         m_socket->deleteLater();
-        m_socket = NULL;
+        m_socket = nullptr;
         emit linkConnected(false);
     }
-    m_connectState = false;
+    m_thread->quit();
+    m_thread->wait();
 }
 
 /**
@@ -129,45 +135,47 @@ bool TCPLink::_connect(void)
 {
     if (!m_thread)
         m_thread = new QThread();
-
+    _socketConnected(false);
     if (m_thread && m_thread->isRunning())
     {
         m_thread->quit();
         m_thread->wait();
     }
-    _hardwareConnect();
+    QObject::connect(this, &TCPLink::connectSocket, this, &TCPLink::_hardwareConnect, Qt::UniqueConnection);
     m_thread->start(QThread::NormalPriority);
-    return true;
+    emit connectSocket(true);
+    return false;
 }
 
 bool TCPLink::_hardwareConnect()
 {
     if (!m_tcpConfig || !m_tcpConfig->IsValid())
         return false;
+
     m_socket = new QTcpSocket();
-
+    QObject::connect(m_socket, &QTcpSocket::disconnected, this, [=] {_socketConnected(false); });
+    QObject::connect(m_socket, &QTcpSocket::connected, this, [=] {_socketConnected(true); });
     m_socket->connectToHost(m_tcpConfig->address(), m_tcpConfig->port());
-    QObject::connect(m_socket, &QTcpSocket::readyRead, this, &TCPLink::readBytes);
-    QObject::connect(m_socket, static_cast<void (QTcpSocket::*)(QAbstractSocket::SocketError)>(&QTcpSocket::error),
-                     this, &TCPLink::_socketError);
-
-    // Give the socket a second to connect to the other side otherwise error out
-    if (!m_socket->waitForConnected(1000))
-    {
-        emit communicationError(tr("Link Error"), tr("Error on link %1. Connection failed").arg(getName()));
-        delete m_socket;
-        m_socket = nullptr;
-        return false;
-    }
-    m_connectState = true;
-    emit linkConnected(true);
-    return true;
+    _socketConnected(m_socket->waitForConnected(1000));
+    return m_connectState;
 }
 
-void TCPLink::_socketError(QAbstractSocket::SocketError socketError)
+void TCPLink::_socketConnected(bool b)
 {
-    Q_UNUSED(socketError);
-    emit communicationError(tr("Link Error"), tr("Error on link %1. Error on socket: %2.").arg(getName()).arg(m_socket->errorString()));
+    if (b)
+    {
+        if (m_timerId < 1)
+            m_timerId = startTimer(10);
+        if (m_socket)
+            m_socket->moveToThread(m_thread);
+    }
+    else if (m_socket)
+    {
+        m_socket->deleteLater();
+        m_socket = nullptr;
+    }
+    m_connectState = b;
+    emit linkConnected(b);
 }
 
 /**

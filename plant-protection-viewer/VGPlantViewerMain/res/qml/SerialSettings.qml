@@ -33,13 +33,12 @@ Rectangle {
         }
         VGComboBox {
             id:                     commPortCombo
-            width:                  root.width/4
+            width:                  root.width/5
+            colBorder:              "darkGray"
             model:                  linkManager.serialPorts
-            onActivated: {
-                if (index != -1) {
-                    serialCmd.ame = linkManager.serialPorts[index]
-                    btnConnect.enabled = linkManager.canConnect(serialCmd)
-                }
+            onCurrentTextChanged: {
+                serialCmd.name = currentText
+                baudCombo.currentIndex = linkManager.serialBautIndex(currentText)
             }
         }
         Label {
@@ -50,24 +49,14 @@ Rectangle {
         VGComboBox {
             id:             baudCombo
             model:          linkManager.serialBaudRates
-            width:          root.width/4
-            onActivated: {
-                if (index != -1) {
-                    serialCmd.baud = parseInt(linkManager.serialBaudRates[index])
-                }
-            }
+            width:          root.width/5
+            colBorder:              "darkGray"
             onCurrentTextChanged: {
                 linkManager.setBautSerial(commPortCombo.currentText, parseInt(currentText))
+                serialCmd.baud = parseInt(linkManager.serialBaudRates[index])
             }
             Component.onCompleted: {
-                var baud = "57600"
-                if(serialCmd != null)
-                    baud = serialCmd.baud.toString()
-                var index = baudCombo.find(baud)
-                if (index === -1)
-                    console.warn(qsTr("Baud rate name not in combo box"), baud)
-                else
-                    baudCombo.currentIndex = index
+                currentIndex = linkManager.serialBautIndex(commPortCombo.currentText)
             }
         }
     }

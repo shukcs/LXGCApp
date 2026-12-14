@@ -73,17 +73,6 @@ VGToolBox::~VGToolBox()
 
 void VGToolBox::connectLink()
 {
-    if(m_linkManager)
-    {
-       if (QSettings *settings = qvgApp->GetSettings())
-       {
-            settings->beginGroup("serialPort");
-            int baud = settings->value("baud", 57600).toInt();
-            settings->endGroup();
-            m_linkManager->setUAVRadioBaud(baud);
-       }
-    }
-
     if (m_vgLogManager)
         emit sigLoadDownloadedLogThread();
 }
