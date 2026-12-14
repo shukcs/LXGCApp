@@ -32,6 +32,7 @@ VGVehicle::VGVehicle(QObject *parent) : QObject(parent), m_sysID(0), m_countTime
 {
     m_timerId = startTimer(500);
     connect(m_mgrMission, &MissionManager::sendComplete, this, &VGVehicle::_onMissionSych);
+    prcsVehicleParameter("BRD_SERIAL_NUM");
 }
 
 VGVehicle::VGVehicle(LinkInterface *link, int vehicleId, MAV_AUTOPILOT firmwareType, MAV_TYPE vehicleType)
@@ -48,6 +49,7 @@ VGVehicle::VGVehicle(LinkInterface *link, int vehicleId, MAV_AUTOPILOT firmwareT
     connect(m_mgrMission, &MissionManager::sendComplete, this, &VGVehicle::_onMissionSych);
     connect(m_mgrMission, &MissionManager::error,        this, &VGVehicle::onMissionError);
     connect(this, &VGVehicle::_sendMessageOnLinkOnThread, this, &VGVehicle::_sendMessageOnLink, Qt::QueuedConnection);
+    prcsVehicleParameter("BRD_SERIAL_NUM");
 }
 
 VGVehicle::~VGVehicle()
@@ -87,7 +89,7 @@ void VGVehicle::_linkConnected(bool b)
 
 void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_message_t &message)
 {
-    if (message.sysid != m_sysID && message.sysid != 0 && message.msgid!=MAVLINK_MSG_ID_PARAM_VALUE)
+    if (message.sysid != m_sysID && message.sysid != 0 && message.msgid != MAVLINK_MSG_ID_PARAM_VALUE)
         return;
 
     if (!_containsLink(link))
@@ -125,13 +127,14 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
     case MAVLINK_MSG_ID_RAW_IMU:
     case MAVLINK_MSG_ID_SCALED_IMU2:
     case MAVLINK_MSG_ID_SCALED_IMU3:
-    case MAVLINK_MSG_ID_PARAM_VALUE:
     case MAVLINK_MSG_ID_XMT_STATUS:
     case MAVLINK_MSG_ID_FPV_STATUS:
     case MAVLINK_MSG_ID_COMMAND_INT:
     case MAVLINK_MSG_ID_COMMAND_LONG:
     case MAVLINK_MSG_ID_PARAM_ERROR:
         emit recvMavlink(this, message); return;
+    case MAVLINK_MSG_ID_PARAM_VALUE:
+        _handleParameter(message); return;
     case MAVLINK_MSG_ID_VFR_HUD://HUD速率等
         _handleVfrHud(message); return;
     case MAVLINK_MSG_ID_ATTITUDE_TARGET:
@@ -291,31 +294,18 @@ void VGVehicle::setAutoDisconnect(bool autoDisconnect)
 
 void VGVehicle::_connectionLostTimeout(void)
 {
-    if (m_connectionLostEnabled && QDateTime::currentMSecsSinceEpoch()-m_tmLastMav>3000)
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    if (m_bConnnected && m_connectionLostEnabled && ms-m_tmLastMav>3000)
     {
-        qDebug() << "_connectionLostTimeout";
-        if (m_autoDisconnect)
-            disconnectInactiveVehicle();
-
         m_bConnnected = false;
         emit connectionLostChanged(true);
         emit sysAvalibleChanged(false);
         m_countTimer = 0;
     }
-}
-
-void VGVehicle::disconnectInactiveVehicle(void)
-{
-    LinkManager* linkMgr = qvgApp->linkManager();
-    if (!linkMgr)
-        return;
-
-    for (LinkInterface *link : m_links)
+    if (ms - m_tmLastMav > 60 * 1000)
     {
-        if (link)
-            linkMgr->DeleteLink(link); 
+        deleteLater();
     }
-    m_links.clear();
 }
 
 void VGVehicle::SetFlightMode(const QString &fm)
@@ -469,16 +459,18 @@ void VGVehicle::timerEvent(QTimerEvent *evt)
     if (m_timerId != evt->timerId())
         return QObject::timerEvent(evt);
 
+    _connectionLostTimeout();
     if (m_bConnnected)
-        _connectionLostTimeout();
-    ++m_countTimer;
-    if (m_mavCommandRetryCount>0 && m_countTimer % 5 == 0 && m_mavCommandQueue.size()>0)
-        _sendMavCommandAgain();
-    else if (m_mavParameterQue.size() > 0)
-        _prcsParameters();
+    { 
+        ++m_countTimer;
+        if (m_mavCommandRetryCount > 0 && m_countTimer % 5 == 0 && m_mavCommandQueue.size() > 0)
+            _sendMavCommandAgain();
+        else if (m_mavParameterQue.size() > 0)
+            _prcsParameters();
 
-    if (m_countNoGPos < 20)
-        ++m_countNoGPos;
+        if (m_countNoGPos < 20)
+            ++m_countNoGPos;
+    }
 }
 
 void VGVehicle::_prcsParameters()
@@ -518,6 +510,23 @@ void VGVehicle::removeParamQue(const QString &key)
             _prcsParameters();
             break;
         }
+    }
+}
+
+bool VGVehicle::Contains(LinkInterface *link)
+{
+    return m_links.contains(link);
+}
+
+void VGVehicle::MergeVehicle(VGVehicle *v)
+{
+    if (v && !v->m_idUav.isEmpty() && v->m_idUav == m_idUav)
+    {
+        for (auto itr : v->m_links)
+        {
+            _addLink(itr);
+        }
+        v->deleteLater();
     }
 }
 
@@ -918,4 +927,19 @@ void VGVehicle::_handleInterrupt(const mavlink_message_t& message)
     //    mavlink_msg_interrupt_point_ack_pack_chan(p->getSystemId(), p->getComponentId(), sysID(), &msg, suspend.int_type);
     //    emit sendMessageOnLink(priorityLink(), msg);
     //}
+}
+
+void VGVehicle::_handleParameter(const mavlink_message_t& message)
+{
+    if (m_idUav.isEmpty())
+    {
+        QVariant v;
+        QString id = VGMavLinkCode::DecodeParameter(message, v, nullptr);
+        if (id == "BRD_SERIAL_NUM")
+        {
+            m_idUav = QString("Vehi:%1").arg(v.toInt(), 8, 16, QChar('0'));
+            emit vehickeIdChanged(this, m_idUav);
+        }
+    }
+    emit recvMavlink(this, message);
 }

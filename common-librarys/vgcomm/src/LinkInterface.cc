@@ -57,6 +57,10 @@ QObject(cmd), m_bDecodedMavlink(false)
 	qRegisterMetaType<LinkInterface *>("LinkInterface*");
 }
 
+LinkInterface::~LinkInterface()
+{
+}
+
 bool LinkInterface::IsActive(void) const
 {
     return m_active;

@@ -70,7 +70,6 @@ public:
     //设置是否检测链接超时
     void setConnectionLostEnabled(bool connectionLostEnabled);
     void setAutoDisconnect(bool autoDisconnect);
-    void disconnectInactiveVehicle(void);       //断开链接
 
 	void SetFlightMode(const QString &fm);
 	bool supportsMissionItemInt()const;
@@ -94,6 +93,8 @@ public:
     void sendMavCommandAck(MAV_CMD command, uint16_t rslt);
     uint8_t GetFixType()const;
     void removeParamQue(const QString &key);
+    bool Contains(LinkInterface *link);
+    void MergeVehicle(VGVehicle *v);
 protected:
     void timerEvent(QTimerEvent *event);
     void _prcsParameters();
@@ -137,13 +138,14 @@ private:
     void _handleCommandAck(const mavlink_message_t& message);
     void _handleSupport(const mavlink_message_t& message);
     void _handleInterrupt(const mavlink_message_t& message);
+    void _handleParameter(const mavlink_message_t& message);
 signals:
     void    _sendMessageOnLinkOnThread(LinkInterface* link, const mavlink_message_t &message);
     void    speedChanged(VGVehicle* vehicle, double speedH, double speedV);
     void    postionChanged(double lat, double lon);
     void    satNumChanged(VGVehicle* vehicle, int nSatNum);
     void    altitudeChanged(VGVehicle* vehicle, double alt, double reltAlt);
-    void    gndHeightChanged(VGVehicle* vehicle, double height);
+    void    vehickeIdChanged(VGVehicle* vehicle, const QString &id);
     void    precisionChanged(VGVehicle* vehicle, double pre);
     void    mavCommandResult(int command, bool bSuc);
     //断开链接
@@ -199,6 +201,7 @@ private:
     QList<MavCommandQueueEntry_t>   m_mavCommandQueue;
     QList<PairParameter>            m_mavParameterQue;
     QList<PairMission>              m_pfInfos;      ///同步的航迹
+    QString                         m_idUav;
 };
 
 #endif // VGVEHICLE_H

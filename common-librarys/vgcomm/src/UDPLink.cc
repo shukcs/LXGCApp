@@ -156,13 +156,13 @@ void UDPLink::_disconnect(void)
 
     m_thread->quit();
     m_thread->wait();
+    m_connectState = false;
     if (m_socket)
     {
         m_socket->deleteLater();
         m_socket = NULL;
-        emit linkConnected(false);
+        emit linkConnected(m_connectState);
     }
-    m_connectState = false;
 }
 
 bool UDPLink::_connect(void)

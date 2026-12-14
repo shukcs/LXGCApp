@@ -572,18 +572,25 @@ void VGPlantManager::startQueryMyPlaneStatus()
      return nullptr;
  }
 
- void VGPlantManager::ViaDrectPlantCreate(VGVehicle *v)
+ void VGPlantManager::ViaDrectPlantCreate(VGVehicle *v, const QString &id)
  {
      if (GetPlantViaDrect(v))
          return;
 
-     if (VGPlantInformation *pl = new VGPlantInformation(this))
+     if (auto p = GetPlantById(id))
+     {
+         if (p->DirectLink())
+            p->DirectLink()->MergeVehicle(v);
+         else
+             p->SetDirectLink(v);
+     }
+     else if (VGPlantInformation *pl = new VGPlantInformation(this))
      {
          pl->SetStatus(VGPlantInformation::Connected);
          pl->SetDirectLink(v);
+         pl->setPlaneId(id);
          Insert(pl, 0);
-         if (!m_plantCur)
-             SetCurrentPlant(pl);
+         pl->SetMonitor(true);
      }
  }
 

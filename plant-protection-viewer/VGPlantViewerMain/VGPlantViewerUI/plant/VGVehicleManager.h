@@ -20,6 +20,8 @@ public:
 private:
     void setActiveVehicle(VGVehicle* vehicle);
     void processSurveysMavLink(const mavlink_message_t &msg);
+
+    VGVehicle* getVehicleByLink(LinkInterface *link);
 signals:
     void    sigMavlinkMessageReceived(LinkInterface* link, const mavlink_message_t &message);
     void    sigActiveVehicleAvailableChanged(bool active);      //当前飞机可用或者不可用

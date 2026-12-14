@@ -79,7 +79,7 @@ public:
     void    startQueryMyPlaneStatus();
     void    stopQueryMyPlaneStatus();
     VGPlantInformation *GetPlantViaDrect(VGVehicle *v)const;
-    void    ViaDrectPlantCreate(VGVehicle *v);
+    void    ViaDrectPlantCreate(VGVehicle *v, const QString &id);
     void    RemoveViaCloudPlant(const QString &planeId);
     VGPlantInformation *GetPlantById(const QString &id);
     void  Insert(VGPlantInformation *info, int i=-1);

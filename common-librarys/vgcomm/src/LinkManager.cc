@@ -61,7 +61,7 @@ void LinkManager::_checkUdpLink()
 
     for (LinkCommand *cmd : m_linkCmds)
     {
-        if (cmd->type() == LinkCommand::TypeUdp && cmd->isConnect())
+        if (cmd->type() == LinkCommand::TypeUdp && !cmd->isDisconnect())
             return;
     }
 

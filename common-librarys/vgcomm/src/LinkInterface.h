@@ -62,6 +62,7 @@ public:
         CRC16_Count,
     };
 public:
+    ~LinkInterface();
     // Property accessors
     bool IsActive(void)const;
     void SetActive(bool active);

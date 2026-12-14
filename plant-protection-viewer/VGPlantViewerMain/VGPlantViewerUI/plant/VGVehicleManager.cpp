@@ -35,7 +35,7 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     bool bVehivle = vehicleType != MAVTYPESURVEY;
     // Mark link as active
     link->SetActive(true);
-    if (auto v = getVehicleById(vehicleId, vehicleFirmwareType))
+    if (auto v = getVehicleByLink(link))
     {
         if (bVehivle)
             setActiveVehicle(v);
@@ -47,7 +47,6 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     connect(this, &VGVehicleManager::sigMavlinkMessageReceived, vehicle, &VGVehicle::_mavlinkMessageReceived);
     connect(vehicle, &VGVehicle::altitudeChanged, this, &VGVehicleManager::onVehicelAltitudeChanged);
     connect(vehicle, &VGVehicle::satNumChanged, this, &VGVehicleManager::onVehicelSatNumChanged);
-    connect(vehicle, &VGVehicle::gndHeightChanged, this, &VGVehicleManager::onGndHeightChanged);
     connect(vehicle, &VGVehicle::speedChanged, this, &VGVehicleManager::onVehicelSpeedChanged);
     connect(vehicle, &VGVehicle::postionChanged, this, &VGVehicleManager::onVehicelGpsChanged);
     connect(vehicle, &VGVehicle::posTypeChanged, this, &VGVehicleManager::onPosTypeChanged);
@@ -60,6 +59,10 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     connect(vehicle, &VGVehicle::flightModeChanged, this, &VGVehicleManager::onModeChanged);
     connect(vehicle, &VGVehicle::mavCommandResult, this, &VGVehicleManager::onMavCommandResult);
     connect(vehicle, &VGVehicle::recvMavlink, this, &VGVehicleManager::OnRecvMavlink);
+    connect(vehicle, &VGVehicle::vehickeIdChanged, this, [=](VGVehicle* v, const QString &id) {
+        if (VGPlantManager *mgr = qvgApp->plantManager())
+            mgr->ViaDrectPlantCreate(v, id);
+    });
 	
     if (bVehivle)
     {
@@ -83,9 +86,9 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
 
 VGVehicle *VGVehicleManager::getVehicleById(int vehicleId, int fw)
 {
-    for(auto vehicle : _vehicles)
+    for (auto vehicle : _vehicles)
     {
-        if (vehicle->sysID() == vehicleId && vehicle->firewareType()==fw)
+        if (vehicle->sysID() == vehicleId && vehicle->firewareType() == fw)
             return vehicle;
     }
 
@@ -151,6 +154,17 @@ void VGVehicleManager::processSurveysMavLink(const mavlink_message_t &msg)
     }
 }
 
+VGVehicle* VGVehicleManager::getVehicleByLink(LinkInterface *link)
+{
+    for (auto vehicle : _vehicles)
+    {
+        if (vehicle->Contains(link))
+            return vehicle;
+    }
+
+    return nullptr;
+}
+
 void VGVehicleManager::sltSetActiveVehiclePhase2(void)
 {
     _activeVehicle = _vehicleBeingSetActive;
@@ -159,9 +173,6 @@ void VGVehicleManager::sltSetActiveVehiclePhase2(void)
     // And finally vehicle availability
     if (_activeVehicle->vehicleType() != MAVTYPESURVEY)
     {
-        if (VGPlantManager *mgr = qvgApp->plantManager())
-            mgr->ViaDrectPlantCreate(_activeVehicle);
-
         _activeVehicleAvailable = true;
         emit sigActiveVehicleAvailableChanged(true);
     } 
@@ -319,6 +330,8 @@ void VGVehicleManager::onVehicleDestroyed(QObject *v)
             break;
         }
     }
+    if (auto p = qvgApp->plantManager()->GetPlantViaDrect((VGVehicle*)v))
+        p->SetDirectLink(nullptr);
 }
 
 void VGVehicleManager::onVehicelAltitudeChanged(VGVehicle *vehicle, double altitude, double reltAlt)
