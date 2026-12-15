@@ -7,7 +7,7 @@
 
 
 typedef struct __mavlink_vfr_hud_t {
- float airspeed; /*< [m/s] Vehicle speed in form appropriate for vehicle type. For standard aircraft this is typically calibrated airspeed (CAS) or indicated airspeed (IAS) - either of which can be used by a pilot to estimate stall speed.*/
+ float airspeed; /*< [m/s] Current indicated airspeed (IAS).*/
  float groundspeed; /*< [m/s] Current ground speed.*/
  float alt; /*< [m] Current altitude (MSL).*/
  float climb; /*< [m/s] Current climb rate.*/
@@ -58,7 +58,7 @@ typedef struct __mavlink_vfr_hud_t {
  * @param component_id ID of this component (e.g. 200 for IMU)
  * @param msg The MAVLink message to compress the data into
  *
- * @param airspeed [m/s] Vehicle speed in form appropriate for vehicle type. For standard aircraft this is typically calibrated airspeed (CAS) or indicated airspeed (IAS) - either of which can be used by a pilot to estimate stall speed.
+ * @param airspeed [m/s] Current indicated airspeed (IAS).
  * @param groundspeed [m/s] Current ground speed.
  * @param heading [deg] Current heading in compass units (0-360, 0=north).
  * @param throttle [%] Current throttle setting (0 to 100).
@@ -102,7 +102,7 @@ static inline uint16_t mavlink_msg_vfr_hud_pack(uint32_t system_id, uint8_t comp
  * @param status MAVLink status structure
  * @param msg The MAVLink message to compress the data into
  *
- * @param airspeed [m/s] Vehicle speed in form appropriate for vehicle type. For standard aircraft this is typically calibrated airspeed (CAS) or indicated airspeed (IAS) - either of which can be used by a pilot to estimate stall speed.
+ * @param airspeed [m/s] Current indicated airspeed (IAS).
  * @param groundspeed [m/s] Current ground speed.
  * @param heading [deg] Current heading in compass units (0-360, 0=north).
  * @param throttle [%] Current throttle setting (0 to 100).
@@ -149,7 +149,7 @@ static inline uint16_t mavlink_msg_vfr_hud_pack_status(uint32_t system_id, uint8
  * @param component_id ID of this component (e.g. 200 for IMU)
  * @param chan The MAVLink channel this message will be sent over
  * @param msg The MAVLink message to compress the data into
- * @param airspeed [m/s] Vehicle speed in form appropriate for vehicle type. For standard aircraft this is typically calibrated airspeed (CAS) or indicated airspeed (IAS) - either of which can be used by a pilot to estimate stall speed.
+ * @param airspeed [m/s] Current indicated airspeed (IAS).
  * @param groundspeed [m/s] Current ground speed.
  * @param heading [deg] Current heading in compass units (0-360, 0=north).
  * @param throttle [%] Current throttle setting (0 to 100).
@@ -232,7 +232,7 @@ static inline uint16_t mavlink_msg_vfr_hud_encode_status(uint32_t system_id, uin
  * @brief Send a vfr_hud message
  * @param chan MAVLink channel to send the message
  *
- * @param airspeed [m/s] Vehicle speed in form appropriate for vehicle type. For standard aircraft this is typically calibrated airspeed (CAS) or indicated airspeed (IAS) - either of which can be used by a pilot to estimate stall speed.
+ * @param airspeed [m/s] Current indicated airspeed (IAS).
  * @param groundspeed [m/s] Current ground speed.
  * @param heading [deg] Current heading in compass units (0-360, 0=north).
  * @param throttle [%] Current throttle setting (0 to 100).
@@ -322,7 +322,7 @@ static inline void mavlink_msg_vfr_hud_send_buf(mavlink_message_t *msgbuf, mavli
 /**
  * @brief Get field airspeed from vfr_hud message
  *
- * @return [m/s] Vehicle speed in form appropriate for vehicle type. For standard aircraft this is typically calibrated airspeed (CAS) or indicated airspeed (IAS) - either of which can be used by a pilot to estimate stall speed.
+ * @return [m/s] Current indicated airspeed (IAS).
  */
 static inline float mavlink_msg_vfr_hud_get_airspeed(const mavlink_message_t* msg)
 {

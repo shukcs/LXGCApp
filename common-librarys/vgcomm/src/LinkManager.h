@@ -97,7 +97,7 @@ private:
     bool _readTcpLinkConfig()const;
     void _writeTcpLinkConfig();
     void _readSerialConfig();
-    void _updateAutoSerialLinks(QStringList &currentPorts);
+    void _updateSerialLinks(QStringList &currentPorts);
 #ifndef __ios__
     SerialCommand* _autoconnectCommandOfName(const QString& portName);
 #endif
@@ -113,7 +113,7 @@ private:                 ///< true: Link configurations have been loaded
     long            m_UAVRadioBaud;         //波特率
 
     QList<LinkCommand *>    m_linkCmds;
-    QList<SerialCommand *>  m_autolinkCmds;
+    QList<SerialCommand *>  m_serialCmds;
     QMap<QString, int>  m_autoconnectWaitList;   ///< key: SerialPortInfo.systemLocation, value: wait count
     QMap<QString, int>  m_serialsBaut;   ///记录串口默认baut率
     QStringList         m_commPortDisplayList;

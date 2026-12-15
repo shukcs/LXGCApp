@@ -490,7 +490,6 @@ Page {
                 btnShowRctRoute.visible = false
             }
         }
-
         Rectangle{
             id:         rctRoute
             clip:       true
@@ -663,6 +662,9 @@ Page {
             width:  parent.width*1/3
             height: plantEvents.showAll ? parent.height-65-headerRct.height : 25
         }
+        OisFD {
+            anchors {right:parent.right; rightMargin: 10; top: parent.verticalCenter}
+        }
         Rectangle{
             id:     rctBottom
             color:  "#7FFFFFFF"
@@ -748,6 +750,7 @@ Page {
                         VGCheckBox {
                             id:   idCB
                             visible: oisFD02.connect
+                            enabled: object.status===VGPlantInformation.Connected
                             bold: true
                             width:  implicitWidth<colC.width ? colC.width : implicitWidth
                             text: qsTr("Correct")
@@ -758,7 +761,7 @@ Page {
                             id:     mastor
                             width:  implicitWidth<colC.width ? colC.width : implicitWidth
                             font:  vgMainPage.littleFont(true)
-                            color: "#47ffff"
+                            color: object.status===VGPlantInformation.Connected? "#47ffff":"gray"
                             elide: Text.ElideLeft
                             text:   object.master.length>0?object.master:qsTr("Unnamed")//"未命名"
                         }
@@ -766,7 +769,7 @@ Page {
                             id:     name
                             width:  implicitWidth<colC.width ? colC.width : implicitWidth
                             font:  vgMainPage.littleFont()
-                            color: "#47ffff"
+                            color: object.status===VGPlantInformation.Connected? "#47ffff":"gray"
                             elide: Text.ElideLeft
                             text:   object.planeId.length>0?object.planeId:qsTr("00000000")
                         }

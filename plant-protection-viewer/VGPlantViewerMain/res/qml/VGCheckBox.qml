@@ -15,7 +15,7 @@ CheckBox {
         label:      Label{
             text: control.text
             font: vgMainPage.littleFont(bold)
-            color: colText
+            color: control.enabled ? colText : "gray"
         }
         indicator:  Rectangle {
             implicitWidth: 16

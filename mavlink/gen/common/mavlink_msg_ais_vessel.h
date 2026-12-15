@@ -17,7 +17,7 @@ typedef struct __mavlink_ais_vessel_t {
  uint16_t dimension_stern; /*< [m] Distance from lat/lon location to stern*/
  uint16_t tslc; /*< [s] Time since last communication in seconds*/
  uint16_t flags; /*<  Bitmask to indicate various statuses including valid data fields*/
- int8_t turn_rate; /*< [ddeg/s] Turn rate, 0.1 degrees per second*/
+ int8_t turn_rate; /*< [cdeg/s] Turn rate*/
  uint8_t navigational_status; /*<  Navigational status*/
  uint8_t type; /*<  Type of vessels*/
  uint8_t dimension_port; /*< [m] Distance from lat/lon location to port side*/
@@ -98,7 +98,7 @@ typedef struct __mavlink_ais_vessel_t {
  * @param COG [cdeg] Course over ground
  * @param heading [cdeg] True heading
  * @param velocity [cm/s] Speed over ground
- * @param turn_rate [ddeg/s] Turn rate, 0.1 degrees per second
+ * @param turn_rate [cdeg/s] Turn rate
  * @param navigational_status  Navigational status
  * @param type  Type of vessels
  * @param dimension_bow [m] Distance from lat/lon location to bow
@@ -111,6 +111,7 @@ typedef struct __mavlink_ais_vessel_t {
  * @param flags  Bitmask to indicate various statuses including valid data fields
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_pack(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg,
                                uint32_t MMSI, int32_t lat, int32_t lon, uint16_t COG, uint16_t heading, uint16_t velocity, int8_t turn_rate, uint8_t navigational_status, uint8_t type, uint16_t dimension_bow, uint16_t dimension_stern, uint8_t dimension_port, uint8_t dimension_starboard, const char *callsign, const char *name, uint16_t tslc, uint16_t flags)
 {
@@ -173,7 +174,7 @@ static inline uint16_t mavlink_msg_ais_vessel_pack(uint32_t system_id, uint8_t c
  * @param COG [cdeg] Course over ground
  * @param heading [cdeg] True heading
  * @param velocity [cm/s] Speed over ground
- * @param turn_rate [ddeg/s] Turn rate, 0.1 degrees per second
+ * @param turn_rate [cdeg/s] Turn rate
  * @param navigational_status  Navigational status
  * @param type  Type of vessels
  * @param dimension_bow [m] Distance from lat/lon location to bow
@@ -251,7 +252,7 @@ static inline uint16_t mavlink_msg_ais_vessel_pack_status(uint32_t system_id, ui
  * @param COG [cdeg] Course over ground
  * @param heading [cdeg] True heading
  * @param velocity [cm/s] Speed over ground
- * @param turn_rate [ddeg/s] Turn rate, 0.1 degrees per second
+ * @param turn_rate [cdeg/s] Turn rate
  * @param navigational_status  Navigational status
  * @param type  Type of vessels
  * @param dimension_bow [m] Distance from lat/lon location to bow
@@ -264,6 +265,7 @@ static inline uint16_t mavlink_msg_ais_vessel_pack_status(uint32_t system_id, ui
  * @param flags  Bitmask to indicate various statuses including valid data fields
  * @return length of the message in bytes (excluding serial stream start sign)
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_pack_chan(uint32_t system_id, uint8_t component_id, uint8_t chan,
                                mavlink_message_t* msg,
                                    uint32_t MMSI,int32_t lat,int32_t lon,uint16_t COG,uint16_t heading,uint16_t velocity,int8_t turn_rate,uint8_t navigational_status,uint8_t type,uint16_t dimension_bow,uint16_t dimension_stern,uint8_t dimension_port,uint8_t dimension_starboard,const char *callsign,const char *name,uint16_t tslc,uint16_t flags)
@@ -322,6 +324,7 @@ static inline uint16_t mavlink_msg_ais_vessel_pack_chan(uint32_t system_id, uint
  * @param msg The MAVLink message to compress the data into
  * @param ais_vessel C-struct to read the message contents from
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_encode(uint32_t system_id, uint8_t component_id, mavlink_message_t* msg, const mavlink_ais_vessel_t* ais_vessel)
 {
     return mavlink_msg_ais_vessel_pack(system_id, component_id, msg, ais_vessel->MMSI, ais_vessel->lat, ais_vessel->lon, ais_vessel->COG, ais_vessel->heading, ais_vessel->velocity, ais_vessel->turn_rate, ais_vessel->navigational_status, ais_vessel->type, ais_vessel->dimension_bow, ais_vessel->dimension_stern, ais_vessel->dimension_port, ais_vessel->dimension_starboard, ais_vessel->callsign, ais_vessel->name, ais_vessel->tslc, ais_vessel->flags);
@@ -336,6 +339,7 @@ static inline uint16_t mavlink_msg_ais_vessel_encode(uint32_t system_id, uint8_t
  * @param msg The MAVLink message to compress the data into
  * @param ais_vessel C-struct to read the message contents from
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_encode_chan(uint32_t system_id, uint8_t component_id, uint8_t chan, mavlink_message_t* msg, const mavlink_ais_vessel_t* ais_vessel)
 {
     return mavlink_msg_ais_vessel_pack_chan(system_id, component_id, chan, msg, ais_vessel->MMSI, ais_vessel->lat, ais_vessel->lon, ais_vessel->COG, ais_vessel->heading, ais_vessel->velocity, ais_vessel->turn_rate, ais_vessel->navigational_status, ais_vessel->type, ais_vessel->dimension_bow, ais_vessel->dimension_stern, ais_vessel->dimension_port, ais_vessel->dimension_starboard, ais_vessel->callsign, ais_vessel->name, ais_vessel->tslc, ais_vessel->flags);
@@ -365,7 +369,7 @@ static inline uint16_t mavlink_msg_ais_vessel_encode_status(uint32_t system_id, 
  * @param COG [cdeg] Course over ground
  * @param heading [cdeg] True heading
  * @param velocity [cm/s] Speed over ground
- * @param turn_rate [ddeg/s] Turn rate, 0.1 degrees per second
+ * @param turn_rate [cdeg/s] Turn rate
  * @param navigational_status  Navigational status
  * @param type  Type of vessels
  * @param dimension_bow [m] Distance from lat/lon location to bow
@@ -379,6 +383,7 @@ static inline uint16_t mavlink_msg_ais_vessel_encode_status(uint32_t system_id, 
  */
 #ifdef MAVLINK_USE_CONVENIENCE_FUNCTIONS
 
+MAVLINK_WIP
 static inline void mavlink_msg_ais_vessel_send(mavlink_channel_t chan, uint32_t MMSI, int32_t lat, int32_t lon, uint16_t COG, uint16_t heading, uint16_t velocity, int8_t turn_rate, uint8_t navigational_status, uint8_t type, uint16_t dimension_bow, uint16_t dimension_stern, uint8_t dimension_port, uint8_t dimension_starboard, const char *callsign, const char *name, uint16_t tslc, uint16_t flags)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
@@ -429,6 +434,7 @@ static inline void mavlink_msg_ais_vessel_send(mavlink_channel_t chan, uint32_t 
  * @param chan MAVLink channel to send the message
  * @param struct The MAVLink struct to serialize
  */
+MAVLINK_WIP
 static inline void mavlink_msg_ais_vessel_send_struct(mavlink_channel_t chan, const mavlink_ais_vessel_t* ais_vessel)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
@@ -446,6 +452,7 @@ static inline void mavlink_msg_ais_vessel_send_struct(mavlink_channel_t chan, co
   is usually the receive buffer for the channel, and allows a reply to an
   incoming message with minimum stack space usage.
  */
+MAVLINK_WIP
 static inline void mavlink_msg_ais_vessel_send_buf(mavlink_message_t *msgbuf, mavlink_channel_t chan,  uint32_t MMSI, int32_t lat, int32_t lon, uint16_t COG, uint16_t heading, uint16_t velocity, int8_t turn_rate, uint8_t navigational_status, uint8_t type, uint16_t dimension_bow, uint16_t dimension_stern, uint8_t dimension_port, uint8_t dimension_starboard, const char *callsign, const char *name, uint16_t tslc, uint16_t flags)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS
@@ -502,6 +509,7 @@ static inline void mavlink_msg_ais_vessel_send_buf(mavlink_message_t *msgbuf, ma
  *
  * @return  Mobile Marine Service Identifier, 9 decimal digits
  */
+MAVLINK_WIP
 static inline uint32_t mavlink_msg_ais_vessel_get_MMSI(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint32_t(msg,  0);
@@ -512,6 +520,7 @@ static inline uint32_t mavlink_msg_ais_vessel_get_MMSI(const mavlink_message_t* 
  *
  * @return [degE7] Latitude
  */
+MAVLINK_WIP
 static inline int32_t mavlink_msg_ais_vessel_get_lat(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_int32_t(msg,  4);
@@ -522,6 +531,7 @@ static inline int32_t mavlink_msg_ais_vessel_get_lat(const mavlink_message_t* ms
  *
  * @return [degE7] Longitude
  */
+MAVLINK_WIP
 static inline int32_t mavlink_msg_ais_vessel_get_lon(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_int32_t(msg,  8);
@@ -532,6 +542,7 @@ static inline int32_t mavlink_msg_ais_vessel_get_lon(const mavlink_message_t* ms
  *
  * @return [cdeg] Course over ground
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_COG(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint16_t(msg,  12);
@@ -542,6 +553,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_COG(const mavlink_message_t* m
  *
  * @return [cdeg] True heading
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_heading(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint16_t(msg,  14);
@@ -552,6 +564,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_heading(const mavlink_message_
  *
  * @return [cm/s] Speed over ground
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_velocity(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint16_t(msg,  16);
@@ -560,8 +573,9 @@ static inline uint16_t mavlink_msg_ais_vessel_get_velocity(const mavlink_message
 /**
  * @brief Get field turn_rate from ais_vessel message
  *
- * @return [ddeg/s] Turn rate, 0.1 degrees per second
+ * @return [cdeg/s] Turn rate
  */
+MAVLINK_WIP
 static inline int8_t mavlink_msg_ais_vessel_get_turn_rate(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_int8_t(msg,  26);
@@ -572,6 +586,7 @@ static inline int8_t mavlink_msg_ais_vessel_get_turn_rate(const mavlink_message_
  *
  * @return  Navigational status
  */
+MAVLINK_WIP
 static inline uint8_t mavlink_msg_ais_vessel_get_navigational_status(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint8_t(msg,  27);
@@ -582,6 +597,7 @@ static inline uint8_t mavlink_msg_ais_vessel_get_navigational_status(const mavli
  *
  * @return  Type of vessels
  */
+MAVLINK_WIP
 static inline uint8_t mavlink_msg_ais_vessel_get_type(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint8_t(msg,  28);
@@ -592,6 +608,7 @@ static inline uint8_t mavlink_msg_ais_vessel_get_type(const mavlink_message_t* m
  *
  * @return [m] Distance from lat/lon location to bow
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_dimension_bow(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint16_t(msg,  18);
@@ -602,6 +619,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_dimension_bow(const mavlink_me
  *
  * @return [m] Distance from lat/lon location to stern
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_dimension_stern(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint16_t(msg,  20);
@@ -612,6 +630,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_dimension_stern(const mavlink_
  *
  * @return [m] Distance from lat/lon location to port side
  */
+MAVLINK_WIP
 static inline uint8_t mavlink_msg_ais_vessel_get_dimension_port(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint8_t(msg,  29);
@@ -622,6 +641,7 @@ static inline uint8_t mavlink_msg_ais_vessel_get_dimension_port(const mavlink_me
  *
  * @return [m] Distance from lat/lon location to starboard side
  */
+MAVLINK_WIP
 static inline uint8_t mavlink_msg_ais_vessel_get_dimension_starboard(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint8_t(msg,  30);
@@ -632,6 +652,7 @@ static inline uint8_t mavlink_msg_ais_vessel_get_dimension_starboard(const mavli
  *
  * @return  The vessel callsign
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_callsign(const mavlink_message_t* msg, char *callsign)
 {
     return _MAV_RETURN_char_array(msg, callsign, 7,  31);
@@ -642,6 +663,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_callsign(const mavlink_message
  *
  * @return  The vessel name
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_name(const mavlink_message_t* msg, char *name)
 {
     return _MAV_RETURN_char_array(msg, name, 20,  38);
@@ -652,6 +674,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_name(const mavlink_message_t* 
  *
  * @return [s] Time since last communication in seconds
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_tslc(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint16_t(msg,  22);
@@ -662,6 +685,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_tslc(const mavlink_message_t* 
  *
  * @return  Bitmask to indicate various statuses including valid data fields
  */
+MAVLINK_WIP
 static inline uint16_t mavlink_msg_ais_vessel_get_flags(const mavlink_message_t* msg)
 {
     return _MAV_RETURN_uint16_t(msg,  24);
@@ -673,6 +697,7 @@ static inline uint16_t mavlink_msg_ais_vessel_get_flags(const mavlink_message_t*
  * @param msg The message to decode
  * @param ais_vessel C-struct to decode the message contents into
  */
+MAVLINK_WIP
 static inline void mavlink_msg_ais_vessel_decode(const mavlink_message_t* msg, mavlink_ais_vessel_t* ais_vessel)
 {
 #if MAVLINK_NEED_BYTE_SWAP || !MAVLINK_ALIGNED_FIELDS

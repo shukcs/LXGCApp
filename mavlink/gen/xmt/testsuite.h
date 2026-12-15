@@ -330,12 +330,173 @@ static void mavlink_test_xmt_status(uint8_t system_id, uint8_t component_id, mav
 #endif
 }
 
+static void mavlink_test_optic_integrfd02(uint8_t system_id, uint8_t component_id, mavlink_message_t *last_msg)
+{
+#ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
+    mavlink_status_t *status = mavlink_get_channel_status(MAVLINK_COMM_0);
+        if ((status->flags & MAVLINK_STATUS_FLAG_OUT_MAVLINK1) && MAVLINK_MSG_ID_OPTIC_INTEGRFD02 >= 256) {
+            return;
+        }
+#endif
+    mavlink_message_t msg;
+        uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
+        uint16_t i;
+    mavlink_optic_integrfd02_t packet_in = {
+        93372036854775807LL,73.0,101.0,129.0,157.0,185.0,213.0,963499128,963499336,297.0,19523,19627,19731,19835,19939,20043,20147,20251,20355,20459,20563,20667,209,20,87,154,221
+    };
+    mavlink_optic_integrfd02_t packet1, packet2;
+        memset(&packet1, 0, sizeof(packet1));
+        packet1.utc_us = packet_in.utc_us;
+        packet1.ang_vel_x = packet_in.ang_vel_x;
+        packet1.ang_vel_y = packet_in.ang_vel_y;
+        packet1.ang_vel_z = packet_in.ang_vel_z;
+        packet1.ang_acc_x = packet_in.ang_acc_x;
+        packet1.ang_acc_y = packet_in.ang_acc_y;
+        packet1.ang_acc_z = packet_in.ang_acc_z;
+        packet1.latitude = packet_in.latitude;
+        packet1.longitude = packet_in.longitude;
+        packet1.atitude = packet_in.atitude;
+        packet1.speed_N = packet_in.speed_N;
+        packet1.speed_E = packet_in.speed_E;
+        packet1.speed_G = packet_in.speed_G;
+        packet1.roll = packet_in.roll;
+        packet1.pitch = packet_in.pitch;
+        packet1.yaw = packet_in.yaw;
+        packet1.roll_iner = packet_in.roll_iner;
+        packet1.pitch_iner = packet_in.pitch_iner;
+        packet1.yaw_iner = packet_in.yaw_iner;
+        packet1.roll_attitude = packet_in.roll_attitude;
+        packet1.pitch_attitude = packet_in.pitch_attitude;
+        packet1.yaw_attitude = packet_in.yaw_attitude;
+        packet1.work_status = packet_in.work_status;
+        packet1.nav_deceived_f = packet_in.nav_deceived_f;
+        packet1.sensor_flag = packet_in.sensor_flag;
+        packet1.seq = packet_in.seq;
+        packet1.correct_flag = packet_in.correct_flag;
+        
+        
+#ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
+        if (status->flags & MAVLINK_STATUS_FLAG_OUT_MAVLINK1) {
+           // cope with extensions
+           memset(MAVLINK_MSG_ID_OPTIC_INTEGRFD02_MIN_LEN + (char *)&packet1, 0, sizeof(packet1)-MAVLINK_MSG_ID_OPTIC_INTEGRFD02_MIN_LEN);
+        }
+#endif
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_optic_integrfd02_encode(system_id, component_id, &msg, &packet1);
+    mavlink_msg_optic_integrfd02_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_optic_integrfd02_pack(system_id, component_id, &msg , packet1.work_status , packet1.ang_vel_x , packet1.ang_vel_y , packet1.ang_vel_z , packet1.ang_acc_x , packet1.ang_acc_y , packet1.ang_acc_z , packet1.latitude , packet1.longitude , packet1.atitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.roll_iner , packet1.pitch_iner , packet1.yaw_iner , packet1.roll_attitude , packet1.pitch_attitude , packet1.yaw_attitude , packet1.nav_deceived_f , packet1.sensor_flag , packet1.seq , packet1.correct_flag , packet1.utc_us );
+    mavlink_msg_optic_integrfd02_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_optic_integrfd02_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.work_status , packet1.ang_vel_x , packet1.ang_vel_y , packet1.ang_vel_z , packet1.ang_acc_x , packet1.ang_acc_y , packet1.ang_acc_z , packet1.latitude , packet1.longitude , packet1.atitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.roll_iner , packet1.pitch_iner , packet1.yaw_iner , packet1.roll_attitude , packet1.pitch_attitude , packet1.yaw_attitude , packet1.nav_deceived_f , packet1.sensor_flag , packet1.seq , packet1.correct_flag , packet1.utc_us );
+    mavlink_msg_optic_integrfd02_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+        mavlink_msg_to_send_buffer(buffer, &msg);
+        for (i=0; i<mavlink_msg_get_send_buffer_length(&msg); i++) {
+            comm_send_ch(MAVLINK_COMM_0, buffer[i]);
+        }
+    mavlink_msg_optic_integrfd02_decode(last_msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+        
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_optic_integrfd02_send(MAVLINK_COMM_1 , packet1.work_status , packet1.ang_vel_x , packet1.ang_vel_y , packet1.ang_vel_z , packet1.ang_acc_x , packet1.ang_acc_y , packet1.ang_acc_z , packet1.latitude , packet1.longitude , packet1.atitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.roll_iner , packet1.pitch_iner , packet1.yaw_iner , packet1.roll_attitude , packet1.pitch_attitude , packet1.yaw_attitude , packet1.nav_deceived_f , packet1.sensor_flag , packet1.seq , packet1.correct_flag , packet1.utc_us );
+    mavlink_msg_optic_integrfd02_decode(last_msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+#ifdef MAVLINK_HAVE_GET_MESSAGE_INFO
+    MAVLINK_ASSERT(mavlink_get_message_info_by_name("OPTIC_INTEGRFD02") != NULL);
+    MAVLINK_ASSERT(mavlink_get_message_info_by_id(MAVLINK_MSG_ID_OPTIC_INTEGRFD02) != NULL);
+#endif
+}
+
+static void mavlink_test_gnss_status(uint8_t system_id, uint8_t component_id, mavlink_message_t *last_msg)
+{
+#ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
+    mavlink_status_t *status = mavlink_get_channel_status(MAVLINK_COMM_0);
+        if ((status->flags & MAVLINK_STATUS_FLAG_OUT_MAVLINK1) && MAVLINK_MSG_ID_GNSS_STATUS >= 256) {
+            return;
+        }
+#endif
+    mavlink_message_t msg;
+        uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
+        uint16_t i;
+    mavlink_gnss_status_t packet_in = {
+        963497464,963497672,963497880,963498088,18067,18171,18275,18379,18483,211,22,89,156,223,34,101
+    };
+    mavlink_gnss_status_t packet1, packet2;
+        memset(&packet1, 0, sizeof(packet1));
+        packet1.time_boot_ms = packet_in.time_boot_ms;
+        packet1.lon = packet_in.lon;
+        packet1.lat = packet_in.lat;
+        packet1.utc_second_frac = packet_in.utc_second_frac;
+        packet1.altitude = packet_in.altitude;
+        packet1.speed_N = packet_in.speed_N;
+        packet1.speed_E = packet_in.speed_E;
+        packet1.speed_G = packet_in.speed_G;
+        packet1.utc_year = packet_in.utc_year;
+        packet1.utc_month = packet_in.utc_month;
+        packet1.utc_day = packet_in.utc_day;
+        packet1.utc_hour = packet_in.utc_hour;
+        packet1.utc_minute = packet_in.utc_minute;
+        packet1.sats = packet_in.sats;
+        packet1.pdop = packet_in.pdop;
+        packet1.gnss_status = packet_in.gnss_status;
+        
+        
+#ifdef MAVLINK_STATUS_FLAG_OUT_MAVLINK1
+        if (status->flags & MAVLINK_STATUS_FLAG_OUT_MAVLINK1) {
+           // cope with extensions
+           memset(MAVLINK_MSG_ID_GNSS_STATUS_MIN_LEN + (char *)&packet1, 0, sizeof(packet1)-MAVLINK_MSG_ID_GNSS_STATUS_MIN_LEN);
+        }
+#endif
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_gnss_status_encode(system_id, component_id, &msg, &packet1);
+    mavlink_msg_gnss_status_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_gnss_status_pack(system_id, component_id, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.utc_year , packet1.utc_month , packet1.utc_day , packet1.utc_hour , packet1.utc_minute , packet1.utc_second_frac , packet1.sats , packet1.pdop , packet1.gnss_status );
+    mavlink_msg_gnss_status_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_gnss_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.utc_year , packet1.utc_month , packet1.utc_day , packet1.utc_hour , packet1.utc_minute , packet1.utc_second_frac , packet1.sats , packet1.pdop , packet1.gnss_status );
+    mavlink_msg_gnss_status_decode(&msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+        memset(&packet2, 0, sizeof(packet2));
+        mavlink_msg_to_send_buffer(buffer, &msg);
+        for (i=0; i<mavlink_msg_get_send_buffer_length(&msg); i++) {
+            comm_send_ch(MAVLINK_COMM_0, buffer[i]);
+        }
+    mavlink_msg_gnss_status_decode(last_msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+        
+        memset(&packet2, 0, sizeof(packet2));
+    mavlink_msg_gnss_status_send(MAVLINK_COMM_1 , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.utc_year , packet1.utc_month , packet1.utc_day , packet1.utc_hour , packet1.utc_minute , packet1.utc_second_frac , packet1.sats , packet1.pdop , packet1.gnss_status );
+    mavlink_msg_gnss_status_decode(last_msg, &packet2);
+        MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
+
+#ifdef MAVLINK_HAVE_GET_MESSAGE_INFO
+    MAVLINK_ASSERT(mavlink_get_message_info_by_name("GNSS_STATUS") != NULL);
+    MAVLINK_ASSERT(mavlink_get_message_info_by_id(MAVLINK_MSG_ID_GNSS_STATUS) != NULL);
+#endif
+}
+
 static void mavlink_test_xmt(uint8_t system_id, uint8_t component_id, mavlink_message_t *last_msg)
 {
     mavlink_test_fpv_status(system_id, component_id, last_msg);
     mavlink_test_task_status(system_id, component_id, last_msg);
     mavlink_test_task_status_ack(system_id, component_id, last_msg);
     mavlink_test_xmt_status(system_id, component_id, last_msg);
+    mavlink_test_optic_integrfd02(system_id, component_id, last_msg);
+    mavlink_test_gnss_status(system_id, component_id, last_msg);
 }
 
 #ifdef __cplusplus

@@ -68,34 +68,31 @@ Rectangle{
             strText:    plantManager.connected ? curPlant.pitch.toFixed(1)+qsTr("degree"):"N/A"//"°"
         }
     }
-    Column {
+    Grid {
+        id: gridLatLon
         anchors {right: parent.right; rightMargin:8; verticalCenter:parent.verticalCenter}
-        spacing: 2
-        Row{
-           spacing: 10
-           Text {
-               text:                   qsTr("lat:")
-               font:                   vgMainPage.font()
-               height:                 vgMainPage.fontHeight(font)
-           }
-           Text {
-               text:                   plantManager.connected ? curPlant.lat.toFixed(7):"N/A"
-               font:                   vgMainPage.font()
-               height:                 vgMainPage.fontHeight(font)
-           }
+        columns: 2
+        columnSpacing: 10
+        rowSpacing: 2
+        Text {
+           text:                   qsTr("lat:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
         }
-        Row{
-           spacing: 10
-           Text {
-               text:                   qsTr("lon:")
-               font:                   vgMainPage.font()
-               height:                 vgMainPage.fontHeight(font)
-           }
-           Text {
-               text:                   plantManager.connected ? curPlant.lon.toFixed(7):"N/A"
-               font:                   vgMainPage.font()
-               height:                 vgMainPage.fontHeight(font)
-           }
+        Text {
+           text:                   plantManager.connected ? curPlant.lat.toFixed(7):"N/A"
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("lon:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   plantManager.connected ? curPlant.lon.toFixed(7):"N/A"
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
         }
     }
 }

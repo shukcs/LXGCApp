@@ -65,7 +65,6 @@ SOURCES += main.cpp \
     srcload/VGIconEngine.cpp \
     srcload/VGImageProvider.cpp \
     ../base/logHelper.cpp \
-    ../base/JQChecksum.cpp \
     ../base/VGGlobalFun.cpp \
     ../base/VGMavLinkCode.cpp \
     ../base/ParameterLimit.cpp \
@@ -86,7 +85,6 @@ HEADERS += \
     srcload/VGImageProvider.h \
     ../base/VGMavLinkCode.h \
     ../base/logHelper.h \
-    ../base/JQChecksum.h \
     ../base/QLog.h \
     ../base/VGGlobalFun.h \
     ../base/ParameterLimit.h \

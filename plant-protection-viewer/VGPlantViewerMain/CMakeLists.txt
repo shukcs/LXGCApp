@@ -12,7 +12,6 @@ set(VG_SOURCES
     VGToolBox.cpp
     srcload/VGIconEngine.cpp
     srcload/VGImageProvider.cpp
-    ../base/JQChecksum.cpp
     ../base/logHelper.cpp
     ../base/VGGlobalFun.cpp
     ../base/VGMavLinkCode.cpp
@@ -33,7 +32,6 @@ set(VG_HEADERS
     srcload/VGIconEngine.h
     srcload/VGImageProvider.h
     ../base/VGMavLinkCode.h
-    ../base/JQChecksum.h
     ../base/logHelper.h
     ../base/QLog.h
     ../base/VGGlobalFun.h

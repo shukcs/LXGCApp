@@ -213,7 +213,10 @@ void SerialLink::_readBytes(void)
 void SerialLink::linkError(QSerialPort::SerialPortError error)
 {
     if (error != QSerialPort::NoError)
+    {
         qDebug() << "SerialLink::linkError" << error;
+        deleteLater();
+    }
 }
 
 void SerialLink::setProtocol(ProtocolType t)
@@ -310,7 +313,7 @@ bool SerialLink::pickOPTIC_INTEGRFD02Protocol()
         if (pos + len > m_bufRcv.size())
             break;
         uint16_t crc = (data[pos+len-2]) | data[pos+len-1] << 8;
-        auto crcCheck = crc16Compute(data + pos, len - 2);
+        auto crcCheck = BASE::crc16Compute(data + pos, len - 2);
         if (crc == crcCheck)
         {
             LinkInterface::setProtocol(OPTIC_INTEGRFD02);

@@ -46,21 +46,6 @@ public:
         MavLink,
         OPTIC_INTEGRFD02, ///光纤组合导航系统FD02
     };
-    enum CRC16_Type {
-        CRC16_MODBUS = 0,
-        CRC16_IBM_ARC,
-        CRC16_USB,
-        CRC16_MAXIM,
-        CRC16_CCITT_FALSE,
-        CRC16_XMODEM,
-        CRC16_AUG_CCITT,
-        CRC16_GENIBUS,
-        CRC16_X25_SDLC,
-        CRC16_KERMIT,
-        CRC16_DNP,
-        CRC16_T10_DIF,
-        CRC16_Count,
-    };
 public:
     ~LinkInterface();
     // Property accessors
@@ -82,7 +67,6 @@ public:
     uint8_t targetComponentId()const;
     virtual void reset();
     virtual void setProtocol(ProtocolType t);
-    static uint16_t crc16Compute(const uint8_t *p, int size, CRC16_Type tp=CRC16_XMODEM);
 public slots:
     virtual void writeBytes(const QByteArray &array) = 0;
 protected:

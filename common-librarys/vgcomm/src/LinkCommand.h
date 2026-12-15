@@ -42,9 +42,7 @@ class VGCOMMSHARED_EXPORT LinkCommand : public QObject
     Q_PROPERTY(bool     connected           READ isConnect                              NOTIFY connectedChanged)
 public:
     enum LinkType {
-#ifndef __ios__
         TypeSerial,     ///< Serial Link
-#endif
         TypeUdp,        ///< UDP Link
         TypeTcp,        ///< TCP Link
 #ifdef QGC_ENABLE_BLUETOOTH

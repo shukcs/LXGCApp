@@ -29,7 +29,7 @@ TCPLink::TCPLink(TCPCommand *config) : LinkInterface(config)
         moveToThread(m_thread);
 
     QObject::connect(this, &TCPLink::sendData, this, [=](const QByteArray &array) {
-        if (!m_tcpConfig || array.size() < 1)
+        if (!m_tcpConfig || array.size() < 1 || !m_socket)
             return;
 
         m_socket->write(array);
@@ -141,6 +141,7 @@ bool TCPLink::_connect(void)
         m_thread->quit();
         m_thread->wait();
     }
+    m_socket = new QTcpSocket();
     QObject::connect(this, &TCPLink::connectSocket, this, &TCPLink::_hardwareConnect, Qt::UniqueConnection);
     m_thread->start(QThread::NormalPriority);
     emit connectSocket(true);
@@ -152,7 +153,6 @@ bool TCPLink::_hardwareConnect()
     if (!m_tcpConfig || !m_tcpConfig->IsValid())
         return false;
 
-    m_socket = new QTcpSocket();
     QObject::connect(m_socket, &QTcpSocket::disconnected, this, [=] {_socketConnected(false); });
     QObject::connect(m_socket, &QTcpSocket::connected, this, [=] {_socketConnected(true); });
     m_socket->connectToHost(m_tcpConfig->address(), m_tcpConfig->port());
@@ -166,8 +166,6 @@ void TCPLink::_socketConnected(bool b)
     {
         if (m_timerId < 1)
             m_timerId = startTimer(10);
-        if (m_socket)
-            m_socket->moveToThread(m_thread);
     }
     else if (m_socket)
     {
@@ -178,11 +176,6 @@ void TCPLink::_socketConnected(bool b)
     emit linkConnected(b);
 }
 
-/**
- * @brief Check if connection is active.
- *
- * @return True if link is connected, false otherwise.
- **/
 bool TCPLink::isConnected() const
 {
     return m_connectState;

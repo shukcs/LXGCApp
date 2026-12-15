@@ -23,6 +23,7 @@
 #include "VGLandManager.h"
 #include "ParamtersModel.h"
 #include "px4_custom_mode.h"
+#include "mavlink.h"
 
 #define MAXHEIGHT 1000
 #define DOUBLELIIM 1000000
@@ -1960,9 +1961,9 @@ void VGPlantInformation::_prcsBattaryStatus(const mavlink_message_t &msg)
 
 void VGPlantInformation::_prcsParamError(const mavlink_message_t &msg)
 {
-    mavlink_param_error_t err;
-    mavlink_msg_param_error_decode(&msg, &err);
-    auto id = QString::fromUtf8(QByteArray(err.param_id, MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN));
+    mavlink_param_error_t errs;
+    mavlink_msg_param_error_decode(&msg, &errs);
+    auto id = QString::fromUtf8(QByteArray(errs.param_id, MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN));
     if (m_directLink)
         m_directLink->removeParamQue(id);
     _removeParamOp(id);

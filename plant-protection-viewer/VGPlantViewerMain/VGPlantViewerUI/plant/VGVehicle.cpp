@@ -91,7 +91,6 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
 {
     if (message.sysid != m_sysID && message.sysid != 0 && message.msgid != MAVLINK_MSG_ID_PARAM_VALUE)
         return;
-
     if (!_containsLink(link))
         _addLink(link);
 
@@ -102,6 +101,7 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
         emit sysAvalibleChanged(isMissionIdle());
     }
     m_tmLastMav = QDateTime::currentMSecsSinceEpoch();
+    emit recvMavlink(this, message);
 
     switch (message.msgid)
     {
@@ -117,22 +117,6 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
         break;
     case MAVLINK_MSG_ID_GLOBAL_POSITION_INT: //经纬度等；
         _handleGlobalPositon(message); break;
-    case MAVLINK_MSG_ID_ATTITUDE://姿态
-    case MAVLINK_MSG_ID_RC_CHANNELS:
-    case MAVLINK_MSG_ID_HOME_POSITION://home點
-    case MAVLINK_MSG_ID_MISSION_CURRENT:
-        emit recvMavlink(this, message); break;
-    case MAVLINK_MSG_ID_STATUSTEXT:
-    case MAVLINK_MSG_ID_SYS_STATUS: //系统状态
-    case MAVLINK_MSG_ID_RAW_IMU:
-    case MAVLINK_MSG_ID_SCALED_IMU2:
-    case MAVLINK_MSG_ID_SCALED_IMU3:
-    case MAVLINK_MSG_ID_XMT_STATUS:
-    case MAVLINK_MSG_ID_FPV_STATUS:
-    case MAVLINK_MSG_ID_COMMAND_INT:
-    case MAVLINK_MSG_ID_COMMAND_LONG:
-    case MAVLINK_MSG_ID_PARAM_ERROR:
-        emit recvMavlink(this, message); return;
     case MAVLINK_MSG_ID_PARAM_VALUE:
         _handleParameter(message); return;
     case MAVLINK_MSG_ID_VFR_HUD://HUD速率等
@@ -467,6 +451,8 @@ void VGVehicle::timerEvent(QTimerEvent *evt)
             _sendMavCommandAgain();
         else if (m_mavParameterQue.size() > 0)
             _prcsParameters();
+        else if (m_idUav.isEmpty())
+            getParametesList();
 
         if (m_countNoGPos < 20)
             ++m_countNoGPos;
@@ -882,7 +868,6 @@ void VGVehicle::_handleBattery(const mavlink_message_t& message)
         mnt->SetPowerPercent(bat_status.battery_remaining);
         return;
     }
-    emit recvMavlink(this, message);
 }
 
 void VGVehicle::_handleLogEntry(const mavlink_message_t& message)
@@ -941,5 +926,4 @@ void VGVehicle::_handleParameter(const mavlink_message_t& message)
             emit vehickeIdChanged(this, m_idUav);
         }
     }
-    emit recvMavlink(this, message);
 }

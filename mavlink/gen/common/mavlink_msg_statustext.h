@@ -8,7 +8,7 @@
 MAVPACKED(
 typedef struct __mavlink_statustext_t {
  uint8_t severity; /*<  Severity of status. Relies on the definitions within RFC-5424.*/
- char text[50]; /*<  Status text message, without null termination character. UTF-8 encoded.*/
+ char text[50]; /*<  Status text message, without null termination character*/
  uint16_t id; /*<  Unique (opaque) identifier for this statustext message.  May be used to reassemble a logical long-statustext message from a sequence of chunks.  A value of zero indicates this is the only chunk in the sequence and the message can be emitted immediately.*/
  uint8_t chunk_seq; /*<  This chunk's sequence number; indexing is from zero.  Any null character in the text field is taken to mean this was the last chunk.*/
 }) mavlink_statustext_t;
@@ -53,7 +53,7 @@ typedef struct __mavlink_statustext_t {
  * @param msg The MAVLink message to compress the data into
  *
  * @param severity  Severity of status. Relies on the definitions within RFC-5424.
- * @param text  Status text message, without null termination character. UTF-8 encoded.
+ * @param text  Status text message, without null termination character
  * @param id  Unique (opaque) identifier for this statustext message.  May be used to reassemble a logical long-statustext message from a sequence of chunks.  A value of zero indicates this is the only chunk in the sequence and the message can be emitted immediately.
  * @param chunk_seq  This chunk's sequence number; indexing is from zero.  Any null character in the text field is taken to mean this was the last chunk.
  * @return length of the message in bytes (excluding serial stream start sign)
@@ -89,7 +89,7 @@ static inline uint16_t mavlink_msg_statustext_pack(uint32_t system_id, uint8_t c
  * @param msg The MAVLink message to compress the data into
  *
  * @param severity  Severity of status. Relies on the definitions within RFC-5424.
- * @param text  Status text message, without null termination character. UTF-8 encoded.
+ * @param text  Status text message, without null termination character
  * @param id  Unique (opaque) identifier for this statustext message.  May be used to reassemble a logical long-statustext message from a sequence of chunks.  A value of zero indicates this is the only chunk in the sequence and the message can be emitted immediately.
  * @param chunk_seq  This chunk's sequence number; indexing is from zero.  Any null character in the text field is taken to mean this was the last chunk.
  * @return length of the message in bytes (excluding serial stream start sign)
@@ -128,7 +128,7 @@ static inline uint16_t mavlink_msg_statustext_pack_status(uint32_t system_id, ui
  * @param chan The MAVLink channel this message will be sent over
  * @param msg The MAVLink message to compress the data into
  * @param severity  Severity of status. Relies on the definitions within RFC-5424.
- * @param text  Status text message, without null termination character. UTF-8 encoded.
+ * @param text  Status text message, without null termination character
  * @param id  Unique (opaque) identifier for this statustext message.  May be used to reassemble a logical long-statustext message from a sequence of chunks.  A value of zero indicates this is the only chunk in the sequence and the message can be emitted immediately.
  * @param chunk_seq  This chunk's sequence number; indexing is from zero.  Any null character in the text field is taken to mean this was the last chunk.
  * @return length of the message in bytes (excluding serial stream start sign)
@@ -203,7 +203,7 @@ static inline uint16_t mavlink_msg_statustext_encode_status(uint32_t system_id, 
  * @param chan MAVLink channel to send the message
  *
  * @param severity  Severity of status. Relies on the definitions within RFC-5424.
- * @param text  Status text message, without null termination character. UTF-8 encoded.
+ * @param text  Status text message, without null termination character
  * @param id  Unique (opaque) identifier for this statustext message.  May be used to reassemble a logical long-statustext message from a sequence of chunks.  A value of zero indicates this is the only chunk in the sequence and the message can be emitted immediately.
  * @param chunk_seq  This chunk's sequence number; indexing is from zero.  Any null character in the text field is taken to mean this was the last chunk.
  */
@@ -288,7 +288,7 @@ static inline uint8_t mavlink_msg_statustext_get_severity(const mavlink_message_
 /**
  * @brief Get field text from statustext message
  *
- * @return  Status text message, without null termination character. UTF-8 encoded.
+ * @return  Status text message, without null termination character
  */
 static inline uint16_t mavlink_msg_statustext_get_text(const mavlink_message_t* msg, char *text)
 {

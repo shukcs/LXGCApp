@@ -18,6 +18,7 @@
         <file alias="LogPage.qml">res/qml/LogPage.qml</file>
         <file alias="main.qml">res/qml/main.qml</file>
         <file alias="OperationPage.qml">res/qml/OperationPage.qml</file>
+        <file alias="OisFD.qml">res/qml/OisFD.qml</file>
         <file alias="ParameterView.qml">res/qml/ParameterView.qml</file>
         <file alias="ParameterEdit.qml">res/qml/ParameterEdit.qml</file>
         <file alias="QXWZSetting.qml">res/qml/QXWZSetting.qml</file>
@@ -137,6 +138,7 @@
         <file alias="end.png">res/image/end.png</file>
         <file alias="forbidden.png">res/image/forbidden.png</file>
         <file alias="errRange.png">res/image/errRange.png</file>
+        <file alias="fd02.png">res/image/fd02.png</file>
         <file alias="gps.png">res/image/gps.png</file>
         <file alias="height.png">res/image/height.png</file>
         <file alias="height2.png">res/image/height2.png</file>

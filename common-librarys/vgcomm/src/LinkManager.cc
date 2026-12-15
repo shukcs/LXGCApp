@@ -164,7 +164,7 @@ void LinkManager::_readSerialConfig()
     }
 }
 
-void LinkManager::_updateAutoSerialLinks(QStringList &currentPorts)
+void LinkManager::_updateSerialLinks(QStringList &currentPorts)
 {
     for (const SerialPortInfo portInfo : SerialPortInfo::availablePorts())
     {
@@ -281,9 +281,9 @@ void LinkManager::_addCmd(LinkCommand *cmd, bool bAutoSerials)
             m_linkCmds.removeAll((LinkCommand*)obj);
         });
     }
-    else if (bAutoSerials && !m_autolinkCmds.contains((SerialCommand*)cmd))
+    else if (bAutoSerials && !m_serialCmds.contains((SerialCommand*)cmd))
     {
-        m_autolinkCmds.append((SerialCommand*)cmd);
+        m_serialCmds.append((SerialCommand*)cmd);
     }
 }
 
@@ -294,7 +294,7 @@ void LinkManager::DeleteLink(LinkInterface *link)
     if (!cmd || sDefualtCmd.contains(cmd->type()))
         return;
 
-    if (m_linkCmds.removeAll(cmd) + m_autolinkCmds.removeAll((SerialCommand*)cmd) < 1)
+    if (m_linkCmds.removeAll(cmd) + m_serialCmds.removeAll((SerialCommand*)cmd) < 1)
         return;
 
     m_mavlinkChannelsUsedBitMask &= ~(1 << link->getMavlinkChannel());
@@ -346,21 +346,21 @@ void LinkManager::onCommandDeleted(LinkInterface *link)
 
     m_mavlinkChannelsUsedBitMask &= ~(1 << link->getMavlinkChannel());
     m_linkCmds.removeAll(cmd);
-    if (m_autolinkCmds.contains((SerialCommand*)cmd))
-        m_autolinkCmds.removeAll((SerialCommand*)cmd);
+    if (m_serialCmds.contains((SerialCommand*)cmd))
+        m_serialCmds.removeAll((SerialCommand*)cmd);
 }
 
 void LinkManager::onLinkDistroied()
 {
     auto s = (SerialCommand*)sender();
-    m_autolinkCmds.removeAll(s);
+    m_serialCmds.removeAll(s);
 }
 
 #ifndef __ios__
 SerialCommand* LinkManager::_autoconnectCommandOfName(const QString& portName)
 {
     QString searchPort = portName.trimmed();
-    for (SerialCommand *cmd: m_autolinkCmds)
+    for (SerialCommand *cmd: m_serialCmds)
     {
         if (cmd && cmd->getName() == searchPort)
         {
@@ -378,10 +378,10 @@ void LinkManager::_updateAutoConnectLinks(void)
 #ifndef __ios__
     QStringList currentPorts;
     if (m_bCheckPx4)
-        _updateAutoSerialLinks(currentPorts);
+        _updateSerialLinks(currentPorts);
 
     _checkBleLink();
-    for (SerialCommand *linkCmd : m_autolinkCmds)
+    for (SerialCommand *linkCmd : m_serialCmds)
     {
         if (!linkCmd)
             continue;
@@ -442,7 +442,7 @@ bool LinkManager::containsLink(LinkInterface *link)const
         if (itr->link() == link)
             return true;
     }
-    for (LinkCommand *itr : m_autolinkCmds)
+    for (LinkCommand *itr : m_serialCmds)
     {
         if (itr->link() == link)
             return true;
@@ -462,10 +462,9 @@ QStringList LinkManager::serialBaudRates(void)
 
 LinkCommand *LinkManager::createLinkCmd(int tp)
 {
-#ifndef __ios__
     if(tp == LinkCommand::TypeSerial)
         _updateSerialPorts();
-#endif
+
     return LinkCommand::createSettings(tp, this);
 }
 
@@ -488,7 +487,7 @@ void LinkManager::setBautSerial(const QString &name, int baut)
 {
     if (name.isEmpty() || baut < 1)
         return;
-    for (auto itr : m_autolinkCmds)
+    for (auto itr : m_serialCmds)
     {
         if (itr && SerialCommand::cleanPortDisplayname(itr->getName())==name)
         {
@@ -566,7 +565,7 @@ bool LinkManager::isAutoconnectLink(LinkCommand *cmd)const
     if (!cmd || cmd->type() != LinkCommand::TypeSerial)
         return false;
 
-    return m_autolinkCmds.contains((SerialCommand*)cmd);
+    return m_serialCmds.contains((SerialCommand*)cmd);
 }
 
 MAVLinkProtocol * LinkManager::getMavlinkProtocol() const

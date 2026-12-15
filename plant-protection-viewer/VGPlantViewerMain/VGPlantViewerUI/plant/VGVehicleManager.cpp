@@ -35,7 +35,7 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     bool bVehivle = vehicleType != MAVTYPESURVEY;
     // Mark link as active
     link->SetActive(true);
-    if (auto v = getVehicleByLink(link))
+    if (auto v = getVehicleById(vehicleId, vehicleFirmwareType))
     {
         if (bVehivle)
             setActiveVehicle(v);

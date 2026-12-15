@@ -1,51 +1,10 @@
-#include "LinkInterface.h"
+ï»¿#include "LinkInterface.h"
 #include "LinkCommand.h"
 #include <QDateTime>
 #include <QDebug>
 
-//----------------------------------------------------------------------
-// FD02(EB 90)Ö¡Ğ£ÑéËã·¨ºòÑ¡
-//   Ä¿µÄ: Ò»´ÎĞÔ°Ñ³£¼û CRC16 È«ÊÔÒ»±é, ÃüÖĞÊ±´òÈÕÖ¾, ±ãÓÚÈ·ÈÏÊµ¼ÊËã·¨¡£
-//   ²ÎÊıÀ´×Ô CRC Ä¿Â¼(reveng): poly ÎªÕı³£ĞÎÊ½, refin=true µÄËã·¨ refout Ò²Îª
-//   true, ËùÒÔÕâÀï²»ĞèÒªÔÙ×öÊä³ö·´Éä; xorout Ö±½ÓÒì»òµ½½á¹ûÉÏ¡£
-//----------------------------------------------------------------------
-struct Crc16Spec
-{
-    quint16     poly;
-    quint16     init;
-    bool        refin;
-    quint16     xorout;
-};
-
-static const QVector<Crc16Spec> kCrc16Specs = {
-    ///¶àÏîÊ½   ³õÖµ    ·´Éä  ½á¹ûÒì»ò
-    {  0x8005, 0xFFFF, true,  0x0000 },  // Ô­ÊµÏÖ
-    {  0x8005, 0x0000, true,  0x0000 },
-    {  0x8005, 0xFFFF, true,  0xFFFF },
-    {  0x8005, 0x0000, true,  0xFFFF },
-    {  0x1021, 0xFFFF, false, 0x0000 },  // = qChecksum Iso3309
-    {  0x1021, 0x0000, false, 0x0000 },  // = qChecksum ItuV41
-    {  0x1021, 0x1D0F, false, 0x0000 },
-    {  0x1021, 0xFFFF, false, 0xFFFF },
-    {  0x1021, 0xFFFF, true,  0xFFFF },
-    {  0x1021, 0x0000, true,  0x0000 },
-    {  0x3D65, 0x0000, true,  0xFFFF },
-    {  0x8BB7, 0x0000, false, 0x0000 },
-};
-
-static quint16 reflect16(quint16 v)
-{
-    quint16 r = 0;
-    for (int i = 0; i < 16; ++i)
-    {
-        if (v & 1)
-            r |= (quint16)(1 << (15 - i));
-        v >>= 1;
-    }
-    return r;
-}
 /*////////////////////////////////////////////////////////////////////////////////
-LinkInterface
+* LinkInterface
 */////////////////////////////////////////////////////////////////////////////////
 LinkInterface::LinkInterface(LinkCommand *cmd) :
 QObject(cmd), m_bDecodedMavlink(false)
@@ -109,33 +68,6 @@ void LinkInterface::reset()
 void LinkInterface::setProtocol(ProtocolType t)
 {
     m_protocol = t;
-}
-
-uint16_t LinkInterface::crc16Compute(const uint8_t *p, int size, LinkInterface::CRC16_Type type)
-{
-    if (type<0 && type>LinkInterface::CRC16_T10_DIF)
-        return 0;
-    auto &spec = kCrc16Specs[type];
-    quint16 crc = spec.init;
-    const quint16 rpoly = reflect16(spec.poly);
-
-    for (int i = 0; i < size; ++i)
-    {
-        if (spec.refin)
-        {
-            crc ^= p[i];
-            for (int b = 0; b < 8; ++b)
-                crc = (crc & 1) ? (quint16)((crc >> 1) ^ rpoly) : (quint16)(crc >> 1);
-        }
-        else
-        {
-            crc ^= (quint16)(p[i] << 8);
-            for (int b = 0; b < 8; ++b)
-                crc = (crc & 0x8000) ? (quint16)((crc << 1) ^ spec.poly) : (quint16)(crc << 1);
-        }
-    }
-
-    return (quint16)(crc ^ spec.xorout);
 }
 
 LinkInterface::ProtocolType LinkInterface::getProtocol() const
