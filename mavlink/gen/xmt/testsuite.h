@@ -37,13 +37,17 @@ static void mavlink_test_fpv_status(uint8_t system_id, uint8_t component_id, mav
         uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
         uint16_t i;
     mavlink_fpv_status_t packet_in = {
-        963497464,963497672,963497880,963498088,963498296,963498504,18483,18587,18691,18795,18899,19003,19107,19211,19315,19419,19523,19627,19731,19835,19939,20043,20147,20251,20355,20459,20563,20667,20771,20875
+        963497464,963497672,963497880,963498088,963498296,963498504,963498712,963498920,963499128,963499336,19315,19419,19523,19627,19731,19835,19939,20043,20147,20251,20355,20459,20563,20667,20771,20875,20979,21083,21187,21291,21395,21499,21603,21707
     };
     mavlink_fpv_status_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
         packet1.time_boot_ms = packet_in.time_boot_ms;
         packet1.lon = packet_in.lon;
         packet1.lat = packet_in.lat;
+        packet1.q1 = packet_in.q1;
+        packet1.q2 = packet_in.q2;
+        packet1.q3 = packet_in.q3;
+        packet1.q4 = packet_in.q4;
         packet1.target_dis = packet_in.target_dis;
         packet1.sys_stat = packet_in.sys_stat;
         packet1.sys_data = packet_in.sys_data;
@@ -85,12 +89,12 @@ static void mavlink_test_fpv_status(uint8_t system_id, uint8_t component_id, mav
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_fpv_status_pack(system_id, component_id, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
+    mavlink_msg_fpv_status_pack(system_id, component_id, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.q1 , packet1.q2 , packet1.q3 , packet1.q4 , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
     mavlink_msg_fpv_status_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_fpv_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
+    mavlink_msg_fpv_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.q1 , packet1.q2 , packet1.q3 , packet1.q4 , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
     mavlink_msg_fpv_status_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -103,7 +107,7 @@ static void mavlink_test_fpv_status(uint8_t system_id, uint8_t component_id, mav
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_fpv_status_send(MAVLINK_COMM_1 , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
+    mavlink_msg_fpv_status_send(MAVLINK_COMM_1 , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.q1 , packet1.q2 , packet1.q3 , packet1.q4 , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
     mavlink_msg_fpv_status_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -254,26 +258,30 @@ static void mavlink_test_xmt_status(uint8_t system_id, uint8_t component_id, mav
         uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
         uint16_t i;
     mavlink_xmt_status_t packet_in = {
-        963497464,963497672,963497880,963498088,963498296,963498504,18483,18587,18691,18795,18899,19003,19107,19211,19315,19419,19523,19627,19731,19835,19939,20043,20147,20251,20355,20459,20563,20667,20771,20875
+        963497464,963497672,963497880,963498088,963498296,963498504,963498712,963498920,963499128,963499336,19315,19419,19523,19627,19731,19835,19939,20043,20147,20251,20355,20459,20563,20667,20771,20875,20979,21083,21187,21291,21395,21499,21603,21707
     };
     mavlink_xmt_status_t packet1, packet2;
         memset(&packet1, 0, sizeof(packet1));
         packet1.time_boot_ms = packet_in.time_boot_ms;
-        packet1.lat = packet_in.lat;
         packet1.lon = packet_in.lon;
+        packet1.lat = packet_in.lat;
+        packet1.q1 = packet_in.q1;
+        packet1.q2 = packet_in.q2;
+        packet1.q3 = packet_in.q3;
+        packet1.q4 = packet_in.q4;
         packet1.target_dis = packet_in.target_dis;
         packet1.sys_stat = packet_in.sys_stat;
         packet1.sys_data = packet_in.sys_data;
-        packet1.atitude = packet_in.atitude;
+        packet1.altitude = packet_in.altitude;
         packet1.speed_N = packet_in.speed_N;
         packet1.speed_E = packet_in.speed_E;
         packet1.speed_G = packet_in.speed_G;
         packet1.roll = packet_in.roll;
         packet1.pitch = packet_in.pitch;
         packet1.yaw = packet_in.yaw;
-        packet1.acc_N = packet_in.acc_N;
-        packet1.acc_E = packet_in.acc_E;
-        packet1.acc_G = packet_in.acc_G;
+        packet1.acc_X = packet_in.acc_X;
+        packet1.acc_Y = packet_in.acc_Y;
+        packet1.acc_Z = packet_in.acc_Z;
         packet1.angu_vel_X = packet_in.angu_vel_X;
         packet1.angu_vel_Y = packet_in.angu_vel_Y;
         packet1.angu_vel_Z = packet_in.angu_vel_Z;
@@ -302,12 +310,12 @@ static void mavlink_test_xmt_status(uint8_t system_id, uint8_t component_id, mav
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_xmt_status_pack(system_id, component_id, &msg , packet1.time_boot_ms , packet1.lat , packet1.lon , packet1.atitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.acc_N , packet1.acc_E , packet1.acc_G , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
+    mavlink_msg_xmt_status_pack(system_id, component_id, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.q1 , packet1.q2 , packet1.q3 , packet1.q4 , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
     mavlink_msg_xmt_status_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_xmt_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.time_boot_ms , packet1.lat , packet1.lon , packet1.atitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.acc_N , packet1.acc_E , packet1.acc_G , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
+    mavlink_msg_xmt_status_pack_chan(system_id, component_id, MAVLINK_COMM_0, &msg , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.q1 , packet1.q2 , packet1.q3 , packet1.q4 , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
     mavlink_msg_xmt_status_decode(&msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 
@@ -320,7 +328,7 @@ static void mavlink_test_xmt_status(uint8_t system_id, uint8_t component_id, mav
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
         
         memset(&packet2, 0, sizeof(packet2));
-    mavlink_msg_xmt_status_send(MAVLINK_COMM_1 , packet1.time_boot_ms , packet1.lat , packet1.lon , packet1.atitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.acc_N , packet1.acc_E , packet1.acc_G , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
+    mavlink_msg_xmt_status_send(MAVLINK_COMM_1 , packet1.time_boot_ms , packet1.lon , packet1.lat , packet1.altitude , packet1.speed_N , packet1.speed_E , packet1.speed_G , packet1.roll , packet1.pitch , packet1.yaw , packet1.q1 , packet1.q2 , packet1.q3 , packet1.q4 , packet1.acc_X , packet1.acc_Y , packet1.acc_Z , packet1.angu_vel_X , packet1.angu_vel_Y , packet1.angu_vel_Z , packet1.ctrl_rudder_1 , packet1.ctrl_rudder_2 , packet1.ctrl_rudder_3 , packet1.ctrl_rudder_4 , packet1.fdbk_rudder_1 , packet1.fdbk_rudder_2 , packet1.fdbk_rudder_3 , packet1.fdbk_rudder_4 , packet1.attack_angu , packet1.side_slip_angu , packet1.throttle , packet1.target_dis , packet1.sys_stat , packet1.sys_data );
     mavlink_msg_xmt_status_decode(last_msg, &packet2);
         MAVLINK_ASSERT(memcmp(&packet1, &packet2, sizeof(packet1)) == 0);
 

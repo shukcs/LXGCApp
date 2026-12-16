@@ -68,6 +68,7 @@ list(APPEND VG_SOURCES
     ${_ui}/land/VGWayPointPlan.cpp
     ${_ui}/land/VGEdgeTip.cpp
     ${_ui}/plant/VGPlantInformation.cpp
+    ${_ui}/plant/PlantStat.cpp
     ${_ui}/plant/VGPlantManager.cpp
     ${_ui}/plant/VGVehicleMission.cpp
     ${_ui}/plant/VGMissionHistory.cpp
@@ -109,6 +110,7 @@ list(APPEND VG_HEADERS
     ${_ui}/land/VGMissionPlan.h
     ${_ui}/land/VGLandBoundary.h
     ${_ui}/land/VGLandInformation.h
+    ${_ui}/plant/PlantStat.h
     ${_ui}/land/VGSelectEdge.h
     ${_ui}/land/VGWayPointPlan.h
     ${_ui}/land/VGEdgeTip.h

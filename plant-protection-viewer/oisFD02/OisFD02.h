@@ -18,6 +18,15 @@ class OisFD02 : public QObject
     Q_PROPERTY(double latitude READ  GeLatitude   NOTIFY latitudeChanged)
     Q_PROPERTY(double longitude READ GetLongitude NOTIFY longitudeChanged)
     Q_PROPERTY(double altitude READ  GetAltitude  NOTIFY altitudeChanged)
+    Q_PROPERTY(float velN   READ GetVelocityNorth   NOTIFY velNChanged)
+    Q_PROPERTY(float velE   READ GetVelocityEast    NOTIFY velEChanged)
+    Q_PROPERTY(float velG   READ GetVelocityGround  NOTIFY velGChanged)
+    Q_PROPERTY(float roll   READ GetRoll    NOTIFY rollChanged)
+    Q_PROPERTY(float pitch  READ GetPitch   NOTIFY pitchChanged)
+    Q_PROPERTY(float yaw    READ GetYaw     NOTIFY yawChanged)
+    //Q_PROPERTY(float accX   READ GetAccelerateX    NOTIFY accXChanged)
+    //Q_PROPERTY(float accY   READ GetAccelerateY    NOTIFY accYChanged)
+    //Q_PROPERTY(float accZ   READ GetAccelerateZ    NOTIFY accZChanged)
 public:
     explicit OisFD02(LinkManager* linkMgr);
     bool IsConnect()const;
@@ -33,11 +42,27 @@ protected:
     bool IsShowDetail()const;
     void SetShowDetail(bool);
     double GeLatitude()  const;
-    void SetLatitude(double f);
     double GetLongitude()const;
-    void SetLongitude(double f);
     double GetAltitude() const;
-    void SetAltitude(double f);
+    float GetVelocityNorth()const;
+    float GetVelocityEast()const;
+    float GetVelocityGround()const;
+    float GetRoll()const;
+    float GetPitch()const;
+    float GetYaw()const;
+    //float GetAccelerateX()const;
+    //float GetAccelerateY()const;
+    //float GetAccelerateZ()const;
+
+    void SetLatitude(int32_t v);
+    void SetLongitude(int32_t v);
+    void SetAltitude(float v);
+    void setVelocityNorth(int16_t f);
+    void setVelocityEast(int16_t f);
+    void setVelocityGround(int16_t f);
+    void setRoll(int16_t f);
+    void setPitch(int16_t f);
+    void setYaw(int16_t f);
 signals:
     void detailChanged(bool b);
     void connectChanged(bool b);
@@ -49,14 +74,32 @@ signals:
     void latitudeChanged();
     void longitudeChanged();
     void altitudeChanged();
+    void velNChanged();
+    void velEChanged();
+    void velGChanged();
+    void rollChanged();
+    void pitchChanged();
+    void yawChanged();
+    //void accXChanged();
+    //void accYChanged();
+    //void accZChanged();
 protected:
     LinkManager*            m_linkMgr;
     int                     m_idTimer;
     int                     m_nNoDataCont;
     int                     m_tmLst = 0;
-    double                  m_lat;
-    double                  m_lon;
-    double                  m_alt;
+    int32_t                 m_lat;
+    int32_t                 m_lon;
+    float                   m_alt;
+    int16_t                 m_velN;
+    int16_t                 m_velE;
+    int16_t                 m_velG;
+    int16_t                 m_roll;
+    int16_t                 m_pitch;
+    int16_t                 m_yaw;
+    float                   m_accX;
+    float                   m_accY;
+    float                   m_accZ;
     uint8_t                 m_workStat=0;
     bool                    m_bDetail = true;
 };

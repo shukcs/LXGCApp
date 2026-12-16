@@ -182,7 +182,10 @@ void LinkManager::_updateSerialLinks(QStringList &currentPorts)
             if (auto c = _autoconnectCommandOfName(portInfo.systemLocation()))
             {
                 if (c->isDisconnect())
+                {
                     c->connectLink();
+                    _addLink(c->link(), true);
+                }
                 continue;
             }
 

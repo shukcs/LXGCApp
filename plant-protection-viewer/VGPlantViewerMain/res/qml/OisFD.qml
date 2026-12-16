@@ -9,34 +9,31 @@ Rectangle {
     visible:    oisFD02.connect
     radius:     4
     //color:      "#7fffffff"
-    width: 36 + (grid.visible ? grid.width+5 : 0)
-    height: (grid.visible ? grid.height : 32) + 4
+    width: 37 + (grid.visible ? grid.width+5 : 0)
+    height: (grid.visible ? grid.height : 33) + 4
 
     function setDetail(b) {
         grid.visible = b
         imgDetail.visible = !b
         imgMin.visible = b
+        oisFD02.detail = b
     }
     Component.onCompleted: {
         setDetail(oisFD02.detail)
     }
 
-    VGImage {
+    VGToolButton {
         id: imgDetail
-        anchors {top:parent.top; topMargin: 2; right: parent.right; rightMargin: 2}
-        width:     32
-        height:    width
+        anchors {top:parent.top; topMargin: 2; right: parent.right; rightMargin: 1}
         iconName: "fd02"
-        onImgClicked: setDetail(true)
+        onBtnClicked: setDetail(true)
     }
-    VGImage {
+    VGToolButton {
         id:        imgMin
-        anchors {top:parent.top; topMargin: 2; right: parent.right; rightMargin: 2}
-        width:     32
-        height:    width
+        anchors {top:parent.top; topMargin: 2; right: parent.right; rightMargin: 1}
         iconName: "fold"
         rotation: 180
-        onImgClicked: setDetail(false)
+        onBtnClicked: setDetail(false)
     }
     Grid {
         id: grid
@@ -64,8 +61,9 @@ Rectangle {
            font:                   vgMainPage.font()
            height:                 vgMainPage.fontHeight(font)
         }
+
         Text {
-           text:                   qsTr("Latitude")
+           text:                   qsTr("Latitude:")
            font:                   vgMainPage.font()
            height:                 vgMainPage.fontHeight(font)
         }
@@ -75,12 +73,82 @@ Rectangle {
            height:                 vgMainPage.fontHeight(font)
         }
         Text {
-           text:                   qsTr("Longitude")
+           text:                   qsTr("Longitude:")
            font:                   vgMainPage.font()
            height:                 vgMainPage.fontHeight(font)
         }
         Text {
            text:                   oisFD02.longitude.toFixed(7)
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("Altitude:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   oisFD02.altitude.toFixed(4)
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("Roll:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   oisFD02.roll.toFixed(2)
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("Pitch:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   oisFD02.pitch.toFixed(2)
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("Yaw:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   oisFD02.yaw.toFixed(2)
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("North speed:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   oisFD02.velN.toFixed(2)
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("East speed:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   oisFD02.velE.toFixed(2)
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   qsTr("Ground speed:")
+           font:                   vgMainPage.font()
+           height:                 vgMainPage.fontHeight(font)
+        }
+        Text {
+           text:                   oisFD02.velG.toFixed(2)
            font:                   vgMainPage.font()
            height:                 vgMainPage.fontHeight(font)
         }

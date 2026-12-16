@@ -22,9 +22,6 @@
     <ClCompile Include="D:\work\LXGCApp\plant-protection-viewer\base\APMCompassCal.cpp">
       <Filter>base</Filter>
     </ClCompile>
-    <ClCompile Include="D:\work\LXGCApp\plant-protection-viewer\base\JQChecksum.cpp">
-      <Filter>base</Filter>
-    </ClCompile>
     <ClCompile Include="D:\work\LXGCApp\plant-protection-viewer\base\logHelper.cpp">
       <Filter>base</Filter>
     </ClCompile>
@@ -190,15 +187,18 @@
     <ClCompile Include="D:\work\LXGCApp\plant-protection-viewer\VGPlantViewerMain\VGPlantViewerUI\plant\ParamtersModel.cc">
       <Filter>src\VGPlantViewerUI\plant</Filter>
     </ClCompile>
+    <ClCompile Include="D:\work\LXGCApp\plant-protection-viewer\oisFD02\OisFD02.cpp">
+      <Filter>oisFD02</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\work\LXGCApp\plant-protection-viewer\base\SensorsMgr.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="D:\work\LXGCApp\plant-protection-viewer\base\AcceleratMeterCal.h">
       <Filter>base</Filter>
     </ClInclude>
     <ClInclude Include="D:\work\LXGCApp\plant-protection-viewer\base\APMCompassCal.h">
-      <Filter>base</Filter>
-    </ClInclude>
-    <ClInclude Include="D:\work\LXGCApp\plant-protection-viewer\base\JQChecksum.h">
       <Filter>base</Filter>
     </ClInclude>
     <ClInclude Include="D:\work\LXGCApp\plant-protection-viewer\base\logHelper.h">
@@ -366,6 +366,12 @@
     <ClInclude Include="D:\work\LXGCApp\plant-protection-viewer\VGPlantViewerMain\VGPlantViewerUI\plant\VGBlock.h">
       <Filter>src\VGPlantViewerUI\plant</Filter>
     </ClInclude>
+    <ClInclude Include="D:\work\LXGCApp\plant-protection-viewer\base\SensorsMgr.h">
+      <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\work\LXGCApp\plant-protection-viewer\oisFD02\OisFD02.h">
+      <Filter>oisFD02</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="D:\work\build-LxGCAppCmake\CMakeFiles\49e10905e6ca27ac1b9acc05d42bea2a\qrc_VGPlantViewer.cpp.rule">
@@ -417,6 +423,9 @@
     </Filter>
     <Filter Include="gen">
       <UniqueIdentifier>{5BC80D7C-107F-3252-B567-5097249D0B54}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="oisFD02">
+      <UniqueIdentifier>{90363915-921d-4058-a9bc-e0361c9f333a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

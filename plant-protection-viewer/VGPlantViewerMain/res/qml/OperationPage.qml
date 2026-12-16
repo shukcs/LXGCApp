@@ -674,7 +674,7 @@ Page {
             Text {
                 id: txtPri
                 anchors {left: parent.left; leftMargin: 5; verticalCenter: parent.verticalCenter}
-                text: qsTr("Precision:") + (plantManager.currentPlant?plantManager.currentPlant.precision.toFixed(2):"N/A")//"航向精度:"
+                text: qsTr("Precision:") + (plantManager.currentPlant?plantManager.currentPlant.moreStat.precision.toFixed(2):"N/A")//"航向精度:"
             }
             VGImage {
                 anchors             {right: parent.right; rightMargin: 15; verticalCenter: parent.verticalCenter}
@@ -728,7 +728,7 @@ Page {
                         bMosEnable: false
                     }
                     VGImage{
-                        visible: !object.wlcLose && object.status===VGPlantInformation.Connected
+                        visible: !object.moreStat.wlcLose && object.status===VGPlantInformation.Connected
                         anchors {left: imgPlant.left;leftMargin: -3; bottom: imgPlant.bottom; bottomMargin: -3}
                         height: 16
                         width: height
@@ -755,7 +755,7 @@ Page {
                             width:  implicitWidth<colC.width ? colC.width : implicitWidth
                             text: qsTr("Correct")
                             colText: "#47ffff"
-                            onCheckedChanged: object.correct = checked
+                            onCheckedChanged: object.moreStat.correct = checked
                         }
                         Text{
                             id:     mastor
@@ -774,7 +774,7 @@ Page {
                             text:   object.planeId.length>0?object.planeId:qsTr("00000000")
                         }
                     }
-                    Component.onCompleted: idCB.checked = object.correct
+                    Component.onCompleted: idCB.checked = object.moreStat.correct
                 }
             }
         }

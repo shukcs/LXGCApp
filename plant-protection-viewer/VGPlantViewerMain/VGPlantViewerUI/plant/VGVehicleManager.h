@@ -61,7 +61,6 @@ private slots:
 private:
     QList<VGVehicle*>   _vehicles;
     VGVehicle*          _activeVehicle;                     ///< Currently active vehicle
-    bool                _activeVehicleAvailable;            ///< true: An active vehicle is available
     VGVehicle*          _vehicleBeingSetActive;         ///< Vehicle being set active in queued phases
 
     QTimer              _vgsHeartbeatTimer;             ///< Timer to emit heartbeats

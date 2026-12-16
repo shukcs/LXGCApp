@@ -35,37 +35,37 @@ Rectangle{
         VGParamView{
             width:      paramMed.width
             iconName:   "speed"
-            strText:    plantManager.connected ? curPlant.horSpeed.toFixed(2):"N/A"
+            strText:    plantManager.connected ? curPlant.moreStat.horSpeed.toFixed(2):"N/A"
         }
         VGParamView{
             width:      paramMed.width
             iconName:   "power"
-            strText:    plantManager.connected ? curPlant.voltage.toFixed(1):"N/A"
+            strText:    plantManager.connected ? curPlant.moreStat.valt.toFixed(1):"N/A"
         }
         VGParamView{
             width:      paramMed.width
             iconName:   "satellite"
-            strText:    plantManager.connected ? curPlant.satlateNumb : "N/A"
+            strText:    plantManager.connected ? curPlant.moreStat.satlateNumb : "N/A"
         }
         VGParamView{
             width:      paramMed.width
             iconName:   "gps"
-            strText:     curPlant ? curPlant.posTip :"N/A"
+            strText:     curPlant ? curPlant.moreStat.posTip :"N/A"
         }
         VGParamView{
             width:      paramMed.width
             iconName:   "compass"
-            strText:    plantManager.connected ? curPlant.compass.toFixed(1)+qsTr("degree"):"N/A"
+            strText:    plantManager.connected ? curPlant.moreStat.compass.toFixed(1)+qsTr("degree"):"N/A"
         }
         VGParamView{
             width:      paramMed.width
             iconName:   "roll"
-            strText:    plantManager.connected ? curPlant.roll.toFixed(1)+qsTr("degree"):"N/A"
+            strText:    plantManager.connected ? curPlant.moreStat.roll.toFixed(1)+qsTr("degree"):"N/A"
         }
         VGParamView{
             width:      paramMed.width
             iconName:   "pitch"
-            strText:    plantManager.connected ? curPlant.pitch.toFixed(1)+qsTr("degree"):"N/A"//"°"
+            strText:    plantManager.connected ? curPlant.moreStat.pitch.toFixed(1)+qsTr("degree"):"N/A"//"°"
         }
     }
     Grid {

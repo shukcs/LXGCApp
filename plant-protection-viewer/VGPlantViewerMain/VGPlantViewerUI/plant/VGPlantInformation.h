@@ -20,6 +20,7 @@ class VGSupportPolyline;
 class VGBlock;
 class ParamtersModel;
 class QAbstractItemModel;
+class PlantStat;
 class VGPlantInformation : public MapAbstractItem
 {
     Q_OBJECT
@@ -30,31 +31,20 @@ class VGPlantInformation : public MapAbstractItem
     Q_PROPERTY(QString flightMode READ GetFlightMode WRITE SetFlightMode NOTIFY flightModeChanged)
     Q_PROPERTY(bool arm READ IsSetArm WRITE SetArm NOTIFY armChanged)
     Q_PROPERTY(QString planeId READ planeId NOTIFY planeIdChanged)
-    Q_PROPERTY(float voltage READ GetVoltage NOTIFY voltageChanged)
     Q_PROPERTY(PlantStatus status READ GetStatus NOTIFY statusChanged)
     Q_PROPERTY(bool binded READ IsBinded NOTIFY bindedChanged)
     Q_PROPERTY(QString master READ master  NOTIFY masterChanged)
-    Q_PROPERTY(QString posTip READ GetPosTip NOTIFY posTipChanged)
     Q_PROPERTY(bool landed READ IsLanded NOTIFY landedChanged)
+    Q_PROPERTY(PlantStat* moreStat READ moreStat CONSTANT)
 
-    Q_PROPERTY(bool correct READ IsCorrect WRITE SetCorrect NOTIFY correctChanged)
-    Q_PROPERTY(double compass READ GetCompassAngle  NOTIFY compassAngleChanged)
-    Q_PROPERTY(double roll READ GetRollAngle  NOTIFY rollAngleChanged)
-    Q_PROPERTY(double pitch READ GetPitchAngle  NOTIFY pitchAngleChanged)
-    Q_PROPERTY(double horSpeed READ GetSpeedHor NOTIFY horSpeedChanged)
-    Q_PROPERTY(double powPercent READ GetPowerPercent NOTIFY powPercentChanged)
     Q_PROPERTY(double medSpeed READ GetMedicineSpeed NOTIFY medSpeedChanged)
     Q_PROPERTY(double medVol READ GetMedicineVol NOTIFY medVolChanged)
-    Q_PROPERTY(double precision READ GetPrecision NOTIFY precisionChanged)
     Q_PROPERTY(QGeoCoordinate coordinate READ lastCoordinate NOTIFY coordinateChanged)
     Q_PROPERTY(double lat READ GetLat NOTIFY coordinateChanged)
     Q_PROPERTY(double lon READ GetLon NOTIFY coordinateChanged)
     Q_PROPERTY(double heigth READ GetHeigth NOTIFY heigthChanged)
-    Q_PROPERTY(int satlateNumb READ GetSatlateNumb NOTIFY satlateNumbChanged)
     Q_PROPERTY(bool monitor READ IsMonitor NOTIFY monitorChanged)
     Q_PROPERTY(bool missionValible READ IsMissionValible NOTIFY missionValibleChanged)
-    Q_PROPERTY(bool wlcLose READ IsWlcLose NOTIFY wlcLoseChanged)
-    Q_PROPERTY(bool restrain READ IsRestrain NOTIFY restrainChanged)
     Q_PROPERTY(QString qxacc READ GetQXAcc NOTIFY qxaccChanged)
     Q_PROPERTY(QString qxpswd READ GetQXPswd NOTIFY qxpswdChanged)
     Q_PROPERTY(QString appkey READ GetAppkey NOTIFY appkeyChanged)
@@ -143,26 +133,10 @@ public:
     double GetHeigth();
     void SetRelativeAltitude(double f);
     void SetAltitude(double f);
-    int GetSatlateNumb()const;
-    void SetSatlateNumb(int n);
-    double GetSpeedHor()const;
-    void SetSpeedHor(double f);
-    double GetSpeedVer()const;
-    void SetSpeedVer(double f);
-    double GetCompassAngle()const;
-    void SetCompassAngle(double f);
-    double GetRollAngle()const;
-    void SetRollAngle(double f);
-    double GetPitchAngle()const;
-    void SetPitchAngle(double f);
-    double GetPowerPercent()const;
-    void SetPowerPercent(double f, bool alarm = false);
     double GetMedicineSpeed()const;
     void SetMedicineSpeed(double f);
     double GetMedicineVol()const;
     void SetMedicineVol(double f);
-    double GetPrecision()const;
-    void SetPrecision(double f);
     void SetMonitor(bool b, bool bCur=false);
     void CheckConnect(qint64 curMs);
     void syncPlanFlight(VGVehicleMission *vm);
@@ -175,7 +149,6 @@ public:
     void SetFlightMode(const QString &mod);
     void SetMissionValible(bool b, int tp=0);
     void SetCurrentExecuteItem(int idx);
-    void SetFixType(unsigned char fixType);
     void LoadFromVehicle();
     void TestPump();
 	void TestMotor(int idx, int ms, int speedd, int count);
@@ -194,12 +167,8 @@ public:
     QVariant GetParamValue(const QString &key);
     bool IsImitateGround();
     bool IsSpsPermission();
-    void SetVoltage(uint16_t mv);
-    float GetVoltage()const;
     void SendSupport(bool bEnter, VGCoordinate *spt);
     void SetSysStatus(uint8_t st);
-    bool IsWlcLose()const;
-    void SetWlcLose(bool b);
     void SetMissionCount(int c, bool finish);
     void SetMissionItem(const MissionItem &item, bool finish);
     void SetDownMisson(bool b);
@@ -224,6 +193,7 @@ public:
     void sendCommand(MAV_CMD cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, float f5 = 0, float f6 = 0, float f7 = 0);
     void sendCommandInt(MAV_CMD cmd, float f1 = 0, float f2 = 0, float f3 = 0, float f4 = 0, int x = 0, int y = 0, float z = 0);
     void ProcssOisFD02(const mavlink_optic_integrfd02_t &oisFD02);
+    PlantStat *moreStat()const;
 public:
     static QString GetFlightModeDscb(const QString &str);
     static QString GetQxStatDscb(int stat);
@@ -252,8 +222,6 @@ protected:
     bool IsShowWay(const QGeoCoordinate &coor, uint32_t tm)const;
     double GetLat()const;
     double GetLon()const;
-    bool IsCorrect()const;
-    void SetCorrect(bool b);
     Q_INVOKABLE VGVehicleMission *beginOperation(VGMissionPlan *fr);
     Q_INVOKABLE void setFlyMode(int);
     void timerEvent(QTimerEvent *e)override;
@@ -261,12 +229,9 @@ signals:
     void flightModeChanged();
     void planeIdChanged(const QString &id);
     void medVolChanged(double f);
-    void precisionChanged(double f);
-    void posTipChanged();
     void accTipChanged();
     void gpsTipChanged();
     void qxwzStatChanged();
-    void satlateNumbChanged(int n);
 
     void bindedChanged(bool bBind);
     void statusChanged();
@@ -274,17 +239,10 @@ signals:
     void landedChanged();
     void powPercentChanged(double per);
     void medSpeedChanged(double per);
-    void compassAngleChanged(double f);
-    void rollAngleChanged(double f);
-    void pitchAngleChanged(double f);
     void coordinateChanged();
     void heigthChanged(double f);
-    void horSpeedChanged(double f);
-    void verSpeedChanged(double f);
     void monitorChanged(bool b);
     void armChanged();
-    void wlcLoseChanged();
-    void restrainChanged();
     void missionValibleChanged(bool b);
     void missionChanged(VGVehicleMission *vm);
     void missionRun();
@@ -326,6 +284,7 @@ private:
 private:
     friend class VGPlantManager;
     friend class CalWorkerThread;
+    friend class PlantStat;
     VGVehicle       *m_directLink;  //直连设备
     bool            m_bLanded;      //是否降落
     PlantStatus     m_status;
@@ -334,21 +293,11 @@ private:
     bool            m_bSys;
     double          m_relativeAltitude;
     double          m_gndHeight;
-    int             m_satNum;
-    double          m_horSpeed;
-    double          m_verSpeed;
     double          m_distance;
-    double          m_compassAngle;
-    double          m_rollAngle;
-    double          m_pitchAngle;
-    double          m_powerPercent;
 	int				m_powerGrade;
     double          m_medicineSpeed;
     double          m_medicineVol;
 	int				m_medicineGrade;
-    double          m_precision; //航向精度
-    int             m_tpPos;
-    int             m_gps;
     bool            m_bMonitor;
     bool            m_bMissionValible;
     bool            m_bArmOp;
@@ -389,9 +338,11 @@ private:
     VGSupportPolyline       *m_rtl;
     QList<QPair<QString, QVariant>> m_strLsReqParams;
     QList<VGBlock *>        m_blocks;
-    ParamtersModel          *m_params = nullptr;
     int                     m_idTimer;
     bool                    m_bCorrect = false;
+    int32_t                 m_tmPrcsXmt = 0;
+    ParamtersModel          *m_params = nullptr;
+    PlantStat               *m_moreStat = nullptr;
 };
 
 #endif // VGPLANEINFORMATION_H

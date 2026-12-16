@@ -42,6 +42,7 @@
 #include "SensorsMgr.h"
 #include "AcceleratMeterCal.h"
 #include "OisFD02.h"
+#include "PlantStat.h"
 
 VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
 , m_mapManager(new VGMapManager(this)), m_vgMainPage(new VGMainPage(this))
@@ -93,6 +94,7 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
     qmlRegisterUncreatableType<AcceleratMeterCal>("VGGroundControl", 1, 0, "AcceleratMeterCal", "Reference only");
     qmlRegisterUncreatableType<ParaLimitAbs>("VGGroundControl", 1, 0, "ParaLimitAbs", "Reference only");
     qmlRegisterUncreatableType<OisFD02>("VGGroundControl", 1, 0, "OisFD02", "Reference only");
+    qmlRegisterUncreatableType<PlantStat>("VGGroundControl", 1, 0, "PlantStat", "Reference only");
 
     qRegisterMetaType<QList<double>>("QList<double>");
 

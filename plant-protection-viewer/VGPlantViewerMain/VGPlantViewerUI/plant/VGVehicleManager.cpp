@@ -1,6 +1,7 @@
 ﻿#include "VGVehicleManager.h"
 #include <QDebug>
 #include <QtMath>
+#include <QtCore/private/qnumeric_p.h>
 #include <math.h>
 #include "VGApplication.h"
 #include "MissionManager.h"
@@ -13,11 +14,10 @@
 #include "MAVLinkProtocol.h"
 #include "VGController.h"
 #include "VGMavLinkCode.h"
-#include <QtCore/private/qnumeric_p.h>
+#include "PlantStat.h"
 
 VGVehicleManager::VGVehicleManager(QObject *parent) : QObject(parent)
   , _activeVehicle(NULL)
-  , _activeVehicleAvailable(false)
   , _vehicleBeingSetActive(NULL)
   , _vgsHeartbeatEnabled(true)
   , m_bAlarmFirst(true)
@@ -35,10 +35,13 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     bool bVehivle = vehicleType != MAVTYPESURVEY;
     // Mark link as active
     link->SetActive(true);
-    if (auto v = getVehicleById(vehicleId, vehicleFirmwareType))
+    if (auto v = getVehicleByLink(link))
     {
         if (bVehivle)
             setActiveVehicle(v);
+
+        if (auto p = qvgApp->plantManager()->GetPlantViaDrect(v))
+            p->SetStatus(VGPlantInformation::Connected);
         return;
     }
 
@@ -116,13 +119,6 @@ void VGVehicleManager::setActiveVehicle(VGVehicle* vehicle)
     if (vehicle != _activeVehicle)
     {
         m_bAlarmFirst = true;
-        if (_activeVehicle) {
-            //_activeVehicle->setActive(false);
-
-            _activeVehicleAvailable = false;
-            emit sigActiveVehicleAvailableChanged(false);
-        }
-
         // See explanation in _deleteVehiclePhase1
         _vehicleBeingSetActive = vehicle;
         QTimer::singleShot(10, this, &VGVehicleManager::sltSetActiveVehiclePhase2);
@@ -171,12 +167,7 @@ void VGVehicleManager::sltSetActiveVehiclePhase2(void)
     emit sigActiveVehicleChanged(_activeVehicle);
 
     // And finally vehicle availability
-    if (_activeVehicle->vehicleType() != MAVTYPESURVEY)
-    {
-        _activeVehicleAvailable = true;
-        emit sigActiveVehicleAvailableChanged(true);
-    } 
-    else
+    if (_activeVehicle->vehicleType() == MAVTYPESURVEY)
     {
         if (VGSurveyMonitor *mgr = qvgApp->surveyMonitor())
             mgr->SetConnected(true, VGSurveyMonitor::Dev_CQCDQ);
@@ -211,11 +202,7 @@ void VGVehicleManager::onConnectionLostChanged(bool b)
             plant->SetStatus(!b ? VGPlantInformation::Connected : VGPlantInformation::UnConnect);
 
         if (b)
-        {
-            _activeVehicle = NULL;
-            _activeVehicleAvailable = false;
-            emit sigActiveVehicleAvailableChanged(false);
-        }
+            _activeVehicle = nullptr;
 
     }
     else if (v == surveyVehicle())
@@ -359,9 +346,14 @@ void VGVehicleManager::onVehicelAltitudeChanged(VGVehicle *vehicle, double altit
 void VGVehicleManager::onVehicelSatNumChanged(VGVehicle* vehicle, int num)
 {
     if (vehicle->vehicleType() == MAVTYPESURVEY)
+    {
         qvgApp->surveyMonitor()->SetSatNum(num);
+    }
     else if (VGPlantInformation *plant = qvgApp->plantManager()->GetPlantViaDrect(vehicle))
-        plant->SetSatlateNumb(num);
+    {
+        if (auto st = plant->moreStat())
+            st->SetSatlateNumb(num);
+    }
 }
 
 void VGVehicleManager::onGndHeightChanged(VGVehicle* vehicle, double height)
@@ -401,8 +393,9 @@ void VGVehicleManager::onPosTypeChanged(VGVehicle *vehicle, int fix)
     }
     else if(VGPlantManager *mgr = qvgApp->plantManager())
     {
-        if (VGPlantInformation *plant = mgr->GetPlantViaDrect(vehicle))
-            plant->SetFixType(fix);
+        VGPlantInformation *plant = mgr->GetPlantViaDrect(vehicle);
+        if (auto p = plant ? plant->moreStat() : nullptr)
+            p->SetFixType(fix);
     }
 }
 
@@ -411,11 +404,11 @@ void VGVehicleManager::onVehicelSpeedChanged(VGVehicle *vehicle, double speedX, 
     if(!vehicle)
         return;
 
-    VGPlantManager *mgr = qvgApp->plantManager();
-    if (VGPlantInformation *plant = mgr ? mgr->GetPlantViaDrect(vehicle) : NULL)
+    auto p = qvgApp->plantManager()->GetPlantViaDrect(vehicle);
+    if (auto st = p ? p->moreStat() : nullptr)
     {
-        plant->SetSpeedHor(speedX);
-        plant->SetSpeedVer(speedY);
+        st->SetSpeedHor(speedX);
+        st->SetSpeedVert(speedY);
     }
 }
 
@@ -426,10 +419,10 @@ void VGVehicleManager::onPrecisionChanged(VGVehicle* vehicle, double pre)
         if (VGSurveyMonitor *mnt = qvgApp->surveyMonitor())
             mnt->SetPrecision(pre);
     }
-    else if (VGPlantManager *mgr = qvgApp->plantManager())
+    else if (auto p = qvgApp->plantManager()->GetPlantViaDrect(vehicle))
     {
-        if (VGPlantInformation *plant = mgr->GetPlantViaDrect(vehicle))
-            plant->SetPrecision(pre);
+        if (auto st = p->moreStat())
+            st->SetPrecision(pre);
     }
 }
 

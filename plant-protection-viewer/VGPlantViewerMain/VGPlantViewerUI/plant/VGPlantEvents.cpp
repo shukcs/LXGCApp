@@ -41,7 +41,7 @@ void VGPlantEvent::SetVisible(bool b)
 
 QColor VGPlantEvent::GetEventColor() const
 {
-    return QColor(m_leave==Event_Fatal ? "#c81e06" : "#A0A0FF");
+    return QColor(m_leave==Event_Fatal ? "#D81e06" : "#10FFFF");
 }
 
 QString VGPlantEvent::GetEvent() const

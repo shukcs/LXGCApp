@@ -17,6 +17,7 @@
 #include "VGController.h"
 #include "VGVehicleMission.h"
 #include "px4_custom_mode.h"
+#include "PlantStat.h"
 
 #define d_p_ClassName(_cls) _cls::descriptor()->full_name().c_str()
 using namespace das::proto;
@@ -663,16 +664,17 @@ void VGPlantManager::prcsOpStatus(const QString &id, const OperationStatus &st)
 {
     if (VGPlantInformation *info = GetPlantById(id))
     {
-        if (st.has_surplusenergy())
-            info->SetPowerPercent(st.surplusenergy());
+        auto sta = info->moreStat();
+        if (st.has_surplusenergy() && sta)
+            sta->SetPowerPercent(st.surplusenergy());
         if (st.has_jetvelocity())
             info->SetMedicineSpeed(st.jetvelocity());
         if (st.has_sprayeddose())
             info->SetMedicineVol(st.sprayeddose());
         if (st.has_operationmode())
             info->ChangeFlightMode(st.operationmode().c_str());
-        if (st.has_voltage())
-            info->SetVoltage(st.voltage());
+        if (st.has_voltage() && sta)
+            sta->SetVoltage(st.voltage());
     }
 }
 
@@ -690,12 +692,14 @@ void VGPlantManager::prcsGpsInfo(const QString &id, const GpsInformation &gps)
         {
             gpsAdt.tmp[i] = gps.velocity(i);
         }
-
-        info->SetFixType(gpsAdt.fixType);
-        info->SetSatlateNumb(gpsAdt.satellites);
+        if (auto sta = info->moreStat())
+        {
+            sta->SetFixType(gpsAdt.fixType);
+            sta->SetSatlateNumb(gpsAdt.satellites);
+            sta->SetSpeedVert(gpsAdt.gpsVSpeed / 100.0);
+            sta->SetPrecision(gpsAdt.precision / 100.0);
+        }
         info->SetBaseMode(gpsAdt.baseMode);
-        info->SetSpeedVer(gpsAdt.gpsVSpeed/100.0);
-        info->SetPrecision(gpsAdt.precision/100.0);
         info->SetGndHeight(gpsAdt.gndHeight/100.0);
         info->SetVoltErr(gpsAdt.voltageErr);
         info->SetSysStatus(gpsAdt.sysStat);
@@ -721,7 +725,8 @@ void VGPlantManager::prcsVGUavAttitude(const QString &id, const UavAttitude &att
 {
     if (VGPlantInformation *info = GetPlantById(id))
     {
-        if (attInfo.has_roll())
+        auto st = info->moreStat();
+        if (attInfo.has_roll() && st)
         {
             double f = BASE::toMirrorAngle(attInfo.roll());
             if (qt_is_inf(f))
@@ -729,31 +734,31 @@ void VGPlantManager::prcsVGUavAttitude(const QString &id, const UavAttitude &att
             else
                 f = f * (180.0 / M_PI);
 
-            info->SetRollAngle(f);
+            st->SetRollAngle(f);
         }
-        if (attInfo.has_pitch())
+        if (st && attInfo.has_pitch())
         {
             double f = BASE::toMirrorAngle(attInfo.pitch());
             if (qt_is_inf(f))
                 f = 0;
             else
                 f = f * (180.0 / M_PI);
-            info->SetPitchAngle(f);
+            st->SetPitchAngle(f);
         }
-        if (attInfo.has_yaw())
+        if (st && attInfo.has_yaw())
         {
             double f = BASE::toMirrorAngle(attInfo.yaw());
             if (qt_is_inf(f))
                 f = 0;
             else
                 f = f * (180.0 / M_PI);
-            info->SetCompassAngle(f);
+            st->SetCompassAngle(f);
         }
 
         if (attInfo.has_relative_alt())
             info->SetRelativeAltitude(attInfo.relative_alt()/1e3);
-        if (attInfo.has_groundspeed())
-            info->SetSpeedHor(attInfo.groundspeed());
+        if (st && attInfo.has_groundspeed())
+            st->SetSpeedHor(attInfo.groundspeed());
     }
 }
 
@@ -1268,10 +1273,12 @@ void VGPlantManager::_prcsAttitude(VGPlantInformation &p, const mavlink_message_
         if (activeCompass > 180)
             activeCompass -= 360;
     }
-
-    p.SetCompassAngle(activeCompass);
-    p.SetRollAngle(activeRoll);
-    p.SetPitchAngle(activePitch);
+    if (auto st = p.moreStat())
+    {
+        st->SetCompassAngle(activeCompass);
+        st->SetRollAngle(activeRoll);
+        st->SetPitchAngle(activePitch);
+    }
 }
 
 void VGPlantManager::_prcsParamVal(VGPlantInformation &p, const mavlink_message_t &m)
@@ -1360,7 +1367,8 @@ void VGPlantManager::_prcsRcChannels(VGPlantInformation &p, const mavlink_messag
         mavlink_rc_channels_t rc;
         mavlink_msg_rc_channels_decode(&m, &rc);
         qvgApp->controller()->OnRecvRCChannels(p.planeId(), rc);
-        p.SetWlcLose(rc.rssi == 255);
+        if (auto st = p.moreStat())
+            st->SetWlcLose(rc.rssi == 255);
     }
 }
 

@@ -3,7 +3,6 @@
   <include>common.xml</include>
   <dialect>2</dialect>
   <messages>
-<messages>
     <message id="13000" name="FPV_STATUS">
       <description>FPV飞控数据帧</description>
       <field type="uint32_t" name="time_boot_ms" units="ms">系统时标（字节 1~4）</field>
@@ -61,7 +60,7 @@
       <field type="uint8_t" name="result" units="m/s">trigger condition</field>
     </message>
     <message id="13003" name="XMT_STATUS">
-      <description>XMT飞控数据帧, </description>
+      <description>XMT飞控数据帧</description>
       <field type="uint32_t" name="time_boot_ms" units="ms">系统时标（字节 1~4）</field>
       <field type="int32_t" name="lon" units="degree">经度（字节 5~8），[-180,180]，LSB：180/(2^31-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
       <field type="int32_t" name="lat" units="degree">纬度（字节 9~12），[-90,90]，LSB：90/(2^31-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>

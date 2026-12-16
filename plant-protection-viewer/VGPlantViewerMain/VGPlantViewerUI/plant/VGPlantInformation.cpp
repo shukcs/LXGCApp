@@ -23,7 +23,7 @@
 #include "VGLandManager.h"
 #include "ParamtersModel.h"
 #include "px4_custom_mode.h"
-#include "mavlink.h"
+#include "PlantStat.h"
 
 #define MAXHEIGHT 1000
 #define DOUBLELIIM 1000000
@@ -104,15 +104,14 @@ float VGPlantInformation::BlockInfo::GetDistance() const
 //VGPlantInformation
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 VGPlantInformation::VGPlantInformation(QObject *parent) : MapAbstractItem(parent), m_status(UnConnect)
-, m_bBind(0), m_distance(0), m_directLink(nullptr), m_bLanded(true), m_satNum(0), m_horSpeed(0)
-, m_verSpeed(0), m_relativeAltitude(0), m_compassAngle(0), m_rollAngle(0), m_pitchAngle(0)
-, m_powerPercent(0), m_medicineSpeed(0), m_medicineVol(0), m_precision(0), m_uploadVm(NULL)
-, m_bMonitor(false), m_lastTime(0), m_lastLacalTime(QDateTime::currentMSecsSinceEpoch())
-, m_lastPosChgTm(m_lastLacalTime),  m_bMissionValible(false), m_tpPos(0), m_homeCoor(NULL), m_cntnCoor(NULL)
-, m_planMissionLine(NULL), m_baseMode(0), m_bSetArm(false), m_bSychUav(false), m_gndHeight(0), m_bSys(false)
+, m_bBind(0), m_distance(0), m_directLink(nullptr), m_bLanded(true), m_relativeAltitude(0)
+, m_medicineSpeed(0), m_medicineVol(0), m_uploadVm(nullptr), m_bMonitor(false), m_lastTime(0)
+, m_lastLacalTime(QDateTime::currentMSecsSinceEpoch()), m_lastPosChgTm(m_lastLacalTime)
+, m_bMissionValible(false), m_homeCoor(nullptr), m_cntnCoor(nullptr), m_planMissionLine(nullptr)
+, m_baseMode(0), m_bSetArm(false), m_bSychUav(false), m_gndHeight(0), m_bSys(false)
 , m_powerGrade(0), m_medicineGrade(0), m_voltage(0), m_bWlcLose(true), m_bRestrain(false), m_bArmOp(false)
-, m_missionCount(0), m_bDownMs(false), m_rtl(NULL), m_devType(-1), m_statSupport(GetHomeAndSupport)
-,m_aPointCoor(NULL),m_bPointCoor(NULL), m_params(new ParamtersModel(this))
+, m_missionCount(0), m_bDownMs(false), m_rtl(nullptr), m_devType(-1), m_statSupport(GetHomeAndSupport)
+,m_aPointCoor(nullptr),m_bPointCoor(nullptr), m_params(new ParamtersModel(this)), m_moreStat(new PlantStat(this))
 {
     m_idTimer = startTimer(1000);
 }
@@ -158,7 +157,8 @@ void VGPlantInformation::SetStatus(PlantStatus status)
     emit statusChanged();
     if (status == UnConnect)
     {
-        SetFixType(0);;
+        if (m_moreStat)
+            m_moreStat->SetFixType(0);;
         m_bSetArm = false;
         SetFlightMode(QString());
         if (!m_homeCoor || !m_homeCoor->IsValid())
@@ -172,7 +172,6 @@ void VGPlantInformation::SetStatus(PlantStatus status)
     if (GetSelected())
         _showBlocks(true);
 
-    emit posTipChanged();
     emit accTipChanged();
     emit missionValibleChanged(IsMissionValible());
 }
@@ -273,7 +272,8 @@ void VGPlantInformation::setCoordinate(const QGeoCoordinate &coor)
     emit coordinateChanged();
     if (bValid != bValidLast)
     {
-        emit posTipChanged();
+        if (m_moreStat)
+            m_moreStat->ChangeTip();
         emit accTipChanged();
         emit gpsTipChanged();
     }
@@ -326,115 +326,6 @@ void VGPlantInformation::SetAltitude(double f)
     m_lastPosition.setAltitude(f);
 }
 
-int VGPlantInformation::GetSatlateNumb() const
-{
-    return m_satNum;
-}
-
-void VGPlantInformation::SetSatlateNumb(int n)
-{
-    if (GetSelected() && qvgApp->plantManager()->IsVoiceSat())
-        qvgApp->speakNotice(tr("satellites:%1"), QStringList(QString::number(n)));//"星数:%1"
-    
-    if (n == m_satNum)
-        return;
-
-    SetFixType(3);
-    m_satNum = n;
-    emit satlateNumbChanged(n);
-}
-
-double VGPlantInformation::GetSpeedHor() const
-{
-    return m_horSpeed;
-}
-
-void VGPlantInformation::SetSpeedHor(double f)
-{
-    if (GetSelected() && qvgApp->plantManager()->IsVoiceSpeed())
-        qvgApp->speakNotice(tr("Speed:%1"), QStringList(VGGlobalFunc::getDecString(f)));//"速度:%1"
-    
-    if (f == m_horSpeed)
-        return;
-    m_horSpeed = f;
-    emit horSpeedChanged(f);
-}
-
-double VGPlantInformation::GetSpeedVer() const
-{
-    return m_verSpeed;
-}
-
-void VGPlantInformation::SetSpeedVer(double f)
-{
-    if (f == m_verSpeed)
-        return;
-
-    m_verSpeed = f;
-    emit verSpeedChanged(f);
-}
-
-double VGPlantInformation::GetCompassAngle() const
-{
-    return m_compassAngle;
-}
-
-void VGPlantInformation::SetCompassAngle(double f)
-{
-    if (f == m_compassAngle)
-        return;
-
-    m_compassAngle = f;
-    emit compassAngleChanged(f);
-}
-
-double VGPlantInformation::GetRollAngle() const
-{
-    return m_rollAngle;
-}
-
-void VGPlantInformation::SetRollAngle(double f)
-{
-    if (f == m_rollAngle || f > 180 || f < -180)
-        return;
-
-    m_rollAngle = f;
-    emit rollAngleChanged(f);
-}
-
-double VGPlantInformation::GetPitchAngle() const
-{
-    return m_pitchAngle;
-}
-
-void VGPlantInformation::SetPitchAngle(double f)
-{
-    if (f == m_pitchAngle || f > 180 || f < -180)
-        return;
-
-    m_pitchAngle = f;
-    emit pitchAngleChanged(f);
-}
-
-double VGPlantInformation::GetPowerPercent() const
-{
-    return m_powerPercent;
-}
-
-void VGPlantInformation::SetPowerPercent(double f, bool alarm)
-{
-    if (f > 100 || f < 0)
-        f = 100;
-
-    if (alarm)
-        qvgApp->speakNotice(tr("electric charge too low, please return hurry"));//"可用电量过低，请及时返航"
-    if (f == m_powerPercent)
-        return;
-
-    m_powerPercent = f;
-    emit powPercentChanged(f);
-}
-
 double VGPlantInformation::GetMedicineSpeed() const
 {
     return m_medicineSpeed;
@@ -466,19 +357,6 @@ void VGPlantInformation::SetMedicineVol(double f)
     emit medVolChanged(f);
 }
 
-double VGPlantInformation::GetPrecision() const
-{
-    return m_precision;
-}
-
-void VGPlantInformation::SetPrecision(double f)
-{
-    if (f == m_precision)
-        return;
-    m_precision = f;
-    emit precisionChanged(f);
-}
-
 void VGPlantInformation::SetMonitor(bool b, bool bCur)
 {
     if (bCur)
@@ -504,10 +382,10 @@ void VGPlantInformation::SetDirectLink(VGVehicle *v)
     if (v)
     { 
         ChangeFlightMode(v->flightMode());
-        SetFixType(v->GetFixType());
+        if (m_moreStat)
+            m_moreStat->SetFixType(v->GetFixType());
     }
     m_directLink = v;
-    emit posTipChanged();
 }
 
 bool VGPlantInformation::IsLanded() const
@@ -679,17 +557,6 @@ void VGPlantInformation::SetCurrentExecuteItem(int idx)
         m_uploadVm->SetCurrentExecuteItem(idx);
 }
 
-void VGPlantInformation::SetFixType(unsigned char fixType)
-{
-    if (m_tpPos == fixType)
-        return;
-    if (m_tpPos > 2 && fixType == 3)
-        return;
-
-    m_tpPos = fixType;
-    emit posTipChanged();
-}
-
 void VGPlantInformation::SetMedicineGrade(int t)
 {
 	if (t == m_medicineGrade)
@@ -759,19 +626,6 @@ bool VGPlantInformation::IsSpsPermission()
     return var.toInt() != 0;
 }
 
-void VGPlantInformation::SetVoltage(uint16_t mv)
-{
-    if (int(m_voltage * 1000) == mv)
-        return;
-    m_voltage = float(mv) / 1000;
-    emit voltageChanged();
-}
-
-float VGPlantInformation::GetVoltage() const
-{
-    return m_voltage;
-}
-
 void VGPlantInformation::SendSupport(bool bEnter, VGCoordinate *spt)
 {
     int id = spt ? spt->GetId() : 0;
@@ -839,26 +693,8 @@ void VGPlantInformation::SetSysStatus(uint8_t st)
         }
         setMissionRun();
     }
-    bool bLTmp = 0 != (st & 0x40);
-    if (m_bRestrain != bLTmp)
-    {
-        m_bRestrain = bLTmp;
-        emit restrainChanged();
-    }
-}
-
-bool VGPlantInformation::IsWlcLose() const
-{
-    return m_bWlcLose;
-}
-
-void VGPlantInformation::SetWlcLose(bool b)
-{
-    if (m_bWlcLose != b)
-    {
-        m_bWlcLose = b;
-        emit wlcLoseChanged();
-    }
+    if (m_moreStat)
+        m_moreStat->SetRestrain(0 != (st & 0x40));
 }
 
 void VGPlantInformation::SetMissionCount(int c, bool finish)
@@ -1317,20 +1153,6 @@ double VGPlantInformation::GetLon() const
     return m_lastPosition.longitude();
 }
 
-bool VGPlantInformation::IsCorrect() const
-{
-    return m_bCorrect;
-}
-
-void VGPlantInformation::SetCorrect(bool b)
-{
-    if (m_bCorrect != b)
-    {
-        m_bCorrect = b;
-        emit correctChanged();
-    }
-}
-
 VGVehicleMission *VGPlantInformation::beginOperation(VGMissionPlan *fr)
 {
     m_prepareVm = nullptr;
@@ -1561,7 +1383,7 @@ bool VGPlantInformation::IsSetArm() const
 void VGPlantInformation::SetArm(bool b)
 {
     QVariant var = GetParamValue("BAT_N_CELLS");
-    if (b && var.isValid() && GetVoltage()/var.toInt()<MINVTGFORMS)
+    if (b && var.isValid() && m_moreStat->GetVoltage()/var.toInt()<MINVTGFORMS)
     {
         qvgApp->SetQmlTip(tr("Battery charge too low, please change battery!"),true);//"电池电压低，请更换电池再作业!"
         return;
@@ -1584,14 +1406,6 @@ void VGPlantInformation::SetArm(bool b)
 bool VGPlantInformation::IsMissionValible() const
 {
     return m_status==Connected && m_bMissionValible;
-}
-
-QString VGPlantInformation::GetPosTip() const
-{
-    if (GetStatus()==Connected && lastCoordinate().isValid())
-        return VGGlobalFunc::GetPosTypeTip(m_tpPos);
-
-    return tr("N/A");
 }
 
 void VGPlantInformation::showContent(bool b)
@@ -1760,6 +1574,11 @@ void VGPlantInformation::ProcssOisFD02(const mavlink_optic_integrfd02_t &oisFD02
         mavlink_msg_optic_integrfd02_encode(0, 0, &msg, &ois);
         nm->SendControlUav(m_planeId, msg);
     }
+}
+
+PlantStat * VGPlantInformation::moreStat() const
+{
+    return m_moreStat;
 }
 
 void VGPlantInformation::sendSetHome(bool uav, const QGeoCoordinate &c)
@@ -1945,18 +1764,22 @@ void VGPlantInformation::_prcsSysStatus(const mavlink_message_t &msg)
     mavlink_sys_status_t sysStatus;
     mavlink_msg_sys_status_decode(&msg, &sysStatus);
 
-    SetPowerPercent(sysStatus.battery_remaining);
+    if (m_moreStat)
+    {
+        m_moreStat->SetPowerPercent(sysStatus.battery_remaining);
+        m_moreStat->SetVoltage(sysStatus.voltage_battery);
+    }
     if (sysStatus.errors_count1 <= 16)
         SetVoltErr(sysStatus.errors_count1);
 
-    SetVoltage(sysStatus.voltage_battery);
 }
 
 void VGPlantInformation::_prcsBattaryStatus(const mavlink_message_t &msg)
 {
     mavlink_battery_status_t bat_status;
     mavlink_msg_battery_status_decode(&msg, &bat_status);
-    SetPowerPercent(bat_status.battery_remaining);
+    if (m_moreStat)
+        m_moreStat->SetPowerPercent(bat_status.battery_remaining);
 }
 
 void VGPlantInformation::_prcsParamError(const mavlink_message_t &msg)
@@ -1975,15 +1798,23 @@ void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)
     mavlink_msg_xmt_status_decode(&msg, &st);
     auto lat = st.lat *  90.0 / 0x7fffffff;
     auto lon = st.lon *  180.0 / 0x7fffffff;
-    setCoordinate(QGeoCoordinate(lat, lon));
-    SetAltitude(st.atitude*.1 - 500.0);
     auto spN = st.speed_N * 100.0 / (0xffff);
     auto spE = st.speed_E * 100.0 / (0xffff);
-    SetSpeedHor(sqrt(spN*spN + spE*spE));
-    SetSpeedVer(st.speed_G * 100.0 / (0x7fff));
-    SetCompassAngle(st.yaw *  180.0 / 0x7fff);
-    SetPitchAngle(st.pitch *  90.0 / 0x7fff);
-    SetRollAngle(st.roll *  180.0 / 0x7fff);
+    if (st.time_boot_ms - m_tmPrcsXmt > 50 || st.time_boot_ms < m_tmPrcsXmt)
+    {
+        m_tmPrcsXmt = st.time_boot_ms;
+        setCoordinate(QGeoCoordinate(lat, lon));
+        SetAltitude(st.altitude*.1 - 500.0);
+        if (m_moreStat)
+        {
+            m_moreStat->SetSpeedHor(sqrt(spN*spN + spE*spE));
+            m_moreStat->SetSpeedVert(st.speed_G * 100.0 / (0x7fff));
+            m_moreStat->SetCompassAngle(st.yaw *  180.0 / 0x7fff);
+            m_moreStat->SetPitchAngle(st.pitch *  90.0 / 0x7fff);
+            m_moreStat->SetRollAngle(st.roll *  180.0 / 0x7fff);
+            m_moreStat->SetXmtStatus(st.sys_stat);
+        }
+    }
 }
 
 void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
@@ -1992,13 +1823,21 @@ void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
     mavlink_msg_fpv_status_decode(&msg, &st);
     auto lat = st.lat *  90.0 / 0x7fffffff;
     auto lon = st.lon *  180.0 / 0x7fffffff;
-    setCoordinate(QGeoCoordinate(lat, lon));
-    SetAltitude(st.altitude*.1 - 500.0);
     auto spN = st.speed_N * 100.0 / (0x7fff);
     auto spE = st.speed_E * 100.0 / (0x7fff);
-    SetSpeedHor(sqrt(spN*spN + spE*spE));
-    SetSpeedVer(st.speed_G * 100.0 / (0x7fff));
-    SetCompassAngle(st.yaw *  180.0 / 0x7fff);
-    SetPitchAngle(st.pitch *  90.0 / 0x7fff);
-    SetRollAngle(st.roll *  180.0 / 0x7fff);
+    if (st.time_boot_ms - m_tmPrcsXmt > 50 || st.time_boot_ms < m_tmPrcsXmt)
+    {
+        m_tmPrcsXmt = st.time_boot_ms;
+        setCoordinate(QGeoCoordinate(lat, lon));
+        SetAltitude(st.altitude*.1 - 500.0);
+        if (m_moreStat)
+        {
+           m_moreStat->SetSpeedHor(sqrt(spN*spN + spE*spE));
+           m_moreStat->SetSpeedVert(st.speed_G * 100.0 / (0x7fff));
+           m_moreStat->SetCompassAngle(st.yaw *  180.0 / 0x7fff);
+           m_moreStat->SetPitchAngle(st.pitch *  90.0 / 0x7fff);
+           m_moreStat->SetRollAngle(st.roll *  180.0 / 0x7fff);
+           m_moreStat->SetXmtStatus(st.sys_stat);
+        }
+    }
 }

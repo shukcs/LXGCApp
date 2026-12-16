@@ -259,12 +259,8 @@ bool MainWindow::parseLog(const QString &filePath)
 
         mavlink_message_t msg;
         mavlink_status_t st;
-        while (1)
+        while (size>offset++)
         {
-            ++offset;
-            if (size < offset)
-                return false;
-
             uint8_t c;
             strm >> c;
             if (1 == mavlink_parse_char(channel, c, &msg, &st))

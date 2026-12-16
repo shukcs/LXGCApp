@@ -18,6 +18,7 @@ HEADERS += \
     $$PWD/land/VGSelectEdge.h\
     $$PWD/land/VGWayPointPlan.h\
     $$PWD/plant/VGPlantInformation.h\
+    $$PWD/plant/PlantStat.h\
     $$PWD/plant/VGPlantManager.h\
     $$PWD/plant/VGVehicleMission.h\
     $$PWD/plant/VGSupportPolyline.h\
@@ -59,6 +60,7 @@ SOURCES += \
     $$PWD/land/VGMissionPlan.cpp \
     $$PWD/land/VGLandBoundary.cpp \
     $$PWD/land/VGLandInformation.cpp \
+    $$PWD/land/PlantStat.cpp \
     $$PWD/land/VGSelectEdge.cpp\
     $$PWD/land/VGWayPointPlan.cpp\
     $$PWD/plant/VGPlantInformation.cpp\

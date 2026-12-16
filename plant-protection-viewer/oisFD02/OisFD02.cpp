@@ -1,6 +1,7 @@
 ﻿#include "OisFD02.h"
 #include <QDateTime>
 #include <QEvent>
+#include <QSettings>
 #include <time.h>
 #include "LinkManager.h"
 #include "LinkInterface.h"
@@ -28,6 +29,12 @@ OisFD02::OisFD02(LinkManager* linkMgr):QObject(), m_linkMgr(linkMgr)
 {
     if (linkMgr)
         connect(linkMgr, &LinkManager::oisFD02Protocol, this, &OisFD02::receiveProtocal);
+    if (auto sts = qvgApp->GetSettings())
+    {
+        sts->beginGroup("OisFD02");
+        m_bDetail = sts->value("detail", true).toBool();
+        sts->endGroup();
+    }
 }
 
 bool OisFD02::IsConnect() const
@@ -90,13 +97,17 @@ void OisFD02::receiveProtocal(LinkInterface* link, const QByteArray &b)
 
     auto bC = IsConnect();
     m_nNoDataCont = 0;
-    SetLatitude(msg.latitude / 1e7);
-    SetLongitude(msg.latitude / 1e7);
+    SetLatitude(msg.latitude);
+    SetLongitude(msg.longitude);
     SetAltitude(msg.atitude);
-    m_lon = msg.longitude / 1e7;
-    m_alt = msg.atitude;
+    setVelocityNorth(msg.speed_N);
+    setVelocityEast(msg.speed_E);
+    setVelocityGround(msg.speed_G);
+    setRoll(msg.roll);
+    setPitch(msg.pitch);
+    setYaw(msg.yaw);
     if (auto gps = qvgApp->landManager()->GetGps())
-        gps->PositionUpdate(m_lat, m_lon, m_alt, true);
+        gps->PositionUpdate(m_lat / 1e7, m_lon / 1e7, m_alt, true);
     if (!bC)
     {
         if (m_idTimer <= 0)
@@ -166,16 +177,17 @@ QString OisFD02::GetStat4Tip() const
 
 QString OisFD02::GetStat5Tip() const
 {
+    QString ret = tr("Precision: ");
     switch ((m_workStat >> 6) & 3) /// Bit6 - 7, 1: 对准精度等级I(精度最高) 02 : 对准精度等级II 03 : 对准精度等级III(精度最差，退出流程)
     {
     case 1:
-        return tr("Precision: high");
+        return ret + tr("high");
     case 2:
-        return tr("Precision: mid");
+        return ret + tr("mid");
     case 3:
-        return tr("Precision: low");
+        return ret + tr("low");
     }
-    return QString("N/A");
+    return ret + QString("N/A");
 }
 
 bool OisFD02::IsShowDetail() const
@@ -189,35 +201,23 @@ void OisFD02::SetShowDetail(bool b)
     {
         m_bDetail = b;
         emit detailChanged(b);
+        if (auto sts = qvgApp->GetSettings())
+        {
+            sts->beginGroup("OisFD02");
+            sts->setValue("detail", m_bDetail);
+            sts->endGroup();
+        }
     }
 }
 
 double OisFD02::GeLatitude() const
 {
-    return m_lat;
-}
-
-void OisFD02::SetLatitude(double f)
-{
-    if (int((m_lat - f) * 1e7))
-    {
-        m_lat = f;
-        emit latitudeChanged();
-    }
+    return m_lat /1e7;
 }
 
 double OisFD02::GetLongitude() const
 {
-    return m_lon;
-}
-
-void OisFD02::SetLongitude(double f)
-{
-    if (int((m_lon - f) * 1e7))
-    {
-        m_lon = f;
-        emit longitudeChanged();
-    }
+    return m_lon / 1e7;
 }
 
 double OisFD02::GetAltitude() const
@@ -225,11 +225,113 @@ double OisFD02::GetAltitude() const
     return m_alt;
 }
 
-void OisFD02::SetAltitude(double f)
+float OisFD02::GetVelocityNorth() const
+{
+    return m_velN * 0.01;
+}
+
+float OisFD02::GetVelocityEast() const
+{
+    return m_velE * 0.01;
+}
+
+float OisFD02::GetVelocityGround() const
+{
+    return m_velG * 0.01;
+}
+
+float OisFD02::GetRoll() const
+{
+    return m_roll * 0.01;
+}
+
+float OisFD02::GetPitch() const
+{
+    return m_pitch * 0.01;
+}
+
+float OisFD02::GetYaw() const
+{
+    return m_yaw * 0.01;
+}
+
+void OisFD02::SetLatitude(int32_t f)
+{
+    if (m_lat != f)
+    {
+        m_lat = f;
+        emit latitudeChanged();
+    }
+}
+
+void OisFD02::SetLongitude(int32_t f)
+{
+    if (m_lon != f)
+    {
+        m_lon = f;
+        emit longitudeChanged();
+    }
+}
+
+void OisFD02::SetAltitude(float f)
 {
     if (int((m_alt - f) * 1e4))
     {
         m_alt = f;
         emit altitudeChanged();
+    }
+}
+
+void OisFD02::setVelocityNorth(int16_t f)
+{
+    if (m_velN != f)
+    {
+        m_velN = f;
+        emit velNChanged();
+    }
+}
+
+void OisFD02::setVelocityEast(int16_t f)
+{
+    if (m_velE != f)
+    {
+        m_velE = f;
+        emit velEChanged();
+    }
+}
+
+void OisFD02::setVelocityGround(int16_t f)
+{
+    if (m_velG != f)
+    {
+        m_velG = f;
+        emit velGChanged();
+    }
+}
+
+void OisFD02::setRoll(int16_t f)
+{
+    if (m_roll != f)
+    {
+        m_roll = f;
+        emit rollChanged();
+    }
+}
+
+void OisFD02::setPitch(int16_t f)
+{
+    if (m_pitch != f)
+    {
+        m_pitch = f;
+        emit pitchChanged();
+    }
+}
+
+void OisFD02::setYaw(int16_t f)
+{
+    if (m_yaw != f)
+    {
+        m_yaw = f;
+        emit yawChanged();
     }
 }
