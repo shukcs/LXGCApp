@@ -49,9 +49,30 @@ public:
     }
     void Update(const QList<SerialPortInfo> &portInfos)
     {
+        QStringList strLS;
         for (auto &portInfo : portInfos)
         {
-            auto name = SerialCommand::cleanPortDisplayname(portInfo.portName());
+            strLS << SerialCommand::cleanPortDisplayname(portInfo.portName());
+        }
+        int i = 0;
+        for (auto itr = m_serials.begin(); itr != m_serials.end(); )
+        {
+            bool b = itr->sCmd != nullptr;
+            if (strLS.contains(itr->name))
+            {
+                ++itr;
+            }
+            else
+            {
+                if (b)beginRemoveRows(QModelIndex(), i, i);
+                itr = m_serials.erase(itr);
+                if (b)endRemoveRows();
+            }          
+            if (b)
+                ++i;
+        }
+        for (auto &name : strLS)
+        {
             auto p = getByName(name);
             if (p)
             {
