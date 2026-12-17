@@ -4,10 +4,12 @@
 #include <QDir>
 #include <QSettings>
 #include <QTimerEvent>
+#include <QAbstractListModel>
 #include <MAVLinkProtocol.h>
 
 #ifndef __ios__
 #include "SerialPortInfo.h"
+#include "SerialLink.h"
 #endif
 
 #include "UDPLink.h"
@@ -15,10 +17,6 @@
 
 #ifdef QGC_ENABLE_BLUETOOTH
 #include "BluetoothLink.h"
-#endif
-
-#ifndef __ios__
-#include "SerialLink.h"
 #endif
 
 Q_DECLARE_LOGGING_CATEGORY(LinkManagerLog)
@@ -32,10 +30,129 @@ Q_DECLARE_LOGGING_CATEGORY(LinkManagerVerboseLog)
 #define AutoconnectConnectDelayMSecs 1000
 #endif
 
-
+class SerialStatModel : public QAbstractListModel
+{
+    struct SerialStruct {
+        QString         name;
+        int             baut;
+        SerialCommand   *sCmd;
+        SerialStruct(const QString &n = QString(), int bt=115200, SerialCommand *cmd=nullptr)
+            : name(n), baut(bt), sCmd(cmd) {}
+    };
+public:
+    SerialStatModel(LinkManager *p = nullptr) : QAbstractListModel(p)
+    {
+        _readSerialConfig();
+    }
+    ~SerialStatModel() {
+        _writeSerialConfig();
+    }
+    void Update(const QList<SerialPortInfo> &portInfos)
+    {
+        for (auto &portInfo : portInfos)
+        {
+            auto name = SerialCommand::cleanPortDisplayname(portInfo.portName());
+            auto p = getByName(name);
+            if (p)
+            {
+                if (p->sCmd)
+                    return;
+            }
+            else
+            {
+                m_serials << SerialStruct(name);
+                p = &m_serials.back();
+            }
+            p->sCmd = new SerialCommand(this);
+        }
+    }
+protected:
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override
+    {
+        int ret = 0;
+        for (auto &itr : m_serials)
+        {
+            if (itr.sCmd)
+                ++ret;
+        }
+        return ret;
+    }
+    QVariant data(const QModelIndex &index, int role)const override
+    {
+        if (auto p = getByIndex(index.row()))
+        {
+            if (Qt::DisplayRole == role)
+                return p->name;
+            else if (Qt::UserRole + 1 == role)
+                return p->baut;
+            else if (Qt::UserRole + 2 == role)
+                return QVariant::fromValue(p->sCmd);
+        }
+        return QVariant();
+    }
+    QHash<int, QByteArray> roleNames(void) const override
+    {
+        static QHash<int, QByteArray> hash = { { Qt::DisplayRole ,"modelData" },{ Qt::UserRole + 1, "baut" }
+        ,{ Qt::UserRole + 2, "serial" } };
+        return hash;
+    }
+    SerialStruct *getByName(const QString &name)
+    {
+        for (auto &itr : m_serials)
+        {
+            if (itr.name == name)
+                return &itr;
+        }
+        return nullptr;
+    }
+    const SerialStruct *getByIndex(int idx)const
+    {
+        for (auto &itr : m_serials)
+        {
+            if (itr.sCmd)
+            {
+                if (idx < 1)
+                    return &itr;
+                --idx;
+            }
+        }
+        return nullptr;
+    }
+private:
+    void _readSerialConfig()
+    {
+        if (QSettings *st = Application::Instance()->GetSettings())
+        {
+            st->beginGroup("serialConfig");
+            for (auto &itr : st->allKeys())
+            {
+                m_serials << SerialStruct(itr, st->value(itr).toInt());
+            }
+            st->endGroup();
+        }
+    }
+    void _writeSerialConfig()
+    {
+        if (QSettings *st = Application::Instance()->GetSettings())
+        {
+            st->beginGroup("serialConfig");
+            for (auto &itr : m_serials)
+            {
+                if (itr.sCmd)
+                    st->setValue(itr.name, itr.baut);
+            }
+            st->endGroup();
+        }
+    }
+private:
+    QVector<SerialStruct> m_serials;
+};
+/********************************************************************************************************
+*LinkManager
+*********************************************************************************************************/
 LinkManager::LinkManager(QObject *parent) : QObject(parent), m_mavlinkChannelsUsedBitMask(0)
 , m_tmLinkCheck(-1), m_mavlinkProtocol(NULL), m_bBleAutoLink(false)
-, m_bCheckPx4(true), m_UAVRadioBaud(57600)
+, m_bCheckPx4(true), m_UAVRadioBaud(57600), m_serialCmdModel(new SerialStatModel(this))
 {
     m_mavlinkProtocol = new MAVLinkProtocol(this);
     m_tmLinkCheck = startTimer(AutoconnectUpdateTimerMSecs);
@@ -420,7 +537,6 @@ QStringList LinkManager::linkTypeStrings(void) const
 
 void LinkManager::_updateSerialPorts()
 {
-    m_commPortDisplayList.clear();
 #ifndef __ios__
     QList<QSerialPortInfo> portList = QSerialPortInfo::availablePorts();
     for (const QSerialPortInfo &info : portList)
@@ -431,7 +547,7 @@ void LinkManager::_updateSerialPorts()
 #endif
 }
 
-QStringList LinkManager::serialPorts(void)
+QStringList /*QAbstractItemModel **/LinkManager::serialPorts(void)
 {
     return m_commPortDisplayList;
 }

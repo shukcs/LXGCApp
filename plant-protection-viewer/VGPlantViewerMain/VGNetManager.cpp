@@ -1245,7 +1245,7 @@ Outline *VGNetManager::_polygonToOutline(Outline *outline, const VGLandPolygon &
     if (!outline)
         return NULL;
 
-    foreach (VGCoordinate *itr, plg.GetCoordinates())
+    for (VGCoordinate *itr : plg.GetCoordinates())
     {
         QGeoCoordinate coordinate = itr->GetCoordinate();
         Coordinate *coordinateOutline = outline->add_coordinates();

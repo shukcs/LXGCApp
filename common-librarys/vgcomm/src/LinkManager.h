@@ -9,18 +9,19 @@
 
 class MAVLinkProtocol;
 class SerialCommand;
+class QAbstractItemModel;
 
 class VGCOMMSHARED_EXPORT LinkManager : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(bool        bleAvailable      READ IsBleAvailable    CONSTANT)
-    Q_PROPERTY(bool        bleAutotLink      READ IsBleAutotLink    WRITE SetBleAutotLink NOTIFY bleAutotLinkChanged)
-    Q_PROPERTY(bool        openUdp           READ IsOpenUdp         WRITE SetOpenUdp      NOTIFY openUdpChanged)
-    Q_PROPERTY(bool        openTcp           READ IsOpenTcp         WRITE SetOpenTcp      NOTIFY openTcpChanged)
-    Q_PROPERTY(QStringList serialBaudRates   READ serialBaudRates   CONSTANT)
-    Q_PROPERTY(bool        autoLinkPX4       READ IsAutoLinkPX4     WRITE SetAutoLinkPX4  NOTIFY autoLinkPX4Changed)
-    Q_PROPERTY(QStringList serialPorts       READ serialPorts       NOTIFY commPortsChanged)
+    Q_PROPERTY(bool                 bleAvailable      READ IsBleAvailable    CONSTANT)
+    Q_PROPERTY(bool                 bleAutotLink      READ IsBleAutotLink    WRITE SetBleAutotLink NOTIFY bleAutotLinkChanged)
+    Q_PROPERTY(bool                 openUdp           READ IsOpenUdp         WRITE SetOpenUdp      NOTIFY openUdpChanged)
+    Q_PROPERTY(bool                 openTcp           READ IsOpenTcp         WRITE SetOpenTcp      NOTIFY openTcpChanged)
+    Q_PROPERTY(QStringList          serialBaudRates   READ serialBaudRates   CONSTANT)
+    Q_PROPERTY(bool                 autoLinkPX4       READ IsAutoLinkPX4     WRITE SetAutoLinkPX4  NOTIFY autoLinkPX4Changed)
+    Q_PROPERTY(/*QAbstractItemModel*/QStringList  serialPorts       READ serialPorts       CONSTANT)
     /// Unit Test has access to private constructor/destructor
 public:
     explicit LinkManager(QObject *parent = 0);
@@ -28,7 +29,7 @@ public:
     bool IsBleAvailable(void)const;
     QStringList linkTypeStrings(void) const;
     QStringList serialBaudRates(void);
-    QStringList serialPorts(void);
+    QStringList/*QAbstractItemModel **/serialPorts(void);
 
     bool containsLink(LinkInterface *link)const;
     /// @return true: specified link is an autoconnect link
@@ -117,6 +118,7 @@ private:                 ///< true: Link configurations have been loaded
     QMap<QString, int>  m_autoconnectWaitList;   ///< key: SerialPortInfo.systemLocation, value: wait count
     QMap<QString, int>  m_serialsBaut;   ///记录串口默认baut率
     QStringList         m_commPortDisplayList;
+    class SerialStatModel *m_serialCmdModel;
 };
 
 #endif

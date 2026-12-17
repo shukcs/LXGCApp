@@ -219,7 +219,6 @@ protected:
     QString GetDevid() const;
     int GetDevtype() const;
     bool IsRestrain()const;
-    bool IsShowWay(const QGeoCoordinate &coor, uint32_t tm)const;
     double GetLat()const;
     double GetLon()const;
     Q_INVOKABLE VGVehicleMission *beginOperation(VGMissionPlan *fr);
@@ -265,6 +264,7 @@ private:
     void sendSetHome(bool uav, const QGeoCoordinate &c=QGeoCoordinate());
     void prcsSupportAndHome();
     void requestFromUav(uint32_t mavType);
+    void _setCoordinate(const QGeoCoordinate &coor);
 
     void _prcsArmOrDisarm(bool);
     void _prcsFligtMode(bool);
@@ -312,7 +312,6 @@ private:
     qint64          m_bindTime;         //解绑、绑定时间
     qint64          m_lastTime;         //最后在线时间
     qint64          m_lastLacalTime;    //无数据计时
-    qint64          m_lastPosChgTm;     //无数据计时
     qint64          m_lastParamTm=0;      //参数
 
     QString         m_planeId;          //飞机ID
@@ -332,14 +331,12 @@ private:
     VGCoordinate            *m_cntnCoor;    //中断点
     VGCoordinate            *m_aPointCoor;  //AB点的A
     VGCoordinate            *m_bPointCoor;  //AB点的B
-    VGLandPolyline          *m_planMissionLine; ///航线
     unsigned                m_baseMode;
     uint32_t                m_statSupport;
     VGSupportPolyline       *m_rtl;
     QList<QPair<QString, QVariant>> m_strLsReqParams;
     QList<VGBlock *>        m_blocks;
     int                     m_idTimer;
-    bool                    m_bCorrect = false;
     int64_t                 m_tmPrcsXmt = 0;
     ParamtersModel          *m_params = nullptr;
     PlantStat               *m_moreStat = nullptr;

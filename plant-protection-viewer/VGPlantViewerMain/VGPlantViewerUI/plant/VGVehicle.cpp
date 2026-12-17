@@ -48,7 +48,6 @@ VGVehicle::VGVehicle(LinkInterface *link, int vehicleId, MAV_AUTOPILOT firmwareT
 
     connect(m_mgrMission, &MissionManager::sendComplete, this, &VGVehicle::_onMissionSych);
     connect(m_mgrMission, &MissionManager::error,        this, &VGVehicle::onMissionError);
-    connect(this, &VGVehicle::_sendMessageOnLinkOnThread, this, &VGVehicle::_sendMessageOnLink, Qt::QueuedConnection);
     prcsVehicleParameter("BRD_SERIAL_NUM");
 }
 
@@ -208,12 +207,12 @@ void VGVehicle::sendRTCM(const QList<uint16_t> idxs, const QList<QByteArray> &rt
         m_tmLastRtcm = tm;
 }
 
-bool VGVehicle::sendMessageOnLink(LinkInterface* link, mavlink_message_t message)
+bool VGVehicle::sendMessageOnLink(LinkInterface* link, const mavlink_message_t &message)
 {
     if (!link || !m_links.contains(link) || !link->isConnected())
         return false;
 
-    emit _sendMessageOnLinkOnThread(link, message);
+    _sendMessageOnLink(link, message);
     return true;
 }
 

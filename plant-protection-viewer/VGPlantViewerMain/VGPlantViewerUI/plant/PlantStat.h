@@ -121,18 +121,20 @@ private:
         bool            m_bXmt : 1;
     };
     float           m_carPercent;
-
-    typedef struct XmtSys_stat {
-        uint8_t selfCheck : 2;      ///bit0~1 自检状态（0 N/A，1 自检中，2 自检好，3 自检故障）
-        bool gps_loc : 1;           ///bit2 GPS定位状态（0 未定位，1 已定位）
-        bool primIN_rcv : 1;        ///bit3 主惯导数据接收状态（0 未接收，1 已接收）
-        uint8_t align_stat : 2;     ///bit4~5 对准状态（0 准备，1 对准中，2 对准/装订完成，3 对准失败）
-        bool align_mode : 1;        ///bit6 对准模式（0 A传递对准，1 B仿真装订）
-        bool nav_mode : 1;          ///bit7 导航模式（0 纯惯性，1 组合导航）
-        bool guid_obs : 1;          ///bit8 导引头观测情况（0 观测无效，1 观测有效）
-        bool guid_lock : 1;         ///bit9 导引头锁定情况（0 搜索状态，1 锁定）
-        uint8_t  reserve1 : 6;      ///bit10~31 保留（填 0）
-        uint16_t  reserve2 : 16;
+    typedef union XmtSys_stat {
+        uint32_t    data;
+        struct {
+            uint8_t selfCheck : 2;      ///bit0~1 自检状态（0 N/A，1 自检中，2 自检好，3 自检故障）
+            bool gps_loc : 1;           ///bit2 GPS定位状态（0 未定位，1 已定位）
+            bool primIN_rcv : 1;        ///bit3 主惯导数据接收状态（0 未接收，1 已接收）
+            uint8_t align_stat : 2;     ///bit4~5 对准状态（0 准备，1 对准中，2 对准/装订完成，3 对准失败）
+            bool align_mode : 1;        ///bit6 对准模式（0 A传递对准，1 B仿真装订）
+            bool nav_mode : 1;          ///bit7 导航模式（0 纯惯性，1 组合导航）
+            bool guid_obs : 1;          ///bit8 导引头观测情况（0 观测无效，1 观测有效）
+            bool guid_lock : 1;         ///bit9 导引头锁定情况（0 搜索状态，1 锁定）
+            uint8_t  reserve1 : 6;      ///bit10~31 保留（填 0）
+            uint16_t  reserve2 : 16;
+        };
     } XmtSys_stat;
     XmtSys_stat m_xmtSysStat = {0};
 };

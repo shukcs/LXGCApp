@@ -10,11 +10,11 @@ class OisFD02 : public QObject
     Q_OBJECT
     Q_PROPERTY(bool detail READ IsShowDetail WRITE SetShowDetail NOTIFY connectChanged)
     Q_PROPERTY(bool connect READ IsConnect NOTIFY connectChanged)
-    Q_PROPERTY(QString stat1 READ GetStat1Tip NOTIFY stat1hanged)
-    Q_PROPERTY(QString stat2 READ GetStat2Tip NOTIFY stat2hanged)
-    Q_PROPERTY(QString stat3 READ GetStat3Tip NOTIFY stat3hanged)
-    Q_PROPERTY(QString stat4 READ GetStat4Tip NOTIFY stat4hanged)
-    Q_PROPERTY(QString stat5 READ GetStat5Tip NOTIFY stat5hanged)
+    Q_PROPERTY(QString stat1 READ GetStat1Tip NOTIFY stat1Changed)
+    Q_PROPERTY(QString stat2 READ GetStat2Tip NOTIFY stat2Changed)
+    Q_PROPERTY(QString stat3 READ GetStat3Tip NOTIFY stat3Changed)
+    Q_PROPERTY(QString stat4 READ GetStat4Tip NOTIFY stat4Changed)
+    Q_PROPERTY(QString stat5 READ GetStat5Tip NOTIFY stat5Changed)
     Q_PROPERTY(double latitude READ  GeLatitude   NOTIFY latitudeChanged)
     Q_PROPERTY(double longitude READ GetLongitude NOTIFY longitudeChanged)
     Q_PROPERTY(double altitude READ  GetAltitude  NOTIFY altitudeChanged)
@@ -66,11 +66,11 @@ protected:
 signals:
     void detailChanged(bool b);
     void connectChanged(bool b);
-    void stat1hanged();
-    void stat2hanged();
-    void stat3hanged();
-    void stat4hanged();
-    void stat5hanged();
+    void stat1Changed();
+    void stat2Changed();
+    void stat3Changed();
+    void stat4Changed();
+    void stat5Changed();
     void latitudeChanged();
     void longitudeChanged();
     void altitudeChanged();

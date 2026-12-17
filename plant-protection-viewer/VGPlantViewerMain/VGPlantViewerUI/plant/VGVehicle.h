@@ -115,7 +115,7 @@ protected slots:
 private:
     /// Sends a message to the specified link
     /// @return true: message sent, false: Link no longer connected
-    bool sendMessageOnLink(LinkInterface* link, mavlink_message_t message);
+    bool sendMessageOnLink(LinkInterface* link, const mavlink_message_t &message);
 
     bool _containsLink(LinkInterface* link);
     void _addLink(LinkInterface* link);
@@ -140,7 +140,6 @@ private:
     void _handleInterrupt(const mavlink_message_t& message);
     void _handleParameter(const mavlink_message_t& message);
 signals:
-    void    _sendMessageOnLinkOnThread(LinkInterface* link, const mavlink_message_t &message);
     void    speedChanged(VGVehicle* vehicle, double speedH, double speedV);
     void    postionChanged(double lat, double lon);
     void    satNumChanged(VGVehicle* vehicle, int nSatNum);

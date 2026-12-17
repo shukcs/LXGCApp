@@ -106,9 +106,8 @@ float VGPlantInformation::BlockInfo::GetDistance() const
 VGPlantInformation::VGPlantInformation(QObject *parent) : MapAbstractItem(parent), m_status(UnConnect)
 , m_bBind(0), m_distance(0), m_directLink(nullptr), m_bLanded(true), m_relativeAltitude(0)
 , m_medicineSpeed(0), m_medicineVol(0), m_uploadVm(nullptr), m_bMonitor(false), m_lastTime(0)
-, m_lastLacalTime(QDateTime::currentMSecsSinceEpoch()), m_lastPosChgTm(m_lastLacalTime)
-, m_bMissionValible(false), m_homeCoor(nullptr), m_cntnCoor(nullptr), m_planMissionLine(nullptr)
-, m_baseMode(0), m_bSetArm(false), m_bSychUav(false), m_gndHeight(0), m_bSys(false)
+, m_lastLacalTime(QDateTime::currentMSecsSinceEpoch()), m_bMissionValible(false), m_homeCoor(nullptr)
+, m_cntnCoor(nullptr), m_baseMode(0), m_bSetArm(false), m_bSychUav(false), m_gndHeight(0), m_bSys(false)
 , m_powerGrade(0), m_medicineGrade(0), m_voltage(0), m_bWlcLose(true), m_bRestrain(false), m_bArmOp(false)
 , m_missionCount(0), m_bDownMs(false), m_rtl(nullptr), m_devType(-1), m_statSupport(GetHomeAndSupport)
 ,m_aPointCoor(nullptr),m_bPointCoor(nullptr), m_params(new ParamtersModel(this)), m_moreStat(new PlantStat(this))
@@ -118,8 +117,6 @@ VGPlantInformation::VGPlantInformation(QObject *parent) : MapAbstractItem(parent
 
 VGPlantInformation::~VGPlantInformation()
 {
-    if (m_planMissionLine)
-        m_planMissionLine->deleteLater();
     if (m_uploadVm)
         m_uploadVm->deleteLater();
 }
@@ -267,25 +264,8 @@ void VGPlantInformation::SetLanded(bool isLanded)
 void VGPlantInformation::setCoordinate(const QGeoCoordinate &coor)
 {
     auto tm = QDateTime::currentMSecsSinceEpoch();
-    bool bValidLast = m_lastPosition.isValid();
-    bool bValid = coor.isValid();
-    auto alt = m_lastPosition.altitude();
-    m_lastPosition = bValid ? coor : QGeoCoordinate();
-    m_lastPosition.setAltitude(alt);
-    emit coordinateChanged();
-    if (bValid != bValidLast)
-    {
-        if (m_moreStat)
-            m_moreStat->ChangeTip();
-        emit accTipChanged();
-        emit gpsTipChanged();
-    }
-
-    if (IsShowWay(m_lastPosition, tm - m_lastPosChgTm))
-    {
-        m_planMissionLine->addCoordinate(m_lastPosition);
-        m_lastPosChgTm = tm;
-    }
+    if (tm - m_tmPrcsXmt > 500)
+        _setCoordinate(coor);
 }
 
 QGeoCoordinate VGPlantInformation::lastCoordinate() const
@@ -432,8 +412,6 @@ void VGPlantInformation::syncPlanFlight(VGVehicleMission *vm)
         m_uploadVm->deleteLater();
 
     m_uploadVm = vm;
-    if (m_planMissionLine)
-        m_planMissionLine->clear();
 
     if (!m_uploadVm)
         return;
@@ -995,8 +973,6 @@ VGVehicleMission *VGPlantInformation::GetPrepareMission() const
 
 void VGPlantInformation::ClearWay()
 {
-    if (m_planMissionLine)
-        m_planMissionLine->clear();
 }
 
 void VGPlantInformation::SetVihevleMisson(const QList<MissionItem*> &items)
@@ -1131,19 +1107,6 @@ int VGPlantInformation::GetDevtype() const
 bool VGPlantInformation::IsRestrain() const
 {
     return m_bRestrain;
-}
-
-bool VGPlantInformation::IsShowWay(const QGeoCoordinate &coor, uint32_t tm) const
-{
-    if (m_planMissionLine && !IsLanded() && coor.isValid())
-    {
-        if (m_planMissionLine->coordinateCount() < 1)
-            return true;
-        auto dis = coor.distanceTo(m_planMissionLine->lastCoordinate());
-        return ((tm>200 && dis < 1e3) || tm>5000) &&  dis > 0.1;
-    }
-
-    return false;
 }
 
 double VGPlantInformation::GetLat() const
@@ -1367,9 +1330,6 @@ void VGPlantInformation::SychFinish(bool bsuc)
  
     if (bsuc)
     {
-        if (m_planMissionLine)
-            m_planMissionLine->clear();
-
         if(qvgApp->plantManager()->IsOneKeyArm())
             SetArm(true);
     }
@@ -1476,15 +1436,6 @@ void VGPlantInformation::setMissionRun()
         m_uploadVm->showSquences(bShow && !IsLanded() && !IsLanded());
 
     _showContinue(GetSelected());
-    if (!m_planMissionLine && bMission)
-    {
-        m_planMissionLine = new VGLandPolyline(this, VGLandPolygon::NoPoint);
-        m_planMissionLine->SetBorderColor(QColor("#F01010"));//"#F01010"
-        m_planMissionLine->SetShowType(Show_Line);
-    }
-
-    if (m_planMissionLine)
-        m_planMissionLine->Show(bShow);
 }
 
 void VGPlantInformation::setParameter(const QString &str, const QVariant &var, bool doAnyway)
@@ -1566,7 +1517,7 @@ void VGPlantInformation::sendCommandInt(MAV_CMD cmd, float f1, float f2, float f
 void VGPlantInformation::ProcssOisFD02(const mavlink_optic_integrfd02_t &oisFD02)
 {
     auto ois = oisFD02;
-    ois.correct_flag = m_bCorrect ? 1 : 0;
+    ois.correct_flag = (m_moreStat && m_moreStat->IsCorrect()) ? 1 : 0;
     if (m_directLink)
     {
         mavlink_message_t msg;
@@ -1637,6 +1588,23 @@ void VGPlantInformation::requestFromUav(uint32_t mavType)
     else if (VGNetManager *nm = qvgApp->netManager())
     {
         nm->requestFromUav(m_planeId, mavType);
+    }
+}
+
+void VGPlantInformation::_setCoordinate(const QGeoCoordinate &coor)
+{
+    bool bValidLast = m_lastPosition.isValid();
+    bool bValid = coor.isValid();
+    auto alt = m_lastPosition.altitude();
+    m_lastPosition = bValid ? coor : QGeoCoordinate();
+    m_lastPosition.setAltitude(alt);
+    emit coordinateChanged();
+    if (bValid != bValidLast)
+    {
+        if (m_moreStat)
+            m_moreStat->ChangeTip();
+        emit accTipChanged();
+        emit gpsTipChanged();
     }
 }
 
@@ -1809,7 +1777,7 @@ void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)
     if (ms - m_tmPrcsXmt > 80)
     {
         m_tmPrcsXmt = ms;
-        setCoordinate(QGeoCoordinate(lat, lon));
+        _setCoordinate(QGeoCoordinate(lat, lon));
         SetAltitude(st.altitude*.1 - 500.0);
         if (m_moreStat)
         {
@@ -1835,7 +1803,7 @@ void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
     if (ms - m_tmPrcsXmt > 80)
     {
         m_tmPrcsXmt = ms;
-        setCoordinate(QGeoCoordinate(lat, lon));
+        _setCoordinate(QGeoCoordinate(lat, lon));
         SetAltitude(st.altitude*.1 - 500.0);
         if (m_moreStat)
         {

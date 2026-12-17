@@ -2,6 +2,7 @@
 #include <QDateTime>
 #include <QEvent>
 #include <QSettings>
+#include <QVector>
 #include <time.h>
 #include "LinkManager.h"
 #include "LinkInterface.h"
@@ -121,21 +122,25 @@ void OisFD02::receiveProtocal(LinkInterface* link, const QByteArray &b)
 void OisFD02::setWorkStat(uint8_t ws)
 {
     if (ws == m_workStat) return;
-    if ((ws & 1) != (m_workStat & 1))
-        emit stat1hanged();
-    if ((ws & 6) != (m_workStat & 6))
-        emit stat2hanged();
-    if ((ws & 0x18) != (m_workStat & 0x18))
-        emit stat3hanged();
-    if ((ws & 0x20) != (m_workStat & 1))
-        emit stat4hanged();
-    if ((ws & 0xc0) != (m_workStat & 0xc0))
-        emit stat5hanged();
+    static  QVector<void(OisFD02::*)()> sFuns = { &OisFD02::stat1Changed, &OisFD02::stat2Changed
+        , &OisFD02::stat3Changed,&OisFD02::stat4Changed,&OisFD02::stat5Changed };
+
+    QVector<bool> sendStats = { (ws & 1) != (m_workStat & 1),
+        (ws & 6) != (m_workStat & 6),       
+        (ws & 0x18) != (m_workStat & 0x18),
+        (ws & 0x20) != (m_workStat & 1),
+        (ws & 0xc0) != (m_workStat & 0xc0) };
+    m_workStat = ws;
+    for (int i = 0; i < sendStats.size(); ++i)
+    {
+        if (sendStats[i])
+            (this->*sFuns[i])();
+    }
 }
 
 QString OisFD02::GetStat1Tip() const
 {
-    return (m_workStat & 1) ? tr("Align") : tr("Navigation");/// Bit0, 0：对准 1：导航;
+    return (m_workStat & 1) ? tr("Navigation") : tr("Align");/// Bit0, 0：对准 1：导航;
 }
 
 QString OisFD02::GetStat2Tip() const

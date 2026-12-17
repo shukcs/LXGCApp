@@ -1,4 +1,5 @@
 ﻿#include "PlantStat.h"
+#include <QVector>
 #include "VGPlantInformation.h"
 #include "VGPlantManager.h"
 #include "VGApplication.h"
@@ -9,7 +10,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 PlantStat::PlantStat(VGPlantInformation *p) : QObject(p), m_horSpeed(0), m_verSpeed(0)
 , m_compassAngle(0), m_rollAngle(0), m_pitchAngle(0), m_precision(0), m_tpPos(0), m_voltage(0)
-, m_bWlcLose(true), m_bRestrain(false), m_bCorrect(false), m_bXmt(false)
+, m_bWlcLose(true), m_bRestrain(false), m_bCorrect(true), m_bXmt(false)
 {
 }
 
@@ -195,35 +196,39 @@ void PlantStat::SetWlcLose(bool b)
 
 void PlantStat::SetXmtStatus(uint32_t st)
 {
-    union UnionXmtSsyStat
-    {
-        uint32_t data;
-        XmtSys_stat st;
-    };
-    UnionXmtSsyStat t;
-    t.data = st;
-    if (m_xmtSysStat.selfCheck != t.st.selfCheck)
-        emit selfCheckChanged();
-    if (m_xmtSysStat.gps_loc != t.st.gps_loc)
-        emit gpsLocChanged();
-    if (m_xmtSysStat.primIN_rcv != t.st.primIN_rcv)
-        emit primINRcvChanged();
-    if (m_xmtSysStat.align_stat != t.st.align_stat)
-        emit alignStatChanged();
-    if (m_xmtSysStat.align_mode != t.st.align_mode)
-        emit alignModeChanged();
-    if (m_xmtSysStat.nav_mode != t.st.nav_mode)
-        emit navModeChanged();
-    if (m_xmtSysStat.guid_obs != t.st.guid_obs)
-        emit guidObsChanged();
-    if (m_xmtSysStat.guid_lock != t.st.guid_lock)
-        emit guidLockChanged();
-
-    m_xmtSysStat = t.st;
     if (!m_bXmt)
     {
         m_bXmt = true;
         emit xmtChanged();
+    }
+    if (m_xmtSysStat.data == st)
+        return;
+    XmtSys_stat t;
+    t.data = st;
+    static  QVector<void(PlantStat::*)()> sFuns = {
+        &PlantStat::selfCheckChanged,
+        &PlantStat::gpsLocChanged,
+        &PlantStat::primINRcvChanged,
+        &PlantStat::alignStatChanged,
+        &PlantStat::alignModeChanged,
+        &PlantStat::navModeChanged,
+        &PlantStat::guidObsChanged,
+        &PlantStat::guidLockChanged
+    };
+    QVector<bool> statChanges = { m_xmtSysStat.selfCheck != t.selfCheck,
+        m_xmtSysStat.gps_loc != t.gps_loc,
+        m_xmtSysStat.primIN_rcv != t.primIN_rcv,
+        m_xmtSysStat.align_stat != t.align_stat,
+        m_xmtSysStat.align_mode != t.align_mode,
+        m_xmtSysStat.nav_mode != t.nav_mode,
+        m_xmtSysStat.guid_obs != t.guid_obs,
+        m_xmtSysStat.guid_lock != t.guid_lock,
+    };
+    m_xmtSysStat.data = st;
+    for (int i = 0; i < statChanges.size(); ++i)
+    {
+        if (statChanges[i])
+            (this->*sFuns[i])();
     }
 }
 
