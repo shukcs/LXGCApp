@@ -340,7 +340,7 @@ private:
     QList<VGBlock *>        m_blocks;
     int                     m_idTimer;
     bool                    m_bCorrect = false;
-    int32_t                 m_tmPrcsXmt = 0;
+    int64_t                 m_tmPrcsXmt = 0;
     ParamtersModel          *m_params = nullptr;
     PlantStat               *m_moreStat = nullptr;
 };

@@ -642,7 +642,7 @@ void VGPlantManager::startQueryMyPlaneStatus()
      info->Show(true);
 
      QString str = info->planeId();
-     if (m_strCur == str && !str.isEmpty())
+     if ((m_strCur==str || !m_plantCur) && !str.isEmpty())
          SetCurPlant(m_strCur);
  }
 
@@ -1164,6 +1164,27 @@ const QStringList &VGPlantManager::GetMntPants() const
     return m_mntPants;
 }
 
+
+bool VGPlantManager::IsShowXmt() const
+{
+    return m_bShowXmt;
+}
+
+void VGPlantManager::SetShowXmt(bool b)
+{
+    if (m_bShowXmt != b)
+    {
+        m_bShowXmt = b;
+        emit showXmtChanged();
+        if (QSettings *st = qvgApp->GetSettings())
+        {
+            st->beginGroup("PlantManager");
+            st->setValue("ShowSysStatus", m_bShowXmt);
+            st->endGroup();
+        }
+    }
+}
+
 bool VGPlantManager::IsVoiceSat() const
 {
     return m_voice & Voice_Sat;
@@ -1189,6 +1210,7 @@ void VGPlantManager::_readConfig()
         m_strCur = st->value("CurPlant", "").toString();
         m_bOneKeyArm = st->value("OneKeyArm", false).toBool();
         m_voice = st->value("voice", Voice_ALL).toUInt();
+        m_bShowXmt = st->value("ShowSysStatus", false).toBool();
 
         int sz = st->beginReadArray("Vehicles");
         for (int i = 0; i < sz; ++i)

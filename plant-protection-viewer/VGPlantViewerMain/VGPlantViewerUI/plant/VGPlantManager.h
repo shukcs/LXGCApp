@@ -52,6 +52,7 @@ class VGPlantManager : public QObject
     Q_PROPERTY(bool  uTrance READ IsUTrance WRITE SetUTrance NOTIFY uTranceChanged)
     Q_PROPERTY(bool sps READ IsSpsPermission NOTIFY spsChanged) //单点作业
     Q_PROPERTY(bool qxsdk READ IsQXUseSdk NOTIFY qxsdkChanged)  //QX使用SDK
+    Q_PROPERTY(bool showXmt READ IsShowXmt  WRITE SetShowXmt NOTIFY showXmtChanged)
 public:
     enum CalibratType {
         Cal_AccM,   ///加标
@@ -121,6 +122,9 @@ protected:
     bool IsUTrance()const;
     void SetUTrance(bool b);
     const QStringList &GetMntPants()const;
+    bool IsShowXmt() const;
+    void SetShowXmt(bool b);
+
     Q_INVOKABLE void writeConfig();
     Q_INVOKABLE void setQxAccount(const QString &acc, const QString &pswd);
     Q_INVOKABLE void getQxAccount();
@@ -160,6 +164,7 @@ signals:
     void mntPantsChanged();
     void uTranceChanged();
     void tmRoitChanged();
+    void showXmtChanged();
 protected slots:
     void onNetStatchanged(int stat);
     void onChildDestroyed(QObject *obj);
@@ -201,6 +206,7 @@ private:
     unsigned                        m_voice;
     float                           m_tmRoit;
     bool                            m_bUTrance;
+    bool                            m_bShowXmt=false;
 };
 
 #endif // __VG_PLANTMANAGER_H__

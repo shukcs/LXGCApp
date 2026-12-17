@@ -7,15 +7,14 @@ ComboBox {
     id: root
     property alias colText: txtItem.color
     property color colBorder: "transparent"
-
+    property color colBG: "white"
     clip:           true
-    implicitHeight: txtItem.contentHeight*1.5
-    implicitWidth:  txtItem.contentWidth + implicitHeight + 4
+    implicitHeight: vgMainPage.fontHeight(root.font) *1.5
     font:   vgMainPage.littleFont()
     indicator:  Rectangle{
         anchors {right: root.right; rightMargin: 1; verticalCenter: root.verticalCenter}
         height: root.height-2
-        width: height
+        width:  height
         color: "transparent"
         Timer{
             id: tmRotate
@@ -35,7 +34,7 @@ ComboBox {
             }
         }
         VGImage {
-            anchors {horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter}
+            anchors {centerIn:parent; horizontalCenterOffset: width/3}
             rotation:   tmRotate.indRotate
             width:      height
             height:     parent.height/2
@@ -47,9 +46,9 @@ ComboBox {
     background: Rectangle {
         id: box
         border {width: 1; color: colBorder}
-        implicitWidth: root.width-2
-        implicitHeight: root.height-2
-        color: root.pressed ? "lightgray" : "white"
+        implicitWidth: root.width
+        implicitHeight: root.height
+        color: root.pressed ? "lightgray" : colBG
         radius: 2
     }
     delegate: ItemDelegate{
@@ -87,8 +86,7 @@ ComboBox {
         id:             txtItem
         text:           root.displayText
         font:           root.font
-        width:          root.width-indicator.width-2
-        anchors.right:   root.indicator.left
+        anchors{right: root.indicator.left; rightMargin: -4; verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: 1}
         color:          "#191919"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

@@ -134,7 +134,7 @@ bool LinkManager::_readTcpLinkConfig() const
     if (QSettings *st = Application::Instance()->GetSettings())
     {
         st->beginGroup("TcpLinkConfig");
-        bool bOpen = st->value("open", Application::Instance()->IsPcApp()).toBool();
+        bool bOpen = st->value("open", false).toBool();
         st->endGroup();
         return bOpen;
     }

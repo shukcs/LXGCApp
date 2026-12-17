@@ -7,7 +7,8 @@ class PlantStat : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(bool correct         READ IsCorrect          WRITE SetCorrect NOTIFY correctChanged)
+    Q_PROPERTY(bool xmt             READ IsXmt              NOTIFY xmtChanged)
+    Q_PROPERTY(bool correct         READ IsCorrect          WRITE  SetCorrect        NOTIFY correctChanged)
     Q_PROPERTY(float compass        READ GetCompassAngle    NOTIFY compassChanged)
     Q_PROPERTY(float roll           READ GetRollAngle       NOTIFY rollChanged)
     Q_PROPERTY(float pitch          READ GetPitchAngle      NOTIFY pitchChanged)
@@ -48,7 +49,9 @@ public:
     void SetFixType(uint8_t tp);
     void SetWlcLose(bool b);
     void SetXmtStatus(uint32_t st);
+    void LostXmtStatus();
 protected:
+    bool IsXmt()const;
     float GetCompassAngle()const;
     float GetRollAngle()const;
     float GetPitchAngle()const;
@@ -76,6 +79,7 @@ protected:
     QString GetGuidObsTip()const;
     QString GetGuidLockTip()const;
 signals:
+    void xmtChanged();
     void correctChanged();
     void compassChanged();
     void rollChanged();
@@ -105,14 +109,18 @@ private:
     float           m_rollAngle;
     float           m_pitchAngle;
     float           m_precision; //航向精度
-    uint8_t         m_satlaNum;
-    uint8_t         m_tpPos;
-    uint8_t         m_gps;
-    uint16_t         m_voltage;  //mv
+    struct
+    {
+        uint16_t        m_voltage;  //mv
+        uint8_t         m_satlaNum;
+        uint8_t         m_tpPos;
+        uint8_t         m_gps;
+        bool            m_bRestrain : 1;
+        bool            m_bWlcLose : 1;
+        bool            m_bCorrect : 1;
+        bool            m_bXmt : 1;
+    };
     float           m_carPercent;
-    bool            m_bRestrain;
-    bool            m_bWlcLose;
-    bool            m_bCorrect = false;
 
     typedef struct XmtSys_stat {
         uint8_t selfCheck : 2;      ///bit0~1 自检状态（0 N/A，1 自检中，2 自检好，3 自检故障）
@@ -124,7 +132,7 @@ private:
         bool guid_obs : 1;          ///bit8 导引头观测情况（0 观测无效，1 观测有效）
         bool guid_lock : 1;         ///bit9 导引头锁定情况（0 搜索状态，1 锁定）
         uint8_t  reserve1 : 6;      ///bit10~31 保留（填 0）
-        uint16_t  reserve2;
+        uint16_t  reserve2 : 16;
     } XmtSys_stat;
     XmtSys_stat m_xmtSysStat = {0};
 };

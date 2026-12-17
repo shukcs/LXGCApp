@@ -92,9 +92,11 @@ void OisFD02::receiveProtocal(LinkInterface* link, const QByteArray &b)
     msg.utc_us = timeStamp(b[66], b[67], b[68], b[69], b[70], b[71], 10*b[72])*1000;
     msg.seq = b[73];
     qvgApp->plantManager()->procssOisFD02(msg);
-    if (msg.utc_us - m_tmLst < 100 * 1000)
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    if (ms - m_tmLst < 100)
         return;
 
+    m_tmLst = ms;
     auto bC = IsConnect();
     m_nNoDataCont = 0;
     SetLatitude(msg.latitude);

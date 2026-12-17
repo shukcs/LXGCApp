@@ -87,7 +87,7 @@ protected:
     LinkManager*            m_linkMgr;
     int                     m_idTimer;
     int                     m_nNoDataCont;
-    int                     m_tmLst = 0;
+    int64_t                 m_tmLst = 0;
     int32_t                 m_lat;
     int32_t                 m_lon;
     float                   m_alt;

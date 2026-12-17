@@ -68,9 +68,19 @@ Rectangle{
             strText:    plantManager.connected ? curPlant.moreStat.pitch.toFixed(1)+qsTr("degree"):"N/A"//"°"
         }
     }
+    VGComboBox {
+        id: cmbSysShow
+        visible: curPlant && curPlant.moreStat.xmt
+        anchors {right: parent.right; rightMargin:3; verticalCenter:parent.verticalCenter}
+        model: [qsTr("Show System status"), qsTr("Hide System status")]
+        colBG: "transparent"
+        colBorder: "#0b80FF"
+        currentIndex: plantManager.showXmt ? 0 : 1
+        onCurrentTextChanged:  plantManager.showXmt = currentIndex===0 ? true : false
+    }
     Grid {
         id: gridLatLon
-        anchors {right: parent.right; rightMargin:8; verticalCenter:parent.verticalCenter}
+        anchors {right: cmbSysShow.visible ? cmbSysShow.left : parent.right; rightMargin:8; verticalCenter:parent.verticalCenter}
         columns: 2
         columnSpacing: 10
         rowSpacing: 2

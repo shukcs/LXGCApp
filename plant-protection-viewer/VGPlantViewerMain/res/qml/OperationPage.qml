@@ -691,6 +691,9 @@ Page {
             if (shrinkPage)
                 shrinkPage.freshValue()
         }
+        XmtSysStatus {
+            anchors {top: colPlant.top; right: colPlant.left; rightMargin: 10}
+        }
         Column {
             id: colPlant
             anchors {top: headerRct.bottom; topMargin: 15; right: parent.right; rightMargin: 60}

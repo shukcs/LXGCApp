@@ -158,7 +158,10 @@ void VGPlantInformation::SetStatus(PlantStatus status)
     if (status == UnConnect)
     {
         if (m_moreStat)
-            m_moreStat->SetFixType(0);;
+        {
+            m_moreStat->SetFixType(0);
+            m_moreStat->LostXmtStatus();
+        }
         m_bSetArm = false;
         SetFlightMode(QString());
         if (!m_homeCoor || !m_homeCoor->IsValid())
@@ -1174,11 +1177,13 @@ void VGPlantInformation::setFlyMode(int md)
 
 void VGPlantInformation::timerEvent(QTimerEvent *e)
 {
-    if (m_directLink && e->timerId()==m_idTimer && QDateTime::currentMSecsSinceEpoch()-m_lastParamTm>1000)
+    if (e->timerId()==m_idTimer)
     {
-        if (!m_params->IsFull())
+        auto ms = QDateTime::currentMSecsSinceEpoch();
+        if (m_directLink && ms-m_lastParamTm>1000 && !m_params->IsFull())
             m_directLink->getParametesList();
-
+        if (ms - m_tmPrcsXmt > 2000 && m_moreStat)
+            m_moreStat->LostXmtStatus();
         return;
     }
     QObject::timerEvent(e);
@@ -1800,9 +1805,10 @@ void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)
     auto lon = st.lon *  180.0 / 0x7fffffff;
     auto spN = st.speed_N * 100.0 / (0xffff);
     auto spE = st.speed_E * 100.0 / (0xffff);
-    if (st.time_boot_ms - m_tmPrcsXmt > 50 || st.time_boot_ms < m_tmPrcsXmt)
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    if (ms - m_tmPrcsXmt > 80)
     {
-        m_tmPrcsXmt = st.time_boot_ms;
+        m_tmPrcsXmt = ms;
         setCoordinate(QGeoCoordinate(lat, lon));
         SetAltitude(st.altitude*.1 - 500.0);
         if (m_moreStat)
@@ -1825,9 +1831,10 @@ void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
     auto lon = st.lon *  180.0 / 0x7fffffff;
     auto spN = st.speed_N * 100.0 / (0x7fff);
     auto spE = st.speed_E * 100.0 / (0x7fff);
-    if (st.time_boot_ms - m_tmPrcsXmt > 50 || st.time_boot_ms < m_tmPrcsXmt)
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    if (ms - m_tmPrcsXmt > 80)
     {
-        m_tmPrcsXmt = st.time_boot_ms;
+        m_tmPrcsXmt = ms;
         setCoordinate(QGeoCoordinate(lat, lon));
         SetAltitude(st.altitude*.1 - 500.0);
         if (m_moreStat)

@@ -9,11 +9,11 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 PlantStat::PlantStat(VGPlantInformation *p) : QObject(p), m_horSpeed(0), m_verSpeed(0)
 , m_compassAngle(0), m_rollAngle(0), m_pitchAngle(0), m_precision(0), m_tpPos(0), m_voltage(0)
-, m_bWlcLose(true), m_bRestrain(false)
+, m_bWlcLose(true), m_bRestrain(false), m_bCorrect(false), m_bXmt(false)
 {
 }
 
-PlantStat::~PlantStat()
+PlantStat::~PlantStat() 
 {
 }
 
@@ -63,6 +63,11 @@ void PlantStat::SetSpeedHor(float f)
         return;
     m_horSpeed = f;
     emit horSpeedChanged();
+}
+
+bool PlantStat::IsXmt() const
+{
+    return m_bXmt;
 }
 
 float PlantStat::GetCompassAngle() const
@@ -215,6 +220,20 @@ void PlantStat::SetXmtStatus(uint32_t st)
         emit guidLockChanged();
 
     m_xmtSysStat = t.st;
+    if (!m_bXmt)
+    {
+        m_bXmt = true;
+        emit xmtChanged();
+    }
+}
+
+void PlantStat::LostXmtStatus()
+{
+    if (m_bXmt)
+    {
+        m_bXmt = false;
+        emit xmtChanged();
+    }
 }
 
 bool PlantStat::IsCorrect() const
@@ -319,7 +338,7 @@ QString PlantStat::GetGuidObsTip() const
 QString PlantStat::GetGuidLockTip() const
 {
     ///bit9 导引头锁定情况（0 搜索状态，1 锁定）
-    return m_xmtSysStat.guid_lock ? tr("Search") : tr("Lock");
+    return m_xmtSysStat.guid_lock ? tr("Lock") : tr("Search");
 }
 
 void PlantStat::SetFixType(uint8_t fixType)
