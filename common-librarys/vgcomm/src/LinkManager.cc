@@ -36,8 +36,9 @@ class SerialStatModel : public QAbstractListModel
         QString         name;
         int             baut;
         SerialCommand   *sCmd;
+        bool            bAutoConnect;
         SerialStruct(const QString &n = QString(), int bt=115200, SerialCommand *cmd=nullptr)
-            : name(n), baut(bt), sCmd(cmd) {}
+            : name(n), baut(bt), sCmd(cmd), bAutoConnect(true){}
     };
 public:
     SerialStatModel(LinkManager *p = nullptr) : QAbstractListModel(p)
@@ -52,39 +53,33 @@ public:
         QStringList strLS;
         for (auto &portInfo : portInfos)
         {
-            strLS << SerialCommand::cleanPortDisplayname(portInfo.portName());
+            strLS << portInfo.portName();
         }
-        int i = 0;
-        for (auto itr = m_serials.begin(); itr != m_serials.end(); )
+        _removeUnexpect(strLS);
+        for (auto &portInfo : portInfos)
         {
-            bool b = itr->sCmd != nullptr;
-            if (strLS.contains(itr->name))
-            {
-                ++itr;
-            }
-            else
-            {
-                if (b)beginRemoveRows(QModelIndex(), i, i);
-                itr = m_serials.erase(itr);
-                if (b)endRemoveRows();
-            }          
-            if (b)
-                ++i;
-        }
-        for (auto &name : strLS)
-        {
-            auto p = getByName(name);
+            int i = -1;
+            auto p = getByName(portInfo.portName(), &i);
             if (p)
             {
                 if (p->sCmd)
-                    return;
+                    continue;
+
+                beginInsertRows(QModelIndex(), i, i);
+                p->sCmd = _createCmd(portInfo, p->baut);
+                endInsertRows();
+                p->bAutoConnect = !portInfo.isBootloader() && !portInfo.boardTypeGPS();
+                if (i >= 0)
+                    emit dataChanged(index(i), index(i));
             }
             else
             {
-                m_serials << SerialStruct(name);
-                p = &m_serials.back();
+                auto c = rowCount();
+                beginInsertRows(QModelIndex(), c, c);
+                m_serials << SerialStruct(portInfo.portName(), 115200, _createCmd(portInfo));
+                m_serials.back().bAutoConnect = !portInfo.isBootloader() && !portInfo.boardTypeGPS();
+                endInsertRows();
             }
-            p->sCmd = new SerialCommand(this);
         }
     }
 protected:
@@ -108,21 +103,29 @@ protected:
                 return p->baut;
             else if (Qt::UserRole + 2 == role)
                 return QVariant::fromValue(p->sCmd);
+            else if (Qt::UserRole + 3 == role)
+                return SerialCommand::supportedBaudRates().indexOf(QString::number(p->baut));
         }
         return QVariant();
     }
     QHash<int, QByteArray> roleNames(void) const override
     {
         static QHash<int, QByteArray> hash = { { Qt::DisplayRole ,"modelData" },{ Qt::UserRole + 1, "baut" }
-        ,{ Qt::UserRole + 2, "serial" } };
+        ,{ Qt::UserRole + 2, "serial" }, { Qt::UserRole + 3, "buatIndex" } };
         return hash;
     }
-    SerialStruct *getByName(const QString &name)
+    SerialStruct *getByName(const QString &name, int *index=nullptr)
     {
+        int i = 0;
         for (auto &itr : m_serials)
         {
             if (itr.name == name)
+            {
+                if (index)*index = i;
                 return &itr;
+            }
+            if (itr.sCmd)
+                ++i;
         }
         return nullptr;
     }
@@ -139,7 +142,66 @@ protected:
         }
         return nullptr;
     }
+    
 private:
+    SerialCommand *_createCmd(const SerialPortInfo &info, int baud = 115200)
+    {
+        auto boardType = info.boardType();
+        auto ret = new SerialCommand(boardType, this);
+        if (ret)
+        {
+            switch (boardType)
+            {
+            case SerialPortInfo::BoardTypePX4FMUV1:
+            case SerialPortInfo::BoardTypePX4FMUV2:
+            case SerialPortInfo::BoardTypePX4FMUV4:
+            case SerialPortInfo::BoardTypePixhawk:
+                ret->setUsbDirect(true);
+                break;
+            case SerialPortInfo::BoardTypePX4Flow:
+                break;
+            case SerialPortInfo::BoardTypeSiKRadio:
+                ret->setStopBits(1);
+                ret->setFlowControl(0);
+                ret->setDataBits(8);
+                ret->setParity(0);
+                break;
+            }
+            ret->setName(info.systemLocation());
+            ret->setBaud(baud);
+            connect(ret, &SerialCommand::baudChanged, this, [=] {
+                auto cmd = (SerialCommand*)sender();
+                auto idx = 0;
+                for (auto &itr : m_serials)
+                {
+                    if (cmd == itr.sCmd)
+                    {
+                        itr.baut = cmd->baud();
+                        emit dataChanged(index(idx), index(idx));
+                        return;
+                    }
+                    if (itr.sCmd) ++idx;
+                }
+            });
+        }
+        return ret;
+    }
+    void _removeUnexpect(const QStringList &strLS)
+    {
+        int i = 0;
+        for (auto itr = m_serials.begin(); itr != m_serials.end(); ++itr)
+        {
+            if (itr->sCmd && !strLS.contains(itr->name))
+            {
+                beginRemoveRows(QModelIndex(), i, i);
+                itr->sCmd->deleteLater();
+                itr->sCmd = nullptr;
+                endRemoveRows();
+            }
+            if (itr->sCmd)
+                ++i;
+        }
+    }
     void _readSerialConfig()
     {
         if (QSettings *st = Application::Instance()->GetSettings())
@@ -166,6 +228,7 @@ private:
         }
     }
 private:
+    friend class LinkManager;
     QVector<SerialStruct> m_serials;
 };
 /********************************************************************************************************
@@ -180,7 +243,6 @@ LinkManager::LinkManager(QObject *parent) : QObject(parent), m_mavlinkChannelsUs
     connect(this, &LinkManager::_shutdown, this, &LinkManager::onShutdown);
     m_bOpenUdp = _readUdpLinkConfig();
     m_bOpenTcp = _readTcpLinkConfig();
-    _readSerialConfig();
 }
 
 LinkManager::~LinkManager()
@@ -289,95 +351,24 @@ void LinkManager::_writeTcpLinkConfig()
     }
 }
 
-void LinkManager::_readSerialConfig()
+void LinkManager::_updateSerialLinks()
 {
-    if (QSettings *st = Application::Instance()->GetSettings())
+    auto portInfos = SerialPortInfo::availablePorts();
+    m_serialCmdModel->Update(portInfos);
+    for (auto &itr : m_serialCmdModel->m_serials)
     {
-        st->beginGroup("serialConfig");
-        for (auto itr : st->allKeys())
-        {
-            m_serialsBaut[itr] = st->value(itr).toInt();
-        }
-        st->endGroup();
-    }
-}
-
-void LinkManager::_updateSerialLinks(QStringList &currentPorts)
-{
-    for (const SerialPortInfo portInfo : SerialPortInfo::availablePorts())
-    {
-        currentPorts << portInfo.systemLocation();
-        SerialPortInfo::BoardType_t boardType = portInfo.boardType();
+        auto cmd = itr.sCmd;
+        if (!cmd || !itr.bAutoConnect) continue;
+        auto boardType = (SerialPortInfo::BoardType_t)itr.sCmd->BaordType();
 
         if (boardType != SerialPortInfo::BoardTypeUnknown)
         {
-            if (portInfo.isBootloader())
-                continue;
-#ifndef __android__
-            if (portInfo.boardTypeGPS())
-                continue;
-#endif
-            if (auto c = _autoconnectCommandOfName(portInfo.systemLocation()))
+            if (cmd->isDisconnect())
             {
-                if (c->isDisconnect())
-                {
-                    c->connectLink();
-                    _addLink(c->link(), true);
-                }
+                cmd->connectLink();
+                _addLink(cmd->link(), true);
                 continue;
-            }
-
-            if (!m_autoconnectWaitList.contains(portInfo.systemLocation()))
-            {
-                m_autoconnectWaitList[portInfo.systemLocation()] = 1;
-                continue;
-            }
-
-            if (++m_autoconnectWaitList[portInfo.systemLocation()] * AutoconnectUpdateTimerMSecs > AutoconnectConnectDelayMSecs)
-            {
-                SerialCommand *pSerialCmd = NULL;
-                m_autoconnectWaitList.remove(portInfo.systemLocation());
-                switch (boardType)
-                {
-                case SerialPortInfo::BoardTypePX4FMUV1:
-                case SerialPortInfo::BoardTypePX4FMUV2:
-                case SerialPortInfo::BoardTypePX4FMUV4:
-                case SerialPortInfo::BoardTypePixhawk:
-                    pSerialCmd = new SerialCommand(this);
-                    pSerialCmd->setUsbDirect(true);
-                    break;
-                case SerialPortInfo::BoardTypePX4Flow:
-                    pSerialCmd = new SerialCommand();
-                    break;
-                case SerialPortInfo::BoardTypeSiKRadio:
-                    pSerialCmd = new SerialCommand(this);
-                    pSerialCmd->setStopBits(1);
-                    pSerialCmd->setFlowControl(0);
-                    pSerialCmd->setDataBits(8);
-                    pSerialCmd->setParity(0);
-                    break;
-                default:
-                    qWarning() << "Internal error";
-                    continue;
-                }
-
-                if (pSerialCmd)
-                {
-                    auto itr = m_serialsBaut.find(SerialCommand::cleanPortDisplayname(portInfo.systemLocation()));
-                    if (itr != m_serialsBaut.end())
-                        pSerialCmd->setBaud(itr.value());
-                    else if (boardType == SerialPortInfo::BoardTypeSiKRadio)
-                        pSerialCmd->setBaud(m_UAVRadioBaud);
-                    else
-                        pSerialCmd->setBaud(115200);
-
-                    pSerialCmd->setName(portInfo.systemLocation());
-                    connect(pSerialCmd, &QObject::destroyed, this, &LinkManager::onLinkDistroied);
-                    connect(pSerialCmd, &SerialCommand::baudChanged, this, [=] { _updateBaut(SerialCommand::cleanPortDisplayname(pSerialCmd->getName()), pSerialCmd->baud()); });
-                    pSerialCmd->connectLink();
-                    _addLink(pSerialCmd->link(), true);
-                }
-            }
+            };
         }
     }
 }
@@ -425,6 +416,9 @@ void LinkManager::_addCmd(LinkCommand *cmd, bool bAutoSerials)
     else if (bAutoSerials && !m_serialCmds.contains((SerialCommand*)cmd))
     {
         m_serialCmds.append((SerialCommand*)cmd);
+        connect(cmd, &QObject::destroyed, this, [=](QObject *obj) {
+            m_serialCmds.removeAll((SerialCommand*)obj);
+        });
     }
 }
 
@@ -454,21 +448,6 @@ void LinkManager::SetBleAutotLink(bool b)
 
     m_bBleAutoLink = b;
     emit bleAutotLinkChanged();
-}
-
-void LinkManager::_updateBaut(const QString &serialName, int baud)
-{
-    auto itr = m_serialsBaut.find(serialName);
-    if (itr == m_serialsBaut.end() || itr.value() != baud)
-    {
-        m_serialsBaut[serialName] = baud;
-        if (QSettings *st = Application::Instance()->GetSettings())
-        {
-            st->beginGroup("serialConfig");
-            st->setValue(serialName, baud);
-            st->endGroup();
-        }
-    }
 }
 
 void LinkManager::onShutdown(const QList<LinkCommand*> &cmds)
@@ -517,24 +496,10 @@ void LinkManager::_updateAutoConnectLinks(void)
     _checkUdpLink();
     _checkTcpLink();
 #ifndef __ios__
-    QStringList currentPorts;
     if (m_bCheckPx4)
-        _updateSerialLinks(currentPorts);
+        _updateSerialLinks();
 
     _checkBleLink();
-    for (SerialCommand *linkCmd : m_serialCmds)
-    {
-        if (!linkCmd)
-            continue;
-
-        if (!currentPorts.contains(linkCmd->getName()))
-        {
-            if (linkCmd->isConnect() && linkCmd->link()->IsActive())
-                continue;
-
-            DeleteLink(linkCmd->link());
-        }
-    }
 #endif // !__ios__
 }
 
@@ -556,21 +521,9 @@ QStringList LinkManager::linkTypeStrings(void) const
     return list;
 }
 
-void LinkManager::_updateSerialPorts()
+QAbstractItemModel *LinkManager::serialPorts(void)const
 {
-#ifndef __ios__
-    QList<QSerialPortInfo> portList = QSerialPortInfo::availablePorts();
-    for (const QSerialPortInfo &info : portList)
-    {
-        m_commPortDisplayList += SerialCommand::cleanPortDisplayname(info.systemLocation().trimmed());
-    }
-    emit commPortsChanged();
-#endif
-}
-
-QStringList /*QAbstractItemModel **/LinkManager::serialPorts(void)
-{
-    return m_commPortDisplayList;
+    return m_serialCmdModel;
 }
 
 bool LinkManager::containsLink(LinkInterface *link)const
@@ -602,15 +555,12 @@ QStringList LinkManager::serialBaudRates(void)
 
 LinkCommand *LinkManager::createLinkCmd(int tp)
 {
-    if(tp == LinkCommand::TypeSerial)
-        _updateSerialPorts();
-
     return LinkCommand::createSettings(tp, this);
 }
 
 void LinkManager::endCreateLinkCmd(LinkCommand *cmd, bool bLink)
 {
-    if (!cmd)
+    if (!cmd || cmd->isConnect())
         return;
 
     if (!bLink || (isLinked(cmd->getName(), cmd->type()) && !m_linkCmds.contains(cmd)))
@@ -635,7 +585,6 @@ void LinkManager::setBautSerial(const QString &name, int baut)
             return;
         }
     }
-    _updateBaut(name, baut);
 }
 
 bool LinkManager::isLinked(const QString &name, int tp)
@@ -651,8 +600,8 @@ bool LinkManager::isLinked(const QString &name, int tp)
 
 int LinkManager::serialBautIndex(const QString &name)
 {
-    auto itr = m_serialsBaut.find(name);
-    auto baud = itr == m_serialsBaut.end() ? 57600 : itr.value();
+    auto st = m_serialCmdModel->getByName(name);
+    auto baud = st ? st->baut : 57600;
     return serialBaudRates().indexOf(QString::number(baud));
 }
 
@@ -694,7 +643,6 @@ void LinkManager::timerEvent(QTimerEvent *e)
     if (e->timerId() == m_tmLinkCheck)
     {
         _updateAutoConnectLinks();
-        _updateSerialPorts();
         return;
     }
     QObject::timerEvent(e);

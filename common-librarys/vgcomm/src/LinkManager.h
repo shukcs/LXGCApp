@@ -21,15 +21,15 @@ class VGCOMMSHARED_EXPORT LinkManager : public QObject
     Q_PROPERTY(bool                 openTcp           READ IsOpenTcp         WRITE SetOpenTcp      NOTIFY openTcpChanged)
     Q_PROPERTY(QStringList          serialBaudRates   READ serialBaudRates   CONSTANT)
     Q_PROPERTY(bool                 autoLinkPX4       READ IsAutoLinkPX4     WRITE SetAutoLinkPX4  NOTIFY autoLinkPX4Changed)
-    Q_PROPERTY(/*QAbstractItemModel*/QStringList  serialPorts       READ serialPorts       CONSTANT)
+    Q_PROPERTY(QAbstractItemModel*  serialPorts       READ serialPorts       CONSTANT)
     /// Unit Test has access to private constructor/destructor
 public:
     explicit LinkManager(QObject *parent = 0);
     ~LinkManager();
     bool IsBleAvailable(void)const;
-    QStringList linkTypeStrings(void) const;
+    QStringList linkTypeStrings(void)const;
     QStringList serialBaudRates(void);
-    QStringList/*QAbstractItemModel **/serialPorts(void);
+    QAbstractItemModel *serialPorts()const;
 
     bool containsLink(LinkInterface *link)const;
     /// @return true: specified link is an autoconnect link
@@ -70,7 +70,6 @@ signals:
     void openTcpChanged(bool);
     void connectLink(LinkInterface* link);
     void commPortStringsChanged();
-    void commPortsChanged();
     void communicationError(const QString& title, const QString& error);
     void _shutdown(const QList<LinkCommand*> &cmds);
     void bleAutotLinkChanged();
@@ -86,7 +85,6 @@ private:
 #endif
     bool _connectionsSuspendedMsg(void);
     void _updateAutoConnectLinks(void);
-    void _updateSerialPorts();
     void _addLink(LinkInterface *link, bool bAutoSerials=false);
 	void _addCmd(LinkCommand *cmd, bool bAutoSerials=false);
     void _checkUdpLink();
@@ -97,12 +95,10 @@ private:
 
     bool _readTcpLinkConfig()const;
     void _writeTcpLinkConfig();
-    void _readSerialConfig();
-    void _updateSerialLinks(QStringList &currentPorts);
+    void _updateSerialLinks();
 #ifndef __ios__
     SerialCommand* _autoconnectCommandOfName(const QString& portName);
 #endif
-    void _updateBaut(const QString &serialName, int baud);
 private:                 ///< true: Link configurations have been loaded
     uint32_t m_mavlinkChannelsUsedBitMask;
     MAVLinkProtocol *m_mavlinkProtocol;
@@ -115,9 +111,6 @@ private:                 ///< true: Link configurations have been loaded
 
     QList<LinkCommand *>    m_linkCmds;
     QList<SerialCommand *>  m_serialCmds;
-    QMap<QString, int>  m_autoconnectWaitList;   ///< key: SerialPortInfo.systemLocation, value: wait count
-    QMap<QString, int>  m_serialsBaut;   ///记录串口默认baut率
-    QStringList         m_commPortDisplayList;
     class SerialStatModel *m_serialCmdModel;
 };
 

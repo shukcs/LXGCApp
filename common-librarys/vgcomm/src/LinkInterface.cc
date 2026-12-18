@@ -67,7 +67,12 @@ void LinkInterface::reset()
 
 void LinkInterface::setProtocol(ProtocolType t)
 {
-    m_protocol = t;
+    if (m_protocol != t)
+    {
+        m_protocol = t;
+        if (auto c = m_protocol > 0 ? getLinkCommand() : nullptr)
+            c->SetLinkStat(LinkCommand::St_Connected);
+    }
 }
 
 LinkInterface::ProtocolType LinkInterface::getProtocol() const

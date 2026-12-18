@@ -87,10 +87,6 @@ LinkCommand *LinkCommand::createSettings(int type, QObject *p)
 {
     switch(type)
     {
-#ifndef __ios__
-    case LinkCommand::TypeSerial:
-        return new SerialCommand(p);
-#endif
     case LinkCommand::TypeUdp:
         if (m_udpCmd == nullptr)
             m_udpCmd = new UDPCommand(p);

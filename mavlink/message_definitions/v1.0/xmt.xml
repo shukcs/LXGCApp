@@ -5,145 +5,145 @@
   <messages>
     <message id="13000" name="FPV_STATUS">
       <description>FPV飞控数据帧</description>
-      <field type="uint32_t" name="time_boot_ms" units="ms">系统时标（字节 1~4）</field>
-      <field type="int32_t" name="lon" units="degree">经度（字节 5~8），[-180,180]，LSB：180/(2^31-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int32_t" name="lat" units="degree">纬度（字节 9~12），[-90,90]，LSB：90/(2^31-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="uint16_t" name="altitude" units="m">高度（字节 13~14），[-500,5000]，LSB：0.1，零偏：-500；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="speed_N" units="m/s">北向速度（字节 15~16），[-100,100]，LSB：100/(2^15-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="speed_E" units="m/s">东向速度（字节 17~18），[-100,100]，LSB：100/(2^15-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="speed_G" units="m/s">地向速度（字节 19~20），[-100,100]，LSB：100/(2^15-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="roll" units="degree">滚转角（字节 21~22），[-180,180]，LSB：180/(2^15-1)</field>
-      <field type="int16_t" name="pitch" units="degree">俯仰角（字节 23~24），[-90,90]，LSB：180/(2^15-1)</field>
-      <field type="int16_t" name="yaw" units="degree">偏航角（字节 25~26），[-180,180]，LSB：180/(2^15-1)</field>
-      <field type="int32_t" name="q1">四元数1（w，body→NED，字节 27~30），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int32_t" name="q2">四元数2（x，body→NED，字节 31~34），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int32_t" name="q3">四元数3（y，body→NED，字节 35~38），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int32_t" name="q4">四元数4（z，body→NED，字节 39~42），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int16_t" name="acc_X" units="m/s^2">加速度X（字节 43~44），[-160,160]，LSB：160/(2^15-1)</field>
-      <field type="int16_t" name="acc_Y" units="m/s^2">加速度Y（字节 45~46），[-160,160]，LSB：160/(2^15-1)</field>
-      <field type="int16_t" name="acc_Z" units="m/s^2">加速度Z（字节 47~48），[-160,160]，LSB：160/(2^15-1)</field>
-      <field type="int16_t" name="angu_vel_X" units="degree/s">角速度X（字节 49~50），[-400,400]，LSB：400/(2^15-1)</field>
-      <field type="int16_t" name="angu_vel_Y" units="degree/s">角速度Y（字节 51~52），[-400,400]，LSB：400/(2^15-1)</field>
-      <field type="int16_t" name="angu_vel_Z" units="degree/s">角速度Z（字节 53~54），[-400,400]，LSB：400/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_1" units="degree">电机控1（字节 55~56），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_2" units="degree">电机控2（字节 57~58），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_3" units="degree">电机控3（字节 59~60），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_4" units="degree">电机控4（字节 61~62），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_1" units="degree">电机控反馈1（字节 63~64），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_2" units="degree">电机控反馈2（字节 65~66），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_3" units="degree">电机控反馈3（字节 67~68），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_4" units="degree">电机控反馈4（字节 69~70），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="attack_angu" units="degree">攻角（字节 71~72），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="side_slip_angu" units="degree">侧滑角（字节 73~74），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="uint16_t" name="throttle">油门（字节 75~76），[0,1]，LSB：0.0001</field>
-      <field type="uint32_t" name="target_dis" units="m">机目距离（字节 77~80），[0, 4294967295]，LSB：0.01</field>
-      <field type="uint32_t" name="sys_stat">系统状态字（字节 81~84）：bit0~1 自检状态（0 N/A，1 自检中，2 自检好，3 自检故障），bit2 GPS定位状态（0 未定位，1 已定位），bit3 主惯导数据接收状态（0 未接收，1 已接收），bit4~5 对准状态（0 准备，1 对准中，2 对准/装订完成，3 对准失败），bit6 对准模式（0 A传递对准，1 B仿真装订），bit7 导航模式（0 纯惯性，1 组合导航），bit8 导引头观测情况（0 观测无效，1 观测有效），bit9 导引头锁定情况（0 搜索状态，1 锁定），bit10~31 保留（填 0）</field>
-      <field type="uint32_t" name="sys_data">系统数据字（字节 85~88）</field>
+      <field type="uint32_t" name="time_boot_ms" units="ms">系统时标(字节 1~4)</field>
+      <field type="int32_t" name="lon" units="degree">经度(字节 5~8), [-180,180], LSB: 180/(2^31-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int32_t" name="lat" units="degree">纬度(字节 9~12), [-90,90], LSB: 90/(2^31-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="uint16_t" name="altitude" units="m">高度(字节 13~14), [-500,5000], LSB: 0.1, offset:-500; 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="speed_N" units="m/s">北向速度(字节 15~16), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="speed_E" units="m/s">东向速度(字节 17~18), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="speed_G" units="m/s">地向速度(字节 19~20), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="roll" units="degree">滚转角(字节 21~22), [-180,180], LSB: 180/(2^15-1)</field>
+      <field type="int16_t" name="pitch" units="degree">俯仰角(字节 23~24), [-90,90], LSB: 180/(2^15-1)</field>
+      <field type="int16_t" name="yaw" units="degree">偏航角(字节 25~26), [-180,180], LSB: 180/(2^15-1)</field>
+      <field type="int32_t" name="q1">四元数1(w, body→NED, 字节 27~30), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int32_t" name="q2">四元数2(x, body→NED, 字节 31~34), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int32_t" name="q3">四元数3(y, body→NED, 字节 35~38), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int32_t" name="q4">四元数4(z, body→NED, 字节 39~42), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int16_t" name="acc_X" units="m/s^2">加速度X(字节 43~44), [-160,160], LSB: 160/(2^15-1)</field>
+      <field type="int16_t" name="acc_Y" units="m/s^2">加速度Y(字节 45~46), [-160,160], LSB: 160/(2^15-1)</field>
+      <field type="int16_t" name="acc_Z" units="m/s^2">加速度Z(字节 47~48), [-160,160], LSB: 160/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_X" units="degree/s">角速度X(字节 49~50), [-400,400], LSB: 400/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_Y" units="degree/s">角速度Y(字节 51~52), [-400,400], LSB: 400/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_Z" units="degree/s">角速度Z(字节 53~54), [-400,400], LSB: 400/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_1" units="degree">电机控1(字节 55~56), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_2" units="degree">电机控2(字节 57~58), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_3" units="degree">电机控3(字节 59~60), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_4" units="degree">电机控4(字节 61~62), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_1" units="degree">电机控反馈1(字节 63~64), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_2" units="degree">电机控反馈2(字节 65~66), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_3" units="degree">电机控反馈3(字节 67~68), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_4" units="degree">电机控反馈4(字节 69~70), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="attack_angu" units="degree">攻角(字节 71~72), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="side_slip_angu" units="degree">侧滑角(字节 73~74), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="uint16_t" name="throttle">油门(字节 75~76), [0,1], LSB: 0.0001</field>
+      <field type="uint32_t" name="target_dis" units="m">机目距离(字节 77~80), [0, 4294967295], LSB: 0.01</field>
+      <field type="uint32_t" name="sys_stat">系统状态字(字节 81~84): bit0~1 自检状态(0 N/A, 1 自检中, 2 自检好, 3 自检故障), bit2 GPS定位状态(0 未定位, 1 已定位), bit3 主惯导数据接收状态(0 未接收, 1 已接收), bit4~5 对准状态(0 准备, 1 对准中, 2 对准/装订完成, 3 对准失败), bit6 对准模式(0 A传递对准, 1 B仿真装订), bit7 导航模式(0 纯惯性, 1 组合导航), bit8 导引头观测情况(0 观测无效, 1 观测有效), bit9 导引头锁定情况(0 搜索状态, 1 锁定), bit10~31 保留(填 0)</field>
+      <field type="uint32_t" name="sys_data">系统数据字(字节 85~88)</field>
     </message>
 	<message id="13001" name="TASK_STATUS">
       <description>XMT Task frame</description>
       <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field>
-      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB：180/(2^31-1)</field>
-      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB：90 /(2^31-1)</field>
-      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB：0.1，offset： -500</field>
+      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB: 180/(2^31-1)</field>
+      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB: 90 /(2^31-1)</field>
+      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB: 0.1, offset:  -500</field>
       <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
       <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
     </message>
 	<message id="13002" name="TASK_STATUS_ACK">
       <description>XMT task frame ack, </description>
       <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field> 
-      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB：180/(2^31-1)</field>
-      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB：90 /(2^31-1)</field>
-      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB：0.1，offset： -500</field>
+      <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB: 180/(2^31-1)</field>
+      <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB: 90 /(2^31-1)</field>
+      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB: 0.1, offset:  -500</field>
       <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
       <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
       <field type="uint8_t" name="result" units="m/s">trigger condition</field>
     </message>
     <message id="13003" name="XMT_STATUS">
       <description>XMT飞控数据帧</description>
-      <field type="uint32_t" name="time_boot_ms" units="ms">系统时标（字节 1~4）</field>
-      <field type="int32_t" name="lon" units="degree">经度（字节 5~8），[-180,180]，LSB：180/(2^31-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int32_t" name="lat" units="degree">纬度（字节 9~12），[-90,90]，LSB：90/(2^31-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="uint16_t" name="altitude" units="m">高度（字节 13~14），[-500,5000]，LSB：0.1，零偏：-500；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="speed_N" units="m/s">北向速度（字节 15~16），[-100,100]，LSB：100/(2^15-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="speed_E" units="m/s">东向速度（字节 17~18），[-100,100]，LSB：100/(2^15-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="speed_G" units="m/s">地向速度（字节 19~20），[-100,100]，LSB：100/(2^15-1)；来自 Nav 原始解（不可用时回退 AHRS），原始 GPS 见 GNSS_STATUS（13005）</field>
-      <field type="int16_t" name="roll" units="degree">滚转角（字节 21~22），[-180,180]，LSB：180/(2^15-1)</field>
-      <field type="int16_t" name="pitch" units="degree">俯仰角（字节 23~24），[-90,90]，LSB：180/(2^15-1)</field>
-      <field type="int16_t" name="yaw" units="degree">偏航角（字节 25~26），[-180,180]，LSB：180/(2^15-1)</field>
-      <field type="int32_t" name="q1">四元数1（w，body→NED，字节 27~30），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int32_t" name="q2">四元数2（x，body→NED，字节 31~34），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int32_t" name="q3">四元数3（y，body→NED，字节 35~38），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int32_t" name="q4">四元数4（z，body→NED，字节 39~42），[-1,1]，LSB：1/(2^31-1)</field>
-      <field type="int16_t" name="acc_X" units="m/s^2">加速度X（字节 43~44），[-160,160]，LSB：160/(2^15-1)</field>
-      <field type="int16_t" name="acc_Y" units="m/s^2">加速度Y（字节 45~46），[-160,160]，LSB：160/(2^15-1)</field>
-      <field type="int16_t" name="acc_Z" units="m/s^2">加速度Z（字节 47~48），[-160,160]，LSB：160/(2^15-1)</field>
-      <field type="int16_t" name="angu_vel_X" units="degree/s">角速度X（字节 49~50），[-400,400]，LSB：400/(2^15-1)</field>
-      <field type="int16_t" name="angu_vel_Y" units="degree/s">角速度Y（字节 51~52），[-400,400]，LSB：400/(2^15-1)</field>
-      <field type="int16_t" name="angu_vel_Z" units="degree/s">角速度Z（字节 53~54），[-400,400]，LSB：400/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_1" units="degree">电机控1（字节 55~56），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_2" units="degree">电机控2（字节 57~58），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_3" units="degree">电机控3（字节 59~60），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="ctrl_rudder_4" units="degree">电机控4（字节 61~62），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_1" units="degree">电机控反馈1（字节 63~64），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_2" units="degree">电机控反馈2（字节 65~66），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_3" units="degree">电机控反馈3（字节 67~68），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="fdbk_rudder_4" units="degree">电机控反馈4（字节 69~70），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="attack_angu" units="degree">攻角（字节 71~72），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="int16_t" name="side_slip_angu" units="degree">侧滑角（字节 73~74），[-30,30]，LSB：30/(2^15-1)</field>
-      <field type="uint16_t" name="throttle">油门（字节 75~76），[0,1]，LSB：0.0001</field>
-      <field type="uint32_t" name="target_dis" units="m">机目距离（字节 77~80），[0, 4294967295]，LSB：0.01</field>
-      <field type="uint32_t" name="sys_stat">系统状态字（字节 81~84）：bit0~1 自检状态（0 N/A，1 自检中，2 自检好，3 自检故障），bit2 GPS定位状态（0 未定位，1 已定位），bit3 主惯导数据接收状态（0 未接收，1 已接收），bit4~5 对准状态（0 准备，1 对准中，2 对准/装订完成，3 对准失败），bit6 对准模式（0 A传递对准，1 B仿真装订），bit7 导航模式（0 纯惯性，1 组合导航），bit8 导引头观测情况（0 观测无效，1 观测有效），bit9 导引头锁定情况（0 搜索状态，1 锁定），bit10~31 保留（填 0）</field>
-      <field type="uint32_t" name="sys_data">系统数据字（字节 85~88）</field>
+      <field type="uint32_t" name="time_boot_ms" units="ms">系统时标(字节 1~4)</field>
+      <field type="int32_t" name="lon" units="degree">经度(字节 5~8), [-180,180], LSB: 180/(2^31-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int32_t" name="lat" units="degree">纬度(字节 9~12), [-90,90], LSB: 90/(2^31-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="uint16_t" name="altitude" units="m">高度(字节 13~14), [-500,5000], LSB: 0.1, 零偏: -500; 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="speed_N" units="m/s">北向速度(字节 15~16), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="speed_E" units="m/s">东向速度(字节 17~18), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="speed_G" units="m/s">地向速度(字节 19~20), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="int16_t" name="roll" units="degree">滚转角(字节 21~22), [-180,180], LSB: 180/(2^15-1)</field>
+      <field type="int16_t" name="pitch" units="degree">俯仰角(字节 23~24), [-90,90], LSB: 180/(2^15-1)</field>
+      <field type="int16_t" name="yaw" units="degree">偏航角(字节 25~26), [-180,180], LSB: 180/(2^15-1)</field>
+      <field type="int32_t" name="q1">四元数1(w, body→NED, 字节 27~30), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int32_t" name="q2">四元数2(x, body→NED, 字节 31~34), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int32_t" name="q3">四元数3(y, body→NED, 字节 35~38), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int32_t" name="q4">四元数4(z, body→NED, 字节 39~42), [-1,1], LSB: 1/(2^31-1)</field>
+      <field type="int16_t" name="acc_X" units="m/s^2">加速度X(字节 43~44), [-160,160], LSB: 160/(2^15-1)</field>
+      <field type="int16_t" name="acc_Y" units="m/s^2">加速度Y(字节 45~46), [-160,160], LSB: 160/(2^15-1)</field>
+      <field type="int16_t" name="acc_Z" units="m/s^2">加速度Z(字节 47~48), [-160,160], LSB: 160/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_X" units="degree/s">角速度X(字节 49~50), [-400,400], LSB: 400/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_Y" units="degree/s">角速度Y(字节 51~52), [-400,400], LSB: 400/(2^15-1)</field>
+      <field type="int16_t" name="angu_vel_Z" units="degree/s">角速度Z(字节 53~54), [-400,400], LSB: 400/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_1" units="degree">电机控1(字节 55~56), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_2" units="degree">电机控2(字节 57~58), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_3" units="degree">电机控3(字节 59~60), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="ctrl_rudder_4" units="degree">电机控4(字节 61~62), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_1" units="degree">电机控反馈1(字节 63~64), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_2" units="degree">电机控反馈2(字节 65~66), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_3" units="degree">电机控反馈3(字节 67~68), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="fdbk_rudder_4" units="degree">电机控反馈4(字节 69~70), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="attack_angu" units="degree">攻角(字节 71~72), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="int16_t" name="side_slip_angu" units="degree">侧滑角(字节 73~74), [-30,30], LSB: 30/(2^15-1)</field>
+      <field type="uint16_t" name="throttle">油门(字节 75~76), [0,1], LSB: 0.0001</field>
+      <field type="uint32_t" name="target_dis" units="m">机目距离(字节 77~80), [0, 4294967295], LSB: 0.01</field>
+      <field type="uint32_t" name="sys_stat">系统状态字(字节 81~84): bit0~1 自检状态(0 N/A, 1 自检中, 2 自检好, 3 自检故障), bit2 GPS定位状态(0 未定位, 1 已定位), bit3 主惯导数据接收状态(0 未接收, 1 已接收), bit4~5 对准状态(0 准备, 1 对准中, 2 对准/装订完成, 3 对准失败), bit6 对准模式(0 A传递对准, 1 B仿真装订), bit7 导航模式(0 纯惯性, 1 组合导航), bit8 导引头观测情况(0 观测无效, 1 观测有效), bit9 导引头锁定情况(0 搜索状态, 1 锁定), bit10~31 保留(填 0)</field>
+      <field type="uint32_t" name="sys_data">系统数据字(字节 85~88)</field>
     </message>
 	<message id="13004" name="OPTIC_INTEGRFD02">
       <description>Fiber optic integrated navigation system FD02</description>
-      <field type="uint8_t" name="work_status" >Work status： Bit0, 0：对准 1：导航; Bit1~2, 00：wait 01：粗对准 10：精对准 11：对准故障; Bit3~4, 00: 纯惯性导航信息 01: M_BD/惯性组合导航信息 10: S_BD/惯性组合导航信息 11: 预留; Bit5 滤波状态字预留; Bit6-7, 1: 对准精度等级I(精度最高) 02: 对准精度等级II 03: 对准精度等级III(精度最差，退出流程)</field>
+      <field type="uint8_t" name="work_status" >Work status:  Bit0, 0: 对准 1: 导航; Bit1~2, 00: wait 01: 粗对准 10: 精对准 11: 对准故障; Bit3~4, 00: 纯惯性导航信息 01: M_BD/惯性组合导航信息 10: S_BD/惯性组合导航信息 11: 预留; Bit5 滤波状态字预留; Bit6-7, 1: 对准精度等级I(精度最高) 02: 对准精度等级II 03: 对准精度等级III(精度最差, 退出流程)</field>
       <field type="float" name="ang_vel_x" units="degree/second" >X-axis angular velocity of vehicle</field>
       <field type="float" name="ang_vel_y" units="degree/second" >Y-axis-axis angular velocity of carrier machine system</field>
       <field type="float" name="ang_vel_z" units="degree/second" >Z-axis angular velocity of carrier machine system</field>
       <field type="float" name="ang_acc_x" units="m/s2" >X-orient acceleration</field>
       <field type="float" name="ang_acc_y" units="m/s2" >Y-orient acceleration</field>
       <field type="float" name="ang_acc_z" units="m/s2" >Z-orient acceleration</field>
-      <field type="int32_t" name="latitude" units="degree" >latitude, [-90,90], LSB：10e-7</field>
-      <field type="int32_t" name="longitude" units="degree" >longitude, [-180,180], LSB：10e-7</field>
+      <field type="int32_t" name="latitude" units="degree" >latitude, [-90,90], LSB: 10e-7</field>
+      <field type="int32_t" name="longitude" units="degree" >longitude, [-180,180], LSB: 10e-7</field>
       <field type="float" name="atitude" units="m" >atitude</field>
-      <field type="int16_t" name="speed_N" units="m/s" >north speed of vehicle,	LSB：0.01</field>
-      <field type="int16_t" name="speed_E" units="m/s" >east speed of vehicle, LSB：0.01</field>
-      <field type="int16_t" name="speed_G" units="m/s"> ground speed of vehicle, LSB：0.01</field>
-      <field type="int16_t" name="roll" units="degree">Yaw of vehicle, [-180,180], LSB：0.01</field>
-      <field type="int16_t" name="pitch" units="degree">Pitch of vehicle, [-90,90], LSB：0.01</field>
-      <field type="uint16_t" name="yaw" units="degree">Campass of vehicle, [0,360], LSB：0.01</field>
-      <field type="int16_t" name="roll_iner" units="degree">Pure inertia roll angle, [-180,180], LSB：0.01</field>
-      <field type="int16_t" name="pitch_iner" units="degree">Pure inertia pitch angle, [-90,90], LSB：0.01</field>
-      <field type="uint16_t" name="yaw_iner" units="degree">Pure inertia yaw angle, [0,360], LSB：0.01</field>
-      <field type="int16_t" name="roll_attitude" units="degree">Attitude roll angle, [-180,180], LSB：0.01</field>
-      <field type="int16_t" name="pitch_attitude" units="degree">Attitude pitch angle, [-90,90], LSB：0.01</field>
-      <field type="uint16_t" name="yaw_attitude" units="degree">Attitude yaw angle, [0,360], LSB：0.01</field>
+      <field type="int16_t" name="speed_N" units="m/s" >north speed of vehicle,	LSB: 0.01</field>
+      <field type="int16_t" name="speed_E" units="m/s" >east speed of vehicle, LSB: 0.01</field>
+      <field type="int16_t" name="speed_G" units="m/s"> ground speed of vehicle, LSB: 0.01</field>
+      <field type="int16_t" name="roll" units="degree">Yaw of vehicle, [-180,180], LSB: 0.01</field>
+      <field type="int16_t" name="pitch" units="degree">Pitch of vehicle, [-90,90], LSB: 0.01</field>
+      <field type="uint16_t" name="yaw" units="degree">Campass of vehicle, [0,360], LSB: 0.01</field>
+      <field type="int16_t" name="roll_iner" units="degree">Pure inertia roll angle, [-180,180], LSB: 0.01</field>
+      <field type="int16_t" name="pitch_iner" units="degree">Pure inertia pitch angle, [-90,90], LSB: 0.01</field>
+      <field type="uint16_t" name="yaw_iner" units="degree">Pure inertia yaw angle, [0,360], LSB: 0.01</field>
+      <field type="int16_t" name="roll_attitude" units="degree">Attitude roll angle, [-180,180], LSB: 0.01</field>
+      <field type="int16_t" name="pitch_attitude" units="degree">Attitude pitch angle, [-90,90], LSB: 0.01</field>
+      <field type="uint16_t" name="yaw_attitude" units="degree">Attitude yaw angle, [0,360], LSB: 0.01</field>
       <field type="uint8_t" name="nav_deceived_f" >Navigation deceived flag, Equal to 1 indicates being deceived; Equal to 0 indicates normal operation. This symbol is mainly aimed at identifying whether satellite navigation has been deceived by combining navigation or inertial navigation</field>
-      <field type="uint8_t" name="sensor_flag" >Sensor flag, 1：故障，0：正常; Bit0：X陀螺状态，Bit1：Y陀螺状态, Bit2：Z陀螺状态, Bit3：陀螺采集板状态, Bit4：X加表状态, Bit5：Y加表状态, Bit6：Z加表状态, Bit7：加表采集板状态</field>
+      <field type="uint8_t" name="sensor_flag" >Sensor flag, 1: 故障, 0: 正常; Bit0: X陀螺状态, Bit1: Y陀螺状态, Bit2: Z陀螺状态, Bit3: 陀螺采集板状态, Bit4: X加表状态, Bit5: Y加表状态, Bit6: Z加表状态, Bit7: 加表采集板状态</field>
 	  <field type="uint8_t" name="seq" >fram sequence</field>
-	  <field type="uint8_t" name="correct_flag" >Sensor flag, 0：disable，1：enable</field>
+	  <field type="uint8_t" name="correct_flag" >Sensor flag, 0: disable, 1: enable</field>
       <field type="int64_t" name="utc_us" units="ms">utc </field>
     </message>
     <message id="13005" name="GNSS_STATUS">
       <description>GNSS raw data frame: position/velocity/UTC/satellites/PDOP/fix status</description>
       <field type="uint32_t" name="time_boot_ms" units="ms">系统时标</field>
-      <field type="int32_t" name="lon" units="deg">经度，LSB 180/(2^31-1)</field>
-      <field type="int32_t" name="lat" units="deg">纬度，LSB 90/(2^31-1)</field>
-      <field type="uint16_t" name="altitude" units="m">高度，LSB 0.1，零偏 -500</field>
-      <field type="int16_t" name="speed_N" units="m/s">北向速度，LSB 100/(2^15-1)</field>
-      <field type="int16_t" name="speed_E" units="m/s">东向速度，LSB 100/(2^15-1)</field>
-      <field type="int16_t" name="speed_G" units="m/s">地向速度，LSB 100/(2^15-1)</field>
+      <field type="int32_t" name="lon" units="deg">经度, LSB 180/(2^31-1)</field>
+      <field type="int32_t" name="lat" units="deg">纬度, LSB 90/(2^31-1)</field>
+      <field type="uint16_t" name="altitude" units="m">高度, LSB 0.1, 零偏 -500</field>
+      <field type="int16_t" name="speed_N" units="m/s">北向速度, LSB 100/(2^15-1)</field>
+      <field type="int16_t" name="speed_E" units="m/s">东向速度, LSB 100/(2^15-1)</field>
+      <field type="int16_t" name="speed_G" units="m/s">地向速度, LSB 100/(2^15-1)</field>
       <field type="uint16_t" name="utc_year">UTC 年</field>
       <field type="uint8_t" name="utc_month">UTC 月 [1,12]</field>
       <field type="uint8_t" name="utc_day">UTC 日 [1,31]</field>
       <field type="uint8_t" name="utc_hour">UTC 时 [0,23]</field>
       <field type="uint8_t" name="utc_minute">UTC 分 [0,59]</field>
-      <field type="uint32_t" name="utc_second_frac">UTC 秒的小数部分 [0,1]，LSB 1/(2^32-1)</field>
+      <field type="uint32_t" name="utc_second_frac">UTC 秒的小数部分 [0,1], LSB 1/(2^32-1)</field>
       <field type="uint8_t" name="sats">卫星数 [0,64]</field>
-      <field type="uint8_t" name="pdop">PDOP，LSB 0.1</field>
-      <field type="uint8_t" name="gnss_status">状态字：bit0..3 fix_type，bit4 位置有效，bit5 速度有效</field>
+      <field type="uint8_t" name="pdop">PDOP, LSB 0.1</field>
+      <field type="uint8_t" name="gnss_status">状态字: bit0..3 fix_type, bit4 位置有效, bit5 速度有效</field>
     </message>
   </messages>
 </mavlink>

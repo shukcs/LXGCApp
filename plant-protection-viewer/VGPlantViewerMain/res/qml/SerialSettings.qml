@@ -8,12 +8,8 @@ Rectangle {
     id:     root
     color:  "transparent"
     property alias fontTitle:       txtHeader.font
-    property var   serialCmd:       null
     implicitHeight: txtHeader.height + gridContent.height+21
 
-    Component.onCompleted: {
-        serialCmd = linkManager.createLinkCmd(LinkCommand.TypeSerial)
-    }
 
     Text {
         id: txtHeader
@@ -37,7 +33,6 @@ Rectangle {
             colBorder:              "darkGray"
             model:                  linkManager.serialPorts
             onCurrentTextChanged: {
-                serialCmd.name = currentText
                 baudCombo.currentIndex = linkManager.serialBautIndex(currentText)
             }
         }
@@ -53,7 +48,6 @@ Rectangle {
             colBorder:              "darkGray"
             onCurrentTextChanged: {
                 linkManager.setBautSerial(commPortCombo.currentText, parseInt(currentText))
-                serialCmd.baud = parseInt(linkManager.serialBaudRates[index])
             }
             Component.onCompleted: {
                 currentIndex = linkManager.serialBautIndex(commPortCombo.currentText)
@@ -65,9 +59,8 @@ Rectangle {
         anchors {bottom: gridContent.bottom; left: gridContent.right; leftMargin: 16}
         strText: qsTr("Link")//qsTr("连接")
         onBtnClicked: {
-            serialCmd.name = linkManager.serialPorts[commPortCombo.currentIndex]
-            serialCmd.baud = parseInt(linkManager.serialBaudRates[baudCombo.currentIndex])
-            linkManager.endCreateLinkCmd(serialCmd)
+            var item = linkManager.serialPorts.data(linkManager.serialPorts.index(commPortCombo.currentIndex, 0), 256 + 2)
+            linkManager.endCreateLinkCmd(item, true)
         }
     }
 }

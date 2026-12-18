@@ -19,13 +19,13 @@ class MainWindow : public QMainWindow
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
-
+    ~MainWindow();
 private slots:
-    void onOpenFile();
+    void onExportXlsx();
     void onMsgIdSelectionChanged();
     void onRecordSelectionChanged();
-
 private:
+    void onOpenFile();
     bool parseLog(const QString &filePath);
     void setupUi();
     QString formatTimestamp(quint64 usec) const;
@@ -47,6 +47,8 @@ private:
     class QUdpSocket    *m_udp;
     int64_t             m_curTm;
     int                 m_curSnd;
+    class XmtSchema     *m_xmtSchema;
+    bool                m_bSend=true;
 };
 
 #endif // MAINWINDOW_H

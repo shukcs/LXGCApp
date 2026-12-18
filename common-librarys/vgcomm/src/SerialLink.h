@@ -1,9 +1,6 @@
 ﻿#ifndef SERIALLINK_H
 #define SERIALLINK_H
 
-class SerialConfiguration;
-class SerialLink;
-
 #include <QMetaType>
 #include <QLoggingCategory>
 #include "LinkInterface.h"
@@ -13,6 +10,7 @@ class SerialLink;
 Q_DECLARE_METATYPE(QSerialPort::SerialPortError)
 Q_DECLARE_LOGGING_CATEGORY(SerialLinkLog)
 
+class SerialLink;
 class VGCOMMSHARED_EXPORT SerialCommand : public LinkCommand
 {
     Q_OBJECT
@@ -24,7 +22,7 @@ class VGCOMMSHARED_EXPORT SerialCommand : public LinkCommand
     Q_PROPERTY(int      parity          READ parity             WRITE setParity             NOTIFY parityChanged)
     Q_PROPERTY(bool     usbDirect       READ usbDirect          WRITE setUsbDirect          NOTIFY usbDirectChanged)
 public:
-    SerialCommand(QObject *p=NULL);
+    SerialCommand(int boardType, QObject *p=nullptr);
 
     int  baud() const;
     int  dataBits() const;
@@ -43,6 +41,7 @@ public:
     void updateSettings();
     QString getName()const;
     void setName(const QString& portName);
+    int BaordType()const;
 public:
     static QStringList supportedBaudRates();
     static QString cleanPortDisplayname(const QString &name);
@@ -65,6 +64,7 @@ private:
     int m_stopBits;
     int m_parity;
     bool m_usbDirect;
+    int m_boardType;
     QString m_portName;
 };
 

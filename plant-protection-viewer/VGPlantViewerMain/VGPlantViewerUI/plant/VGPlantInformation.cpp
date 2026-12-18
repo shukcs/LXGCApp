@@ -1810,7 +1810,7 @@ void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
            m_moreStat->SetSpeedHor(sqrt(spN*spN + spE*spE));
            m_moreStat->SetSpeedVert(st.speed_G * 100.0 / (0x7fff));
            m_moreStat->SetCompassAngle(st.yaw *  180.0 / 0x7fff);
-           m_moreStat->SetPitchAngle(st.pitch *  90.0 / 0x7fff);
+           m_moreStat->SetPitchAngle(st.pitch *  180.0 / 0x7fff);
            m_moreStat->SetRollAngle(st.roll *  180.0 / 0x7fff);
            m_moreStat->SetXmtStatus(st.sys_stat);
         }

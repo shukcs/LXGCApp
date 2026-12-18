@@ -67,9 +67,9 @@ QList<SerialPortInfo> SerialPortInfo::availablePorts(void)
 
 bool SerialPortInfo::boardTypePixhawk(void) const
 {
-    BoardType_t boardType = this->boardType();
+    static QSet<BoardType_t> sPx4 = {BoardTypePX4FMUV1, BoardTypePX4FMUV2, BoardTypePX4FMUV4, BoardTypePixhawk};
 
-    return boardType == BoardTypePX4FMUV1 || boardType == BoardTypePX4FMUV2 || boardType == BoardTypePX4FMUV4 || boardType == BoardTypePixhawk;
+    return sPx4.contains(boardType());
 }
 
 bool SerialPortInfo::isBootloader(void) const

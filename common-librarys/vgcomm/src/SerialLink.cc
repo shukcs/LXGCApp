@@ -338,9 +338,9 @@ void SerialLink::_emitLinkError(const QString& errorMsg)
 //--------------------------------------------------------------------------
 //-- SerialCommand
 
-SerialCommand::SerialCommand(QObject *p) : LinkCommand(p), m_baud(57600)
+SerialCommand::SerialCommand(int boardType, QObject *p) : LinkCommand(p), m_baud(57600)
 , m_dataBits(8), m_flowControl(QSerialPort::NoFlowControl), m_stopBits(1)
-, m_parity(QSerialPort::NoParity), m_usbDirect(false)
+, m_parity(QSerialPort::NoParity), m_usbDirect(false), m_boardType(boardType)
 {
 }
 
@@ -397,11 +397,19 @@ void SerialCommand::setName(const QString& portName)
     }
 }
 
+int SerialCommand::BaordType() const
+{
+    return m_boardType;
+}
+
 void SerialCommand::setBaud(int baud)
 {
+    if (m_baud == baud)
+        return;
+
     m_baud = baud;
     emit baudChanged();
-    if (m_link)
+    if (m_link && m_link->isConnected())
         m_link->reset();
 }
 
