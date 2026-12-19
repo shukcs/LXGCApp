@@ -66,7 +66,6 @@ signals:
 private slots:
     void onShutdown(const QList<LinkCommand*> &cmds);
     void onCommandDeleted(LinkInterface *link);
-    void onLinkDistroied();
 private:
     void _updateAutoConnectLinks(void);
     void _addLink(LinkInterface *link, bool bAutoSerials=false);

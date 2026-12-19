@@ -468,12 +468,6 @@ void LinkManager::onCommandDeleted(LinkInterface *link)
         m_serialCmds.removeAll((SerialCommand*)cmd);
 }
 
-void LinkManager::onLinkDistroied()
-{
-    auto s = (SerialCommand*)sender();
-    m_serialCmds.removeAll(s);
-}
-
 void LinkManager::_updateAutoConnectLinks(void)
 {
     _checkUdpLink();
@@ -572,10 +566,18 @@ void LinkManager::setBautSerial(const QString &name, int baut)
 
 bool LinkManager::isLinked(const QString &name, int tp)
 {
-    for (LinkCommand *itr : m_linkCmds)
+    if (tp == LinkCommand::TypeSerial)
     {
-        if (itr->type() == tp && itr->getName() == name)
-            return itr->isConnect();
+        if (auto p = m_serialCmdModel ? m_serialCmdModel->getByName(name) : nullptr)
+            return p->sCmd ? p->sCmd->isConnect() : false;
+    }
+    else
+    {
+        for (auto itr : m_linkCmds)
+        {
+            if (itr->type() == tp && itr->getName() == name)
+                return itr->isConnect();
+        }
     }
 
     return false;

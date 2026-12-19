@@ -34,6 +34,7 @@ Rectangle {
             model:                  linkManager.serialPorts
             onCurrentTextChanged: {
                 baudCombo.currentIndex = linkManager.serialBautIndex(currentText)
+                btnConnect.enabled = !linkManager.isLinked(currentText, LinkCommand.TypeSerial)
             }
         }
         Label {
