@@ -7,10 +7,8 @@
 #include "vgcomm_global.h"
 #include "LinkCommand.h"
 
-class MAVLinkProtocol;
 class SerialCommand;
 class QAbstractItemModel;
-
 class VGCOMMSHARED_EXPORT LinkManager : public QObject
 {
     Q_OBJECT
@@ -35,8 +33,6 @@ public:
     /// @return true: specified link is an autoconnect link
     bool isAutoconnectLink(LinkCommand *cmd)const;
     // Override from QGCTool
-    //virtual void setToolbox(QGCToolbox *toolbox);
-    MAVLinkProtocol *getMavlinkProtocol()const;
     void setUAVRadioBaud(long baud); //set baud rate for UAV radio station
     bool IsOpenUdp()const;
     void SetOpenUdp(bool b);
@@ -74,7 +70,6 @@ signals:
     void _shutdown(const QList<LinkCommand*> &cmds);
     void bleAutotLinkChanged();
     void autoLinkPX4Changed();
-    void oisFD02Protocol(LinkInterface *link, const QByteArray &arr);
 private slots:
     void onShutdown(const QList<LinkCommand*> &cmds);
     void onCommandDeleted(LinkInterface *link);
@@ -101,7 +96,6 @@ private:
 #endif
 private:                 ///< true: Link configurations have been loaded
     uint32_t m_mavlinkChannelsUsedBitMask;
-    MAVLinkProtocol *m_mavlinkProtocol;
     int             m_tmLinkCheck;
     bool            m_bOpenUdp;
     bool            m_bOpenTcp;

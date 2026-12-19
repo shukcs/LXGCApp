@@ -60,7 +60,7 @@ class VGCOMMSHARED_EXPORT MAVLinkProtocol : public QObject
     Q_OBJECT
 
 public:
-    explicit MAVLinkProtocol(LinkManager* linkMgr);
+    explicit MAVLinkProtocol(QObject *p=nullptr);
     ~MAVLinkProtocol();
 
     /** @brief Get the human-friendly name of this protocol */
@@ -136,13 +136,9 @@ public:
      */
     virtual void resetMetadataForLink(const LinkInterface *link);
 
-    // Override from QGCTool
-    //virtual void setToolbox(QGCToolbox *toolbox);
-
-public slots:
     /** @brief Receive bytes from a communication interface */
-    void receiveBytes(LinkInterface* link, const QByteArray &b);
-    
+    bool receiveBytes(LinkInterface* link, const void *buff, int len);
+public slots:
     /** @brief Set the system id of this application */
     void setSystemId(int id);
 
@@ -234,10 +230,7 @@ signals:
     /** @brief Update the packet loss from one system */
     void receiveLossChanged(int uasId, float loss);
 private:
-    void _sendMessage(mavlink_message_t message);
     void _sendMessage(LinkInterface* link, mavlink_message_t message);
-    void _sendMessage(LinkInterface* link, mavlink_message_t message, quint8 systemid, quint8 componentid);
-
 #ifndef __mobile__
     void _startLogging(const QString& filename);
     void _stopLogging(void);
@@ -246,7 +239,6 @@ private:
     QFile *_LogFile;
     QString _filename;
 #endif
-    LinkManager*            _linkMgr;
 };
 
 #endif // MAVLINKPROTOCOL_H_

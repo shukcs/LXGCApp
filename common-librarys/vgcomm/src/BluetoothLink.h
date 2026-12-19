@@ -124,7 +124,7 @@ private:
 
     bool _hardwareConnect();
     void _restartConnection();
-    void writeBytes(const QByteArray &array);
+    void writeBytes(const void *buff, int len)override;
 private:
     void _send();
     BluetoothCommand *bltCommand()const;

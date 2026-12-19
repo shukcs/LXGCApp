@@ -67,13 +67,12 @@ public:
     uint8_t targetComponentId()const;
     virtual void reset();
     virtual void setProtocol(ProtocolType t);
-public slots:
-    virtual void writeBytes(const QByteArray &array) = 0;
+    ProtocolType getProtocol()const;
+    virtual void writeBytes(const void *buff, int len) = 0;
 protected:
 	LinkInterface(LinkCommand *cmd);
     virtual bool _connect(void) = 0;
     virtual void _disconnect(void) = 0;
-    ProtocolType getProtocol()const;
 signals:
     void bytesReceived(LinkInterface* link, const QByteArray &data);
     void linkConnected(bool b);

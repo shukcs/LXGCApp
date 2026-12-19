@@ -2,7 +2,7 @@
 #define __OSI_FD02_H__
 
 #include <QObject>
-class LinkManager;
+#include <QMap>
 class LinkInterface;
 typedef struct __mavlink_optic_integrfd02_t mavlink_optic_integrfd02_t;
 class OisFD02 : public QObject
@@ -28,11 +28,12 @@ class OisFD02 : public QObject
     //Q_PROPERTY(float accY   READ GetAccelerateY    NOTIFY accYChanged)
     //Q_PROPERTY(float accZ   READ GetAccelerateZ    NOTIFY accZChanged)
 public:
-    explicit OisFD02(LinkManager* linkMgr);
+    explicit OisFD02(QObject *p=nullptr);
     bool IsConnect()const;
+    bool receiveBytes(LinkInterface *l, const void* rcv, int len);
+    void clearBuff(LinkInterface *l);
 protected:
     void timerEvent(QTimerEvent *e)override;
-    void receiveProtocal(LinkInterface *l, const QByteArray &b);
     void setWorkStat(uint8_t ws);
     QString GetStat1Tip()const;
     QString GetStat2Tip()const;
@@ -83,8 +84,10 @@ signals:
     //void accXChanged();
     //void accYChanged();
     //void accZChanged();
-protected:
-    LinkManager*            m_linkMgr;
+private:
+    bool _pickOPTIC_INTEGRFD02Protocol(QByteArray &rcv);
+    void _processProtocal(const QByteArray &b);
+private:
     int                     m_idTimer;
     int                     m_nNoDataCont;
     int64_t                 m_tmLst = 0;
@@ -102,6 +105,7 @@ protected:
     float                   m_accZ;
     uint8_t                 m_workStat=0;
     bool                    m_bDetail = true;
+    QMap<LinkInterface*, QByteArray> m_buffs;
 };
 
 #endif // __OSI_FD02_H__

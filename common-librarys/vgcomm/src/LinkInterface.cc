@@ -6,12 +6,9 @@
 /*////////////////////////////////////////////////////////////////////////////////
 * LinkInterface
 */////////////////////////////////////////////////////////////////////////////////
-LinkInterface::LinkInterface(LinkCommand *cmd) :
-QObject(cmd), m_bDecodedMavlink(false)
-, m_bSetMavCh(false)
-, m_active(false)
-, m_nMavCh(0)
-, m_protocol(Unknow)
+LinkInterface::LinkInterface(LinkCommand *cmd) : QObject(cmd)
+, m_bDecodedMavlink(false), m_bSetMavCh(false)
+, m_active(false), m_nMavCh(0), m_protocol(Unknow)
 {
 	qRegisterMetaType<LinkInterface *>("LinkInterface*");
 }

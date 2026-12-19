@@ -79,9 +79,9 @@ void MapAbstractItem::SetSelected(bool b)
 
     if (VGMapManager *mgr = qvgApp->mapManager())
     {
-        mgr->SetItemSelected(this, b);
         if (b)
             mgr->InsertItem(this);
+        mgr->SetItemSelected(this, b);
     }
     showContent(b);
     emit itemColorChanged(GetItemColor());

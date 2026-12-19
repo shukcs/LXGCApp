@@ -12,13 +12,10 @@
 #include "audio/AudioWorker.h"
 
 VGToolBox::VGToolBox(QObject *parent) : QObject(parent) , m_linkManager(new LinkManager(this))
-, m_mavlinkProtocol(NULL), m_vgVehicleManager(new VGVehicleManager(this))
+, m_mavlinkProtocol(new MAVLinkProtocol(this)), m_vgVehicleManager(new VGVehicleManager(this))
 , m_vgAudioWorker(new AudioWorker), m_vgLogManager(new VGVehicleLogManager(NULL))
 , m_logThread(new QThread(m_vgLogManager)), m_bltManager(new VGBluetoothManager(this))
 {
-	if (m_linkManager)
-		m_mavlinkProtocol = m_linkManager->getMavlinkProtocol();
-
     qRegisterMetaType<uint32_t>("uint32_t");
     qRegisterMetaType<uint16_t>("uint16_t");
     qRegisterMetaType<uint8_t>("uint8_t");

@@ -14,6 +14,7 @@
 
 #include "math.h"
 #include "LinkManager.h"
+#include "LinkInterface.h"
 #include "VGDbManager.h"
 #include "VGUIInstance.h"
 #include "VGBluetoothManager.h"
@@ -23,7 +24,8 @@
 #include "VGMainPage.h"
 #include "VGController.h"
 #include "VGPlantManager.h"
-#include "../oisFD02/OisFD02.h"
+#include "OisFD02.h"
+#include "MAVLinkProtocol.h"
 
 #ifdef __mobile__
 #include <QStandardPaths>
@@ -124,14 +126,14 @@ LinkManager *VGApplication::linkManager() const
     return NULL;
 }
 
-MAVLinkProtocol * VGApplication::mavLink() const
+MAVLinkProtocol *VGApplication::mavLink() const
 {
-    return m_toolBox ? m_toolBox->mavlinkProtocol() : NULL;
+    return m_toolBox ? m_toolBox->mavlinkProtocol() : nullptr;
 }
 
 VGMapManager *VGApplication::mapManager() const
 {
-    return m_pMainUIInterface ? m_pMainUIInterface->mapManager() : NULL;
+    return m_pMainUIInterface ? m_pMainUIInterface->mapManager() : nullptr;
 }
 
 VGDbManager *VGApplication::dbManager() const
@@ -381,6 +383,43 @@ bool VGApplication::notify(QObject *receiver, QEvent *event)
 
     return QGuiApplication::notify(receiver, event);
 #endif
+}
+
+void VGApplication::ProcessLinkRecv(LinkInterface *link, const void* rcv, int len)
+{
+    auto mavl = mavLink();
+    if (!link || !rcv)
+    {
+        if (link)
+            mavl->resetMetadataForLink(link);
+        if (len >= 0)
+            mavlink_reset_channel_status(len);
+        return;
+    }
+
+    auto ois = oisFD02();
+    switch (link->getProtocol())
+    {
+    case LinkInterface::MavLink:
+        if (mavl)
+            mavl->receiveBytes(link, rcv, len);
+        break;
+    case LinkInterface::OPTIC_INTEGRFD02:
+        if (ois)
+            ois->receiveBytes(link, rcv, len);
+        break;
+    default:
+        if (mavl && mavl->receiveBytes(link, rcv, len))
+        {
+            link->setProtocol(LinkInterface::MavLink);
+            if (ois)
+                ois->clearBuff(link);
+        }
+        else if (ois && ois->receiveBytes(link, rcv, len))
+        {
+            link->setProtocol(LinkInterface::OPTIC_INTEGRFD02);
+        }
+    }
 }
 
 void VGApplication::_initMember()

@@ -25,11 +25,9 @@ static int64_t timeStamp(int y, int m, int d, int h, int nM, int s, int ms)
     return ret * 1000 + ms;
 }
 
-OisFD02::OisFD02(LinkManager* linkMgr):QObject(), m_linkMgr(linkMgr)
+OisFD02::OisFD02(QObject *p):QObject(p)
 , m_idTimer(-1), m_nNoDataCont(5)
 {
-    if (linkMgr)
-        connect(linkMgr, &LinkManager::oisFD02Protocol, this, &OisFD02::receiveProtocal);
     if (auto sts = qvgApp->GetSettings())
     {
         sts->beginGroup("OisFD02");
@@ -41,6 +39,20 @@ OisFD02::OisFD02(LinkManager* linkMgr):QObject(), m_linkMgr(linkMgr)
 bool OisFD02::IsConnect() const
 {
     return m_nNoDataCont < 5;
+}
+
+bool OisFD02::receiveBytes(LinkInterface *l, const void* rcv, int len)
+{
+    if (!l || !rcv || len < 1)
+        return false;
+    auto &buff = m_buffs[l];
+    buff.append((const char *)rcv, len);
+    return _pickOPTIC_INTEGRFD02Protocol(buff);
+}
+
+void OisFD02::clearBuff(LinkInterface *l)
+{
+    m_buffs.remove(l);
 }
 
 void OisFD02::timerEvent(QTimerEvent *e)
@@ -57,65 +69,6 @@ void OisFD02::timerEvent(QTimerEvent *e)
     else
     {
         QObject::timerEvent(e);
-    }
-}
-
-void OisFD02::receiveProtocal(LinkInterface* link, const QByteArray &b)
-{
-    mavlink_optic_integrfd02_t msg = { 0 };
-    msg.work_status = b[3];
-    setWorkStat(msg.work_status);
-    memcpy(&msg.ang_vel_x, b.data() + 4, sizeof(msg.ang_vel_x));
-    memcpy(&msg.ang_vel_y, b.data() + 8, sizeof(msg.ang_vel_y));
-    memcpy(&msg.ang_vel_z, b.data() + 12, sizeof(msg.ang_vel_z));
-    memcpy(&msg.ang_acc_x, b.data() + 16, sizeof(msg.ang_acc_x));
-    memcpy(&msg.ang_acc_y, b.data() + 20, sizeof(msg.ang_acc_y));
-    memcpy(&msg.ang_acc_z, b.data() + 24, sizeof(msg.ang_acc_z));
-    memcpy(&msg.longitude, b.data() + 28, sizeof(msg.longitude));
-    memcpy(&msg.latitude, b.data() + 32, sizeof(msg.latitude));
-    memcpy(&msg.atitude, b.data() + 36, sizeof(msg.atitude));
-
-    memcpy(&msg.speed_N, b.data() + 40, sizeof(msg.speed_N));
-    memcpy(&msg.speed_E, b.data() + 42, sizeof(msg.speed_E));
-    memcpy(&msg.speed_G, b.data() + 44, sizeof(msg.speed_G));
-
-    memcpy(&msg.roll, b.data() + 46, sizeof(msg.roll));
-    memcpy(&msg.pitch, b.data() + 48, sizeof(msg.pitch));
-    memcpy(&msg.yaw, b.data() + 50, sizeof(msg.yaw));
-    memcpy(&msg.roll_iner, b.data() + 52, sizeof(msg.roll));
-    memcpy(&msg.pitch_iner, b.data() + 54, sizeof(msg.pitch));
-    memcpy(&msg.yaw_iner, b.data() + 56, sizeof(msg.yaw));
-    memcpy(&msg.roll_attitude, b.data() + 58, sizeof(msg.roll));
-    memcpy(&msg.pitch_attitude, b.data() + 60, sizeof(msg.pitch));
-    memcpy(&msg.yaw_attitude, b.data() + 62, sizeof(msg.yaw));
-    msg.nav_deceived_f = b[64];
-    msg.work_status = b[65];
-    msg.utc_us = timeStamp(b[66], b[67], b[68], b[69], b[70], b[71], 10*b[72])*1000;
-    msg.seq = b[73];
-    qvgApp->plantManager()->procssOisFD02(msg);
-    auto ms = QDateTime::currentMSecsSinceEpoch();
-    if (ms - m_tmLst < 100)
-        return;
-
-    m_tmLst = ms;
-    auto bC = IsConnect();
-    m_nNoDataCont = 0;
-    SetLatitude(msg.latitude);
-    SetLongitude(msg.longitude);
-    SetAltitude(msg.atitude);
-    setVelocityNorth(msg.speed_N);
-    setVelocityEast(msg.speed_E);
-    setVelocityGround(msg.speed_G);
-    setRoll(msg.roll);
-    setPitch(msg.pitch);
-    setYaw(msg.yaw);
-    if (auto gps = qvgApp->landManager()->GetGps())
-        gps->PositionUpdate(m_lat / 1e7, m_lon / 1e7, m_alt, true);
-    if (!bC)
-    {
-        if (m_idTimer <= 0)
-            m_idTimer = startTimer(200);
-        emit connectChanged(true);
     }
 }
 
@@ -340,5 +293,96 @@ void OisFD02::setYaw(int16_t f)
     {
         m_yaw = f;
         emit yawChanged();
+    }
+}
+
+bool OisFD02::_pickOPTIC_INTEGRFD02Protocol(QByteArray &rcv)
+{
+    auto ret = false;
+    auto data = (uint8_t*)rcv.data();
+    auto pos = rcv.indexOf("\xeb\x90");
+    while (pos >= 0)
+    {
+        if (rcv.size() - pos < 3)
+            break;
+
+        auto len = data[pos + 2] + 4;
+        if (pos + len > rcv.size())
+            break;
+        uint16_t crc = (data[pos + len - 2]) | data[pos + len - 1] << 8;
+        auto crcCheck = BASE::crc16Compute(data + pos, len - 2);
+        if (crc == crcCheck)
+        {
+            ret = true;
+            _processProtocal(rcv.mid(pos, len + 2));
+            pos += len - 1;
+            
+        }
+        pos = rcv.indexOf("\xeb\x90", pos + 1);
+    }
+    if (pos < 0 && !rcv.isEmpty())
+        rcv = (uint8_t)rcv.back() == 0xeb ? "\xeb" : QByteArray();
+    else if (pos > 0)
+        rcv = rcv.mid(pos);
+
+    return ret;
+}
+
+void OisFD02::_processProtocal(const QByteArray &b)
+{
+    mavlink_optic_integrfd02_t msg = { 0 };
+    msg.work_status = b[3];
+    setWorkStat(msg.work_status);
+    memcpy(&msg.ang_vel_x, b.data() + 4, sizeof(msg.ang_vel_x));
+    memcpy(&msg.ang_vel_y, b.data() + 8, sizeof(msg.ang_vel_y));
+    memcpy(&msg.ang_vel_z, b.data() + 12, sizeof(msg.ang_vel_z));
+    memcpy(&msg.ang_acc_x, b.data() + 16, sizeof(msg.ang_acc_x));
+    memcpy(&msg.ang_acc_y, b.data() + 20, sizeof(msg.ang_acc_y));
+    memcpy(&msg.ang_acc_z, b.data() + 24, sizeof(msg.ang_acc_z));
+    memcpy(&msg.longitude, b.data() + 28, sizeof(msg.longitude));
+    memcpy(&msg.latitude, b.data() + 32, sizeof(msg.latitude));
+    memcpy(&msg.atitude, b.data() + 36, sizeof(msg.atitude));
+
+    memcpy(&msg.speed_N, b.data() + 40, sizeof(msg.speed_N));
+    memcpy(&msg.speed_E, b.data() + 42, sizeof(msg.speed_E));
+    memcpy(&msg.speed_G, b.data() + 44, sizeof(msg.speed_G));
+
+    memcpy(&msg.roll, b.data() + 46, sizeof(msg.roll));
+    memcpy(&msg.pitch, b.data() + 48, sizeof(msg.pitch));
+    memcpy(&msg.yaw, b.data() + 50, sizeof(msg.yaw));
+    memcpy(&msg.roll_iner, b.data() + 52, sizeof(msg.roll));
+    memcpy(&msg.pitch_iner, b.data() + 54, sizeof(msg.pitch));
+    memcpy(&msg.yaw_iner, b.data() + 56, sizeof(msg.yaw));
+    memcpy(&msg.roll_attitude, b.data() + 58, sizeof(msg.roll));
+    memcpy(&msg.pitch_attitude, b.data() + 60, sizeof(msg.pitch));
+    memcpy(&msg.yaw_attitude, b.data() + 62, sizeof(msg.yaw));
+    msg.nav_deceived_f = b[64];
+    msg.work_status = b[65];
+    msg.utc_us = timeStamp(b[66], b[67], b[68], b[69], b[70], b[71], 10 * b[72]) * 1000;
+    msg.seq = b[73];
+    qvgApp->plantManager()->procssOisFD02(msg);
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    if (ms - m_tmLst < 100)
+        return;
+
+    m_tmLst = ms;
+    auto bC = IsConnect();
+    m_nNoDataCont = 0;
+    SetLatitude(msg.latitude);
+    SetLongitude(msg.longitude);
+    SetAltitude(msg.atitude);
+    setVelocityNorth(msg.speed_N);
+    setVelocityEast(msg.speed_E);
+    setVelocityGround(msg.speed_G);
+    setRoll(msg.roll);
+    setPitch(msg.pitch);
+    setYaw(msg.yaw);
+    if (auto gps = qvgApp->landManager()->GetGps())
+        gps->PositionUpdate(m_lat / 1e7, m_lon / 1e7, m_alt, true);
+    if (!bC)
+    {
+        if (m_idTimer <= 0)
+            m_idTimer = startTimer(200);
+        emit connectChanged(true);
     }
 }

@@ -59,13 +59,12 @@ public:
     void requestReset() { }
     bool isConnected() const;
 
-    // Extensive statistics for scientific purposes
-    qint64 getConnectionSpeed() const;
     qint64 getCurrentInDataRate() const;
     qint64 getCurrentOutDataRate() const;
-    virtual void reset();
-public slots:
-    void writeBytes(const QByteArray &array);
+    // Extensive statistics for scientific purposes
+    qint64 getConnectionSpeed() const override;
+    void reset()override;
+    void writeBytes(const void *buff, int len) override;
 protected slots:
     void readBytes();
 protected:

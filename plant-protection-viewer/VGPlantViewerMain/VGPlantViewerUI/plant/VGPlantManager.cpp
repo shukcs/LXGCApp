@@ -58,8 +58,9 @@ enum VoiceFlag
     Voice_Speed = Voice_Height << 1,
     Voice_VolumnS = Voice_Speed << 1,
     Voice_Sat = Voice_VolumnS << 1,
+    Voice_Event = Voice_Sat << 1,
 
-    Voice_ALL = Voice_Height|Voice_Speed|Voice_VolumnS|Voice_Sat,
+    Voice_ALL = Voice_Height|Voice_Speed|Voice_VolumnS|Voice_Sat|Voice_Event,
 };
 
 static void _parseGPS(QGeoCoordinate &coor, const GpsInformation &gpsInfo)
@@ -591,7 +592,7 @@ void VGPlantManager::startQueryMyPlaneStatus()
          pl->SetDirectLink(v);
          pl->setPlaneId(id);
          Insert(pl, 0);
-         pl->SetMonitor(true);
+         pl->SetMonitor(true, m_plantCur==nullptr);
      }
  }
 
@@ -1075,7 +1076,7 @@ void VGPlantManager::SetVoiceHeight(bool b)
     else
         m_voice &= ~Voice_Height;
 
-    emit voiceHeightChanged(b);
+    emit voiceHeightChanged();
 }
 
 bool VGPlantManager::IsVoiceHeight() const
@@ -1093,7 +1094,7 @@ void VGPlantManager::SetVoiceSpeed(bool b)
     else
         m_voice &= ~Voice_Speed;
 
-    emit voiceSpeedChanged(b);
+    emit voiceSpeedChanged();
 }
 
 bool VGPlantManager::IsVoiceSpeed() const
@@ -1111,7 +1112,7 @@ void VGPlantManager::SetVoiceVS(bool b)
     else
         m_voice &= ~Voice_VolumnS;
 
-    emit voiceVSChanged(b);
+    emit voiceVSChanged();
 }
 
 bool VGPlantManager::IsVoiceVS() const
@@ -1129,7 +1130,30 @@ void VGPlantManager::SetVoiceSat(bool b)
     else
         m_voice &= ~Voice_Sat;
 
-    emit voiceSatChanged(b);
+    emit voiceSatChanged();
+}
+
+bool VGPlantManager::IsVoiceSat() const
+{
+    return m_voice & Voice_Sat;
+}
+
+void VGPlantManager::SetVoiceEvent(bool b)
+{
+    if (b == IsVoiceEvent())
+        return;
+
+    if (b)
+        m_voice |= Voice_Event;
+    else
+        m_voice &= ~Voice_Event;
+
+    emit voiceEventChanged();
+}
+
+bool VGPlantManager::IsVoiceEvent() const
+{
+    return m_voice & Voice_Event;
 }
 
 void VGPlantManager::SetRoitTime(float f)
@@ -1183,11 +1207,6 @@ void VGPlantManager::SetShowXmt(bool b)
             st->endGroup();
         }
     }
-}
-
-bool VGPlantManager::IsVoiceSat() const
-{
-    return m_voice & Voice_Sat;
 }
 
 void VGPlantManager::onChildDestroyed(QObject *obj)

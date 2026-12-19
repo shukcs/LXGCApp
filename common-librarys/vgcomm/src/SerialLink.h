@@ -54,7 +54,7 @@ signals:
     void flowControlChanged();
     void stopBitsChanged();
     void parityChanged();
-    void usbDirectChanged(bool usbDirect);
+    void usbDirectChanged(bool);
 private:
     static void _initBaudRates();
 private:
@@ -75,12 +75,11 @@ public:
     // LinkInterface
     void    requestReset();
     bool    isConnected() const;
-    qint64  getConnectionSpeed() const;
+    qint64  getConnectionSpeed() const override;
+    void writeBytes(const void *buff, int len) override;
 public slots:
-    void writeBytes(const QByteArray &array);
     void linkError(QSerialPort::SerialPortError error);
 protected:
-    void setProtocol(ProtocolType t)override;
     void timerEvent(QTimerEvent *e)override;
 private slots:
     void _readBytes(void);
@@ -94,16 +93,13 @@ private:
     bool _hardwareConnect(QSerialPort::SerialPortError& error, QString& errorString);
     bool _isBootloader();
     void _resetConfiguration();
-    bool pickOPTIC_INTEGRFD02Protocol();
 signals:
     void aboutToCloseFlag();
     void oisFD02Protocol(LinkInterface *link, const QByteArray &arr);
 private:
     friend class SerialCommand;
     QSerialPort     *_port;
-    ProtocolType    m_protocol;
     int             m_timerId = -1;
-    QByteArray      m_bufRcv;
 };
 
 #endif // SERIALLINK_H

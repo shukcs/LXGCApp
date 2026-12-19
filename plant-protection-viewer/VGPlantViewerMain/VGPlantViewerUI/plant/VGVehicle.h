@@ -139,6 +139,9 @@ private:
     void _handleSupport(const mavlink_message_t& message);
     void _handleInterrupt(const mavlink_message_t& message);
     void _handleParameter(const mavlink_message_t& message);
+
+    void _startLogging();
+    void _stopLogging(void);
 signals:
     void    speedChanged(VGVehicle* vehicle, double speedH, double speedV);
     void    postionChanged(double lat, double lon);
@@ -201,6 +204,7 @@ private:
     QList<PairParameter>            m_mavParameterQue;
     QList<PairMission>              m_pfInfos;      ///同步的航迹
     QString                         m_idUav;
+    class  QFile                    *m_logFile;
 };
 
 #endif // VGVEHICLE_H

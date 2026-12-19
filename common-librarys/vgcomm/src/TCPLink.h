@@ -75,12 +75,12 @@ public:
     virtual bool isConnected(void) const;
     virtual void requestReset(void) {};
 
-    // Extensive statistics for scientific purposes
-    qint64 getConnectionSpeed() const;
     qint64 getCurrentInDataRate() const;
     qint64 getCurrentOutDataRate() const;
-public slots:
-    void writeBytes(const QByteArray &array);
+
+    // Extensive statistics for scientific purposes
+    qint64 getConnectionSpeed() const override;
+    void writeBytes(const void *buff, int len)override;
 protected:
     void _socketConnected(bool b);
 

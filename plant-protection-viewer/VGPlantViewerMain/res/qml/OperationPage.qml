@@ -229,7 +229,7 @@ Page {
             delegate: MapQuickItem{
                 anchorPoint {x: homeImg.width/2; y: homeImg.height}
                 coordinate :     object.coordinate
-                visible:         mapManager.showMission
+                visible:         object.selected (mapManager.showMission || mapManager.wpEdit)
                 z:               104
                 sourceItem: VGImage {
                     id:     homeImg
@@ -378,7 +378,7 @@ Page {
                 anchorPoint.x: supportPoint.width/2
                 anchorPoint.y: supportPoint.height/2
                 coordinate: object.coordinate
-                visible:    object.visible &&   mapManager.showMission
+                visible:    object.visible && mapManager.showMission
                 z:          106
                 sourceItem: Rectangle {
                     id:         supportPoint
@@ -616,7 +616,6 @@ Page {
                         planEdit.save(true)
                         planEdit = null
                         enterMission(false)
-                        mapManager.wpEdit = false
                     }
                     onListFold: {
                         rctRoute.bShow = 0
@@ -842,7 +841,7 @@ Page {
                     stop()
                 }
             }
-            enabled: landManager.curWPPlan && mapManager.wpEdit
+            enabled: landManager.curWPPlan && mapManager.wpEdit && mapManager.centVis
             onPressed: {
                 tmAdd.bAdd = true
                 tmAdd.start()

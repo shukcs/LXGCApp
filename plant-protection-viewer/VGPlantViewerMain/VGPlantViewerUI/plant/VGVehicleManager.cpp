@@ -30,6 +30,11 @@ VGVehicleManager::VGVehicleManager(QObject *parent) : QObject(parent)
     }
 }
 
+VGVehicleManager::~VGVehicleManager()
+{
+    qDeleteAll(_vehicles);
+}
+
 void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int vehicleFirmwareType, int vehicleType)
 {
     bool bVehivle = vehicleType != MAVTYPESURVEY;
@@ -75,7 +80,6 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
         connect(mm, &MissionManager::sendComplete, this, &VGVehicleManager::onSyschFinish);
         connect(vehicle, &VGVehicle::sysStatus, this, &VGVehicleManager::onSysStatus);
         connect(vehicle, &VGVehicle::recvSuspend, this, &VGVehicleManager::onRecvSuspend);
-        connect(vehicle, &QObject::destroyed, this, &VGVehicleManager::onVehicleDestroyed);
 
         setActiveVehicle(vehicle);
     }
@@ -84,6 +88,7 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
         mnt->SetConnected(true, VGSurveyMonitor::Dev_CQCDQ);
     }
 
+    connect(vehicle, &QObject::destroyed, this, &VGVehicleManager::onVehicleDestroyed);
     _vehicles.append(vehicle);
 }
 
@@ -309,11 +314,11 @@ void VGVehicleManager::OnRecvMavlink(VGVehicle *v, const mavlink_message_t &msg)
 
 void VGVehicleManager::onVehicleDestroyed(QObject *v)
 {
-    for (VGVehicle* vehicle : _vehicles)
+    for (auto itr = _vehicles.begin(); itr != _vehicles.end(); ++itr)
     {
-        if (v == vehicle)
+        if (*itr == v)
         {
-            _vehicles.removeAll(vehicle);
+            _vehicles.erase(itr);
             break;
         }
     }

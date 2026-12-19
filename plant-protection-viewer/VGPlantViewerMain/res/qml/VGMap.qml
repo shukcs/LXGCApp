@@ -309,7 +309,7 @@ Map {
             anchorPoint.y:  plantImg.height/2
             coordinate :    object.coordinate
             z:              111                          //显示层次，越大越上
-            rotation:       object.compass-45
+            rotation:       object.moreStat.compass-45
             sourceItem:		VGImage {
                 id:         plantImg
                 height:     30

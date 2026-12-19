@@ -70,10 +70,10 @@ void BluetoothLink::characteristicChanged(const QLowEnergyCharacteristic &chr, c
     emit bytesReceived(this, array);
 }
 
-void BluetoothLink::writeBytes(const QByteArray &array)
+void BluetoothLink::writeBytes(const void *buff, int len)
 {
-    m_sendBuff.append(array);
-    if (m_sendBuff.size() <= array.size())
+    m_sendBuff.append((const char*)buff, len);
+    if (m_sendBuff.size() <= len)
         _send();
 }
 

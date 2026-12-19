@@ -35,36 +35,44 @@ Rectangle {
             font:       vgMainPage.biggerFont(true)
         }
     }
-    VGSwitch {
-        id:      swHeight
+    Column {
+        spacing: 5
         anchors {left: parent.left; right: parent.right; top:rctTitle.bottom; topMargin: 5}
-        txtKey:  qsTr("Height")//qsTr("高度")
-        bSwitch: plantManager.voiceHeight
-        fontKey: vgMainPage.biggerFont()
-        onSwitchChanged: plantManager.voiceHeight = open
-    }
-    VGSwitch {
-        id:      swSpeed
-        anchors {left: parent.left; right: parent.right; top:swHeight.bottom; topMargin: 5}
-        txtKey:  qsTr("Speed")//qsTr("速度")
-        bSwitch: plantManager.voiceSpeed
-        fontKey: vgMainPage.biggerFont()
-        onSwitchChanged: plantManager.voiceSpeed = open
-    }
-    VGSwitch {
-        id:      swVS
-        anchors {left: parent.left; right: parent.right; top:swSpeed.bottom; topMargin: 5}
-        txtKey:  qsTr("velocity of flow")//qsTr("流速")
-        bSwitch: plantManager.voiceVS
-        fontKey: vgMainPage.biggerFont()
-        onSwitchChanged: plantManager.voiceVS = open
-    }
-    VGSwitch {
-        anchors {left: parent.left; right: parent.right; top:swVS.bottom; topMargin: 5}
-        txtKey:  qsTr("Satellities")//qsTr("星数")
-        bSwitch: plantManager.voiceSat
-        fontKey: vgMainPage.biggerFont()
-        onSwitchChanged: plantManager.voiceSat = open
+        VGSwitch {
+            width: parent.width
+            txtKey:  qsTr("Height")//qsTr("高度")
+            bSwitch: plantManager.voiceHeight
+            fontKey: vgMainPage.biggerFont()
+            onSwitchChanged: plantManager.voiceHeight = open
+        }
+        VGSwitch {
+            width: parent.width
+            txtKey:  qsTr("Speed")//qsTr("速度")
+            bSwitch: plantManager.voiceSpeed
+            fontKey: vgMainPage.biggerFont()
+            onSwitchChanged: plantManager.voiceSpeed = open
+        }
+        VGSwitch {
+            width: parent.width
+            txtKey:  qsTr("velocity of flow")//qsTr("流速")
+            bSwitch: plantManager.voiceVS
+            fontKey: vgMainPage.biggerFont()
+            onSwitchChanged: plantManager.voiceVS = open
+        }
+        VGSwitch {
+            width: parent.width
+            txtKey:  qsTr("Satellities")//qsTr("星数")
+            bSwitch: plantManager.voiceSat
+            fontKey: vgMainPage.biggerFont()
+            onSwitchChanged: plantManager.voiceSat = open
+        }
+        VGSwitch {
+            width: parent.width
+            txtKey:  qsTr("Stat text")//qsTr("文字事件")
+            bSwitch: plantManager.voiceEvent
+            fontKey: vgMainPage.biggerFont()
+            onSwitchChanged: plantManager.voiceEvent = open
+        }
     }
     Connections{
         target: vgMainPage

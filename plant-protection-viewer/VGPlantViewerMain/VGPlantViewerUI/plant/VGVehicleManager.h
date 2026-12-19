@@ -12,7 +12,7 @@ class VGVehicleManager : public QObject
     Q_OBJECT
 public:
     explicit VGVehicleManager(QObject *parent = 0);
-
+    ~VGVehicleManager();
 public:
     VGVehicle* getVehicleById(int vehicleId, int fw);
     VGVehicle* activeVehicle()const;

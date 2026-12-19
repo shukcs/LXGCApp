@@ -78,7 +78,8 @@ public slots:
     //log下载完成
     void sltAllLogDownloaded();
 protected:
-    bool    notify(QObject *, QEvent *);
+    bool notify(QObject *, QEvent *)override;
+    void ProcessLinkRecv(LinkInterface *link, const void* rcv, int len)override; //Application
 signals:
     void    sigBack();  //截获返回键(android)、windows（关闭键盘）
 private:
@@ -96,7 +97,7 @@ private:
     ParametersMgr   *m_paramsLimit;
     VGPlantEvents   *m_plantEvents;
     VGController    *m_controller;
-    class OisFD02    *m_oisFD02;
+    class OisFD02   *m_oisFD02;
 	QString         m_defualtPath;
     bool            m_bCustomParamLims = false;
 };

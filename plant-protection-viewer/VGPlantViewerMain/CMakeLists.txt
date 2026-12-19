@@ -20,7 +20,8 @@ set(VG_SOURCES
     ../base/APMCompassCal.cpp
     ../base/AcceleratMeterCal.cpp
     ../base/SensorsMgr.cpp
-    ../oisFD02/OisFD02.cpp
+    ../protocol/MAVLinkProtocol.cc
+    ../protocol/OisFD02.cpp
 )
 
 set(VG_HEADERS
@@ -40,7 +41,8 @@ set(VG_HEADERS
     ../base/APMCompassCal.h
     ../base/AcceleratMeterCal.h
     ../base/SensorsMgr.h
-    ../oisFD02/OisFD02.h
+    ../protocol/MAVLinkProtocol.h
+    ../protocol/OisFD02.h
 )
 
 #----------------------------------------------------------------------
@@ -168,7 +170,7 @@ target_include_directories(VGPlantViewerMain PRIVATE
     ${CMAKE_SOURCE_DIR}/protobuf
     ${CMAKE_CURRENT_SOURCE_DIR}/../share
     ${CMAKE_CURRENT_SOURCE_DIR}/../base
-    ${CMAKE_CURRENT_SOURCE_DIR}/../oisFD02
+    ${CMAKE_CURRENT_SOURCE_DIR}/../protocol
     ${CMAKE_SOURCE_DIR}/vgmapplugin
     ${CMAKE_CURRENT_SOURCE_DIR}/../PX4
     ${CMAKE_CURRENT_SOURCE_DIR}/VGPlantViewerUI

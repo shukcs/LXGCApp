@@ -45,6 +45,7 @@ class VGPlantManager : public QObject
     Q_PROPERTY(bool voiceSpeed READ IsVoiceSpeed WRITE SetVoiceSpeed NOTIFY voiceSpeedChanged)
     Q_PROPERTY(bool voiceVS READ IsVoiceVS WRITE SetVoiceVS NOTIFY voiceVSChanged)
     Q_PROPERTY(bool voiceSat READ IsVoiceSat WRITE SetVoiceSat NOTIFY voiceSatChanged)
+    Q_PROPERTY(bool voiceEvent READ IsVoiceEvent WRITE SetVoiceEvent NOTIFY voiceEventChanged)
     Q_PROPERTY(bool connected READ IsConnected NOTIFY connectedChanged)
     Q_PROPERTY(bool imGnd READ IsImitateGround NOTIFY imGndChanged)
     Q_PROPERTY(QStringList mntPants READ GetMntPants NOTIFY mntPantsChanged)
@@ -92,6 +93,7 @@ public:
     bool IsVoiceSpeed()const;
     bool IsVoiceVS()const;
     bool IsVoiceSat()const;
+    bool IsVoiceEvent()const;
     bool IsOneKeyArm()const;
     void DealParam(VGPlantInformation *info, const QString &id, const QVariant &var, int count);
     bool IsImitateGround()const;
@@ -118,6 +120,7 @@ protected:
     void SetVoiceSpeed(bool b);
     void SetVoiceVS(bool b);
     void SetVoiceSat(bool b);
+    void SetVoiceEvent(bool b);
     void SetRoitTime(float f);
     bool IsUTrance()const;
     void SetUTrance(bool b);
@@ -151,11 +154,12 @@ signals:
     void surveyUavChanged();
     void currentPlantChanged();
 
-    void oneKeyArmChanged(bool b);
-    void voiceHeightChanged(bool b);
-    void voiceSpeedChanged(bool b);
-    void voiceVSChanged(bool b);
-    void voiceSatChanged(bool b);
+    void oneKeyArmChanged(bool);
+    void voiceHeightChanged();
+    void voiceSpeedChanged();
+    void voiceVSChanged();
+    void voiceSatChanged();
+    void voiceEventChanged();
     void connectedChanged();
     void imGndChanged();
     void spsChanged();

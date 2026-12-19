@@ -193,7 +193,7 @@ bool VGBDLocation::_writeRtcm(uchar frame)
 
     QByteArray arr = m_arrayRtcm.mid(pos, len > PACKFRAM_SIZE ? PACKFRAM_SIZE : len);
     arr.push_front(frame);
-    _send(arr);
+    _send(arr.data(), arr.size());
     return true;
 }
 
@@ -377,9 +377,9 @@ bool VGBDLocation::_isTimeout() const
     return QDateTime::currentMSecsSinceEpoch() - m_tmLstFrame > 300;
 }
 
-void VGBDLocation::_send(const QByteArray &arr)
+void VGBDLocation::_send(const void *buff, int len)
 {
-    emit _writeBlt(arr);
+    emit _writeBlt(buff, len);
 }
 
 void VGBDLocation::_sendAck(uchar cmd)
@@ -420,7 +420,7 @@ void VGBDLocation::_sendAck(uchar cmd)
         ret.clear();
 
     if (!ret.isEmpty())
-        _send(ret);
+        _send(ret.data(), ret.size());
 }
 
 void VGBDLocation::timerEvent(QTimerEvent *event)

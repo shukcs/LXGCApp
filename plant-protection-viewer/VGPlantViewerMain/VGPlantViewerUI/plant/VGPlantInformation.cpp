@@ -343,7 +343,7 @@ void VGPlantInformation::SetMedicineVol(double f)
 void VGPlantInformation::SetMonitor(bool b, bool bCur)
 {
     if (bCur)
-        SetSelected(true);
+        SetSelected(bCur);
 
     if (m_bMonitor == b)
         return;
@@ -450,6 +450,7 @@ void VGPlantInformation::SetHome(const QGeoCoordinate &c, bool bRcv)
     if (!m_homeCoor)
     {
         m_homeCoor = new VGCoordinate(c, bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet, this);
+        m_homeCoor->Show(true);
     }
     else
     {
@@ -457,8 +458,8 @@ void VGPlantInformation::SetHome(const QGeoCoordinate &c, bool bRcv)
         m_homeCoor->SetCoordinate(c);
     }
 
-    if (m_homeCoor && GetSelected())
-        m_homeCoor->Show(true);
+    if (m_homeCoor && GetSelected() && !m_homeCoor->GetSelected())
+        m_homeCoor->SetSelected(true);
 }
 
 void VGPlantInformation::PrcsCommandRes(unsigned short cmd, bool res)
@@ -581,7 +582,7 @@ void VGPlantInformation::SetSelected(bool b)
         m_rtl->Show(b);
 
     if (m_homeCoor)
-        m_homeCoor->Show(b);
+        m_homeCoor->SetSelected(b);
 
     showContent(b);
     _showBlocks(b);

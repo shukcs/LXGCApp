@@ -68,12 +68,12 @@ void TCPLink::_writeDebugBytes(const QByteArray data)
 }
 #endif
 
-void TCPLink::writeBytes(const QByteArray &array)
+void TCPLink::writeBytes(const void *buff, int len)
 {
     if (!m_socket || !m_thread || m_thread->isFinished())
         return;
 
-    emit sendData(array);
+    emit sendData(QByteArray((const char*)buff, len));
 }
 
 /**

@@ -38,7 +38,7 @@ protected:
     void _powPer(uchar per);
     int _parPos(const QStringList &strLs);
     bool _isTimeout()const;
-    void _send(const QByteArray &arr);
+    void _send(const void *, int);
     void _sendAck(uchar cmd);
 
     void timerEvent(QTimerEvent *event);
@@ -46,7 +46,7 @@ private slots:
     void onWtiteRTCM(const QByteArray &data);
     void onReceive(LinkInterface *link, const QByteArray &data);
 signals:
-    void _writeBlt(const QByteArray &array);
+    void _writeBlt(const void *, int);
     void _rtcmWrite(const QByteArray &arr);
 private:
     bool _isIdle()const;

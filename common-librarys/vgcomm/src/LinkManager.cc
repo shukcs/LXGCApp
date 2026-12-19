@@ -5,7 +5,6 @@
 #include <QSettings>
 #include <QTimerEvent>
 #include <QAbstractListModel>
-#include <MAVLinkProtocol.h>
 
 #ifndef __ios__
 #include "SerialPortInfo.h"
@@ -14,6 +13,7 @@
 
 #include "UDPLink.h"
 #include "LinkInterface.h"
+#include "base.h"
 
 #ifdef QGC_ENABLE_BLUETOOTH
 #include "BluetoothLink.h"
@@ -235,10 +235,9 @@ private:
 *LinkManager
 *********************************************************************************************************/
 LinkManager::LinkManager(QObject *parent) : QObject(parent), m_mavlinkChannelsUsedBitMask(0)
-, m_tmLinkCheck(-1), m_mavlinkProtocol(NULL), m_bBleAutoLink(false)
-, m_bCheckPx4(true), m_UAVRadioBaud(57600), m_serialCmdModel(new SerialStatModel(this))
+, m_tmLinkCheck(-1), m_bBleAutoLink(false), m_bCheckPx4(true), m_UAVRadioBaud(57600)
+, m_serialCmdModel(new SerialStatModel(this))
 {
-    m_mavlinkProtocol = new MAVLinkProtocol(this);
     m_tmLinkCheck = startTimer(AutoconnectUpdateTimerMSecs);
     connect(this, &LinkManager::_shutdown, this, &LinkManager::onShutdown);
     m_bOpenUdp = _readUdpLinkConfig();
@@ -251,7 +250,6 @@ LinkManager::~LinkManager()
     {
         delete m_linkCmds.takeFirst();
     }
-    delete m_mavlinkProtocol;
 }
 
 void LinkManager::_checkUdpLink()
@@ -386,22 +384,22 @@ void LinkManager::_addLink(LinkInterface *link, bool bAutoSerials)
         {
             if (!(m_mavlinkChannelsUsedBitMask & (1 << i)))
             {
-                mavlink_reset_channel_status(i);
                 link->_setMavlinkChannel(i);
                 m_mavlinkChannelsUsedBitMask |= i << i;
+                Application::Instance()->ProcessLinkRecv(nullptr, nullptr, i); ///清空Mavlink通道
                 break;
             }
         }
+        connect(link, &LinkInterface::bytesReceived, this, [=](LinkInterface* link, const QByteArray &data) {
+            Application::Instance()->ProcessLinkRecv(link, data.data(), data.size());
+        }, Qt::UniqueConnection);
+        connect(link, &LinkInterface::communicationError, this, &LinkManager::communicationError, Qt::UniqueConnection);
 
         if (i >= 32)
             qWarning() << "Ran out of mavlink channels";
-    }
 
-    connect(link, &LinkInterface::bytesReceived, m_mavlinkProtocol, &MAVLinkProtocol::receiveBytes, Qt::UniqueConnection);
-    connect(link, &LinkInterface::communicationError, this, &LinkManager::communicationError, Qt::UniqueConnection);
-    if (link->linkType() == LinkCommand::TypeSerial)
-        connect((SerialLink*)link, &SerialLink::oisFD02Protocol, this, &LinkManager::oisFD02Protocol, Qt::UniqueConnection);
-    m_mavlinkProtocol->resetMetadataForLink(link);
+        Application::Instance()->ProcessLinkRecv(link, nullptr, -1); ///清空Mavlink通道
+    }
 }
  
 void LinkManager::_addCmd(LinkCommand *cmd, bool bAutoSerials)
@@ -654,11 +652,6 @@ bool LinkManager::isAutoconnectLink(LinkCommand *cmd)const
         return false;
 
     return m_serialCmds.contains((SerialCommand*)cmd);
-}
-
-MAVLinkProtocol * LinkManager::getMavlinkProtocol() const
-{
-    return m_mavlinkProtocol;
 }
 
 void LinkManager::setUAVRadioBaud(long baud)

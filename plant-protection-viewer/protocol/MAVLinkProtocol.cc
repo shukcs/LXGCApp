@@ -28,23 +28,14 @@ Q_DECLARE_METATYPE(mavlink_message_t)
  * The default constructor will create a new MAVLink object sending heartbeats at
  * the MAVLINK_HEARTBEAT_DEFAULT_RATE to all connected links.
  */
-MAVLinkProtocol::MAVLinkProtocol(LinkManager* linkMgr)
-    :m_multiplexingEnabled(false)
-    , m_authEnabled(false)
-    , m_enable_version_check(true)
-    , m_paramRetransmissionTimeout(350)
-    , m_paramRewriteTimeout(500)
-    , m_paramGuardEnabled(true)
-    , m_actionGuardEnabled(false)
-    , m_actionRetransmissionTimeout(100)
-    , versionMismatchIgnore(false)
-    , m_systemId(BASE::defaultSystemId)
-    , m_componentId(BASE::defaultComponentId)
+MAVLinkProtocol::MAVLinkProtocol(QObject *p): QObject(p), m_multiplexingEnabled(false)
+, m_authEnabled(false), m_enable_version_check(true), m_paramRetransmissionTimeout(350)
+, m_paramRewriteTimeout(500), m_paramGuardEnabled(true), m_actionGuardEnabled(false)
+, m_actionRetransmissionTimeout(100), versionMismatchIgnore(false)
+, m_systemId(BASE::defaultSystemId), m_componentId(BASE::defaultComponentId)
 #ifndef __mobile__
-    , _logSuspendError(false)
-    ,_LogFile(NULL)
+, _logSuspendError(false),_LogFile(NULL)
 #endif
-    , _linkMgr(linkMgr)
 {
     QString qStMavLogDir = Application::Instance()->GetDefualtPath() + QString("log/mavlink");
     QDir log_dir(qStMavLogDir);
@@ -141,24 +132,24 @@ void MAVLinkProtocol::resetMetadataForLink(const LinkInterface *link)
  * @param link The interface to read from
  * @see LinkInterface
  **/
-void MAVLinkProtocol::receiveBytes(LinkInterface* link, const QByteArray &b)
+bool MAVLinkProtocol::receiveBytes(LinkInterface* link, const void *buff, int len)
 {
-    if (!_linkMgr->containsLink(link))
-        return;
+    if (!link || !buff || len < 1)
+        return false;
 
+    auto ret = false;
     mavlink_message_t message;
     mavlink_status_t status;
-
     int mavlinkChannel = link->getMavlinkChannel();
-
     static int nonmavlinkCount = 0;
     static bool warnedUser = false;
     static bool checkedUserNonMavlink = false;
     static bool warnedUserNonMavlink = false;
+    auto cs = (const uint8_t*)buff;
 
-    for (int position = 0; position < b.size(); position++)
+    for (int position = 0; position < len; position++)
     {
-        unsigned int decodeState = mavlink_parse_char(mavlinkChannel, (uint8_t)(b[position]), &message, &status);
+        unsigned int decodeState = mavlink_parse_char(mavlinkChannel, cs[position], &message, &status);
         if (decodeState == 0 && !link->IsDecodedMavlink())
         {
             nonmavlinkCount++;
@@ -178,6 +169,7 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, const QByteArray &b)
         }
         if (decodeState == 1)
         {
+            ret = true;
             if (!link->IsDecodedMavlink()) 
                 link->SetDecodedMavlink(true);
 			
@@ -275,10 +267,10 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, const QByteArray &b)
             // The packet is emitted as a whole, as it is only 255 - 261 bytes short
             // kind of inefficient, but no issue for a groundstation pc.
             // It buys as reentrancy for the whole code over all threads
-            link->setProtocol(LinkInterface::MavLink);
             emit messageReceived(link, message);
         }
     }
+    return ret;
 }
 
 /**
@@ -313,14 +305,6 @@ void MAVLinkProtocol::setComponentId(int id)
     storeSettings();
 }
 
-void MAVLinkProtocol::_sendMessage(mavlink_message_t message)
-{
-    for (LinkCommand *itr : _linkMgr->linkCmds())
-    {
-        _sendMessage(itr->link(), message);
-    }
-}
-
 /**
  * @param link the link to send the message over
  * @param message message to send
@@ -337,31 +321,7 @@ void MAVLinkProtocol::_sendMessage(LinkInterface* link, mavlink_message_t messag
         int len = mavlink_msg_to_send_buffer(buffer, &message);
         // If link is connected
         if (link->isConnected())
-            link->writeBytes(QByteArray((const char*)buffer, len));
-    }
-}
-
-/**
- * @param link the link to send the message over
- * @param message message to send
- * @param systemid id of the system the message is originating from
- * @param componentid id of the component the message is originating from
- */
-void MAVLinkProtocol::_sendMessage(LinkInterface* link, mavlink_message_t message, quint8 systemid, quint8 componentid)
-{
-    if (const mavlink_msg_entry_t *entry = mavlink_get_msg_entry(message.msgid))
-    {
-        // Create buffer
-        static uint8_t buffer[MAVLINK_MAX_PACKET_LEN]; 
-        // Rewriting header to ensure correct link ID is set
-        mavlink_finalize_message_chan(&message, systemid, componentid, link->getMavlinkChannel(), 0, message.len, entry->crc_extra);
-        // Write message into buffer, prepending start sign
-        int len = mavlink_msg_to_send_buffer(buffer, &message);
-        // If link is connected
-        if (link->isConnected())
-        {
-            link->writeBytes(QByteArray((char*)buffer, len));
-        }
+            link->writeBytes((const char*)buffer, len);
     }
 }
 

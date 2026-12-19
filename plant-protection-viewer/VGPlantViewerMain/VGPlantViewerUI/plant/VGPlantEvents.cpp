@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include "QSettings"
 #include "VGApplication.h"
+#include "VGPlantManager.h"
 
 #define EventString(lv) #lv
 #define MaxEventSeq 1024
@@ -10,13 +11,13 @@
 VGPlantEvent::VGPlantEvent(const QString &id, VGPlantEventDescribe *evt): QObject(NULL)
 , m_time(QDateTime::currentMSecsSinceEpoch()), m_strUav(id)
 , m_strDesc(evt ? evt->GetTip() : QString()), m_leave(evt?evt->GetLeave() : Event_Info)
-, m_bVisible(true)
+, m_bVisible(true), m_bStatText(false)
 {
 }
 
 VGPlantEvent::VGPlantEvent(const QString &id, const QString &des, Event_Leave lv) : QObject(NULL)
 , m_time(QDateTime::currentMSecsSinceEpoch()), m_strUav(id)
-, m_strDesc(des), m_leave(lv), m_bVisible(true)
+, m_strDesc(des), m_leave(lv), m_bVisible(true), m_bStatText(true)
 {
 }
 
@@ -37,6 +38,11 @@ void VGPlantEvent::SetVisible(bool b)
 
     m_bVisible = b;
     emit visibleChanged();
+}
+
+bool VGPlantEvent::IsStatText() const
+{
+    return m_bStatText;
 }
 
 QColor VGPlantEvent::GetEventColor() const
@@ -231,7 +237,7 @@ void VGPlantEvents::_addEvent(VGPlantEvent *evt)
         delete m_events->removeLast();
     }
     connect(evt, &VGPlantEvent::removed, this, &VGPlantEvents::onEventRemoved);
-    if (evt->GetLeave() != Event_Info)
+    if (evt->GetLeave()!=Event_Info && (qvgApp->plantManager()->IsVoiceEvent() || !evt->IsStatText()))
         qvgApp->speakNotice(evt->GetDescribe());
 }
 

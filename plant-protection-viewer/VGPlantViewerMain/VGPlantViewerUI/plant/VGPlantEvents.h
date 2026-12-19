@@ -29,6 +29,7 @@ public:
     QString GetDescribe()const;
     Event_Leave GetLeave()const;
     void SetVisible(bool b);
+    bool IsStatText()const;
 public:
     static QString GetEventString(Event_Leave);
 protected:
@@ -45,7 +46,7 @@ private:
     QString                 m_strDesc;
     Event_Leave             m_leave;
     bool                    m_bVisible;
-    int                     m_id;
+    bool                    m_bStatText;
 };
 
 class VGPlantEventDescribe

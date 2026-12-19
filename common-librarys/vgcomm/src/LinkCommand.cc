@@ -124,9 +124,3 @@ bool LinkCommand::isDisconnect() const
 {
     return m_stLink == St_Disconnected;
 }
-
-void LinkCommand::write(const char *buff, unsigned len)
-{
-    if (m_link && m_link->isConnected())
-        m_link->writeBytes(QByteArray(buff, len));
-}

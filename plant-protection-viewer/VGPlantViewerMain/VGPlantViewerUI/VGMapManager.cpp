@@ -337,7 +337,7 @@ void VGMapManager::SetItemSelected(MapAbstractItem *item, bool b)
     if (!item)
         return;
 
-    MapAbstractItem *itemLast = m_mapSelectedItem.value(item->ItemType(), NULL);
+    MapAbstractItem *itemLast = m_mapSelectedItem.value(item->ItemType(), nullptr);
     if (b)
     {
         if (itemLast && item != itemLast)
@@ -346,7 +346,7 @@ void VGMapManager::SetItemSelected(MapAbstractItem *item, bool b)
     }
     else if (item == itemLast)
     {
-        m_mapSelectedItem[item->ItemType()] = NULL;
+        m_mapSelectedItem[item->ItemType()] = nullptr;
     }
 }
 

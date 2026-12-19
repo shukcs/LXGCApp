@@ -99,12 +99,12 @@ void UDPLink::_restartConnection()
     }
 }
 
-void UDPLink::writeBytes(const QByteArray &array)
+void UDPLink::writeBytes(const void *buff, int len)
 {
     if (!m_socket || !m_thread || !m_thread->isFinished())
         return;
 
-     emit sendUdp(array);
+     emit sendUdp(QByteArray((const char*)buff, len));
 }
 
 UDPCommand *UDPLink::udpCommand() const
@@ -144,7 +144,7 @@ void UDPLink::readBytes()
 void UDPLink::timerEvent(QTimerEvent *e)
 {
     if (e->timerId() == m_timerId)
-        writeBytes("$QGC\r\n");
+        writeBytes("$QGC\r\n", 6);
     else
         LinkInterface::timerEvent(e);
 }

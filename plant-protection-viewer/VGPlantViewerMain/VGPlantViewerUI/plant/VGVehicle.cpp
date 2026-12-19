@@ -28,7 +28,7 @@ VGVehicle::VGVehicle(QObject *parent) : QObject(parent), m_sysID(0), m_countTime
 , m_connectionLostEnabled(true), m_bConnnected(false), m_autoDisconnect(true), m_altitude(0)
 , m_altitudeRelative(0), m_firewareType(MAV_AUTOPILOT_PX4), m_bArm(false), m_bMissionItemInt(false)
 , m_mgrMission(new MissionManager(this)), m_mavCommandRetryCount(0), m_countNoGPos(0)
-, m_tmLastRtcm(QDateTime::currentMSecsSinceEpoch()), m_tmLastMav(m_tmLastRtcm)
+, m_tmLastRtcm(QDateTime::currentMSecsSinceEpoch()), m_tmLastMav(m_tmLastRtcm), m_logFile(nullptr)
 {
     m_timerId = startTimer(500);
     connect(m_mgrMission, &MissionManager::sendComplete, this, &VGVehicle::_onMissionSych);
@@ -41,7 +41,7 @@ VGVehicle::VGVehicle(LinkInterface *link, int vehicleId, MAV_AUTOPILOT firmwareT
 , m_autoDisconnect(true), m_altitude(0), m_altitudeRelative(0), m_firewareType(firmwareType)
 , m_bMissionItemInt(true), m_mgrMission(new MissionManager(this)), m_bArm(false)
 , m_countNoGPos(0), m_tmLastRtcm(QDateTime::currentMSecsSinceEpoch()), m_tmLastMav(m_tmLastRtcm)
-, m_mavCommandRetryCount(0)
+, m_mavCommandRetryCount(0), m_logFile(nullptr)
 {
     _addLink(link);
     m_timerId = startTimer(500);
@@ -53,6 +53,7 @@ VGVehicle::VGVehicle(LinkInterface *link, int vehicleId, MAV_AUTOPILOT firmwareT
 
 VGVehicle::~VGVehicle()
 {
+    _stopLogging();
     delete m_mgrMission;
 }
 
@@ -90,8 +91,9 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
 {
     if (message.sysid != m_sysID && message.sysid != 0 && message.msgid != MAVLINK_MSG_ID_PARAM_VALUE)
         return;
+
     if (!_containsLink(link))
-        _addLink(link);
+        return;
 
     if (!m_bConnnected)
     {
@@ -153,11 +155,18 @@ void VGVehicle::_sendMessageOnLink(LinkInterface* link, const mavlink_message_t 
 
     // Write message into buffer, prepending start sign
     uint8_t buffer[MAVLINK_MAX_PACKET_LEN];
-    int len = mavlink_msg_to_send_buffer(buffer, &message);
-    QString str;
-    if (message.msgid == MAVLINK_MSG_ID_OPTIC_INTEGRFD02)
-        str = QByteArray((char*)buffer, len).toHex(' ').data();
-    link->writeBytes(QByteArray((const char*)buffer, len));
+    int len = mavlink_msg_to_send_buffer(buffer + sizeof(int64_t), &message);
+    link->writeBytes((const char*)buffer+sizeof(int64_t), len);
+    if (!m_logFile)
+    {
+        auto file = "";
+        _startLogging();
+    }
+    if (m_logFile)
+    {
+        qToBigEndian(QDateTime::currentMSecsSinceEpoch()*1000, buffer);
+        m_logFile->write((const char*)buffer, sizeof(int64_t)+len);
+    }
 }
 
 void VGVehicle::_sendMessage(const mavlink_message_t &message)
@@ -925,4 +934,36 @@ void VGVehicle::_handleParameter(const mavlink_message_t& message)
             emit vehickeIdChanged(this, m_idUav);
         }
     }
+}
+
+void VGVehicle::_startLogging()
+{
+#ifndef __mobile__
+    if (m_idUav.isEmpty())
+        return;
+
+    if (m_logFile)
+        _stopLogging();
+
+    QDir dir(qvgApp->GetDefualtPath() + QString("log/mavlink_snd"));
+    auto filename = dir.filePath(QString(m_idUav).mid(5) + QDateTime::currentDateTime().toString("_yyyy-MM-dd_hh-mm-ss") + ".mavlink");
+    m_logFile = new QFile(filename);
+    if (m_logFile && !m_logFile->open(QIODevice::WriteOnly | QIODevice::Append))
+    {
+        delete m_logFile;
+        m_logFile = nullptr;
+    }
+#endif //__mobile__
+}
+
+void VGVehicle::_stopLogging(void)
+{
+#ifndef __mobile__
+    if (m_logFile)
+    {
+        m_logFile->close();
+        delete m_logFile;
+        m_logFile = nullptr;
+    }
+#endif //__mobile__
 }

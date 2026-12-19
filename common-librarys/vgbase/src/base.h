@@ -36,12 +36,14 @@ namespace BASE
 }
 
 class QSettings;
+class LinkInterface;
 class VGBASESHARED_EXPORT Application
 {
 public:
     virtual QSettings *GetSettings()const = 0;
     virtual QString GetDefualtPath() = 0;
     virtual bool IsPcApp()const = 0;
+    virtual void ProcessLinkRecv(LinkInterface *link, const void* rcv, int len) = 0;//Application
 public:
     static Application *Instance();
 protected:

@@ -4,7 +4,6 @@
 set(VGCOMM_SOURCES
     src/LinkCommand.cc
     src/LinkManager.cc
-    src/MAVLinkProtocol.cc
     src/SerialPortInfo.cc
     src/SerialLink.cc
     src/TCPLink.cc
@@ -13,7 +12,6 @@ set(VGCOMM_SOURCES
     src/LinkCommand.h
     src/LinkInterface.h
     src/LinkManager.h
-    src/MAVLinkProtocol.h
     src/SerialPortInfo.h
     src/SerialLink.h
     src/TCPLink.h
@@ -29,10 +27,6 @@ add_library(vgcomm STATIC ${VGCOMM_SOURCES})
 
 target_compile_definitions(vgcomm PRIVATE VGCOMM_LIBRARY)
 target_include_directories(vgcomm
-    PUBLIC
-        src
-        ${CMAKE_SOURCE_DIR}/mavlink/gen
-		${CMAKE_SOURCE_DIR}/mavlink/gen/xmt
     PRIVATE
         .
 )
