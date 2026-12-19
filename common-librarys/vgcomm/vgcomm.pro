@@ -18,13 +18,10 @@ INCLUDEPATH += .
 
 INCLUDEPATH += src \
     ../vgbase/src \
-    ../../mavlink/gen \
-    ../../mavlink/gen/xmt
 
 SOURCES += \
     src/LinkCommand.cc \
     src/LinkManager.cc \
-    src/MAVLinkProtocol.cc \
     src/SerialPortInfo.cc \
     src/SerialLink.cc \
     src/TCPLink.cc \
@@ -39,7 +36,6 @@ HEADERS += \
     src/LinkCommand.h \
     src/LinkInterface.h \
     src/LinkManager.h \
-    src/MAVLinkProtocol.h \
     src/SerialPortInfo.h \
     src/SerialLink.h \
     src/TCPLink.h \

@@ -83,7 +83,7 @@ public:
         }
     }
 protected:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override
+    int rowCount(const QModelIndex & =QModelIndex()) const override
     {
         int ret = 0;
         for (auto &itr : m_serials)

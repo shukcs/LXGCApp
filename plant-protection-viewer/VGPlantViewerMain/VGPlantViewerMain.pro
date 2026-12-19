@@ -28,6 +28,7 @@ INCLUDEPATH +=  $$PWD/../../mavlink/gen \
                 $$PWD/../../protobuf \
                 $$PWD/../share \
                 $$PWD/../base \
+                $$PWD/../protocol \
                 $$PWD/../../vgmapplugin \
                 $$PWD/../PX4 \
                 $$PWD/VGPlantViewerUI \
@@ -71,7 +72,9 @@ SOURCES += main.cpp \
     ../base/ParametersMgr.cpp \
     ../base/APMCompassCal.cpp \
     ../base/AcceleratMeterCal.cpp \
-    ../base/SensorsMgr.cpp
+    ../base/SensorsMgr.cpp \
+    ../protocol/OisFD02.cpp \
+    ../protocol/MAVLinkProtocol.cc
 
 RESOURCES += VGPlantViewer.qrc
 
@@ -91,7 +94,9 @@ HEADERS += \
     ../base/ParametersMgr.h \
     ../base/APMCompassCal.h \
     ../base/AcceleratMeterCal.h \
-    ../base/SensorsMgr.h
+    ../base/SensorsMgr.h \
+    ../protocol/OisFD02.h \
+    ../protocol/MAVLinkProtocol.h
     
 AndroidBuild {
     OTHER_FILES += \

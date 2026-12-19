@@ -60,10 +60,10 @@ SOURCES += \
     $$PWD/land/VGMissionPlan.cpp \
     $$PWD/land/VGLandBoundary.cpp \
     $$PWD/land/VGLandInformation.cpp \
-    $$PWD/land/PlantStat.cpp \
     $$PWD/land/VGSelectEdge.cpp\
     $$PWD/land/VGWayPointPlan.cpp\
     $$PWD/plant/VGPlantInformation.cpp\
+    $$PWD/plant/PlantStat.cpp \
     $$PWD/plant/VGPlantManager.cpp \
     $$PWD/plant/VGVehicleMission.cpp \
     $$PWD/plant/VGMissionHistory.cpp \
