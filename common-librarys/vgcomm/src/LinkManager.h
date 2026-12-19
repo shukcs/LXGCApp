@@ -57,15 +57,8 @@ protected:
     QList<LinkCommand *> _getLinkCmds(LinkCommand::LinkType tp);
     void timerEvent(QTimerEvent *);
 signals:
-    void autoconnectPixhawkChanged(bool autoconnect);
-    void autoconnect3DRRadioChanged(bool autoconnect);
-    void autoconnectPX4FlowChanged(bool autoconnect);
-    void autoconnectRTKGPSChanged(bool autoconnect);
-    void autoconnectLibrePilotChanged(bool autoconnect);
     void openUdpChanged(bool);
     void openTcpChanged(bool);
-    void connectLink(LinkInterface* link);
-    void commPortStringsChanged();
     void communicationError(const QString& title, const QString& error);
     void _shutdown(const QList<LinkCommand*> &cmds);
     void bleAutotLinkChanged();
@@ -75,10 +68,6 @@ private slots:
     void onCommandDeleted(LinkInterface *link);
     void onLinkDistroied();
 private:
-#ifndef __ios__
-    void _activeLinkCheck(void);
-#endif
-    bool _connectionsSuspendedMsg(void);
     void _updateAutoConnectLinks(void);
     void _addLink(LinkInterface *link, bool bAutoSerials=false);
 	void _addCmd(LinkCommand *cmd, bool bAutoSerials=false);
@@ -91,9 +80,6 @@ private:
     bool _readTcpLinkConfig()const;
     void _writeTcpLinkConfig();
     void _updateSerialLinks();
-#ifndef __ios__
-    SerialCommand* _autoconnectCommandOfName(const QString& portName);
-#endif
 private:                 ///< true: Link configurations have been loaded
     uint32_t m_mavlinkChannelsUsedBitMask;
     int             m_tmLinkCheck;

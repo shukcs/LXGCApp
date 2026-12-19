@@ -474,21 +474,6 @@ void LinkManager::onLinkDistroied()
     m_serialCmds.removeAll(s);
 }
 
-#ifndef __ios__
-SerialCommand* LinkManager::_autoconnectCommandOfName(const QString& portName)
-{
-    QString searchPort = portName.trimmed();
-    for (SerialCommand *cmd: m_serialCmds)
-    {
-        if (cmd && cmd->getName() == searchPort)
-        {
-            return cmd;
-        }
-    }
-    return nullptr;
-}
-#endif
-
 void LinkManager::_updateAutoConnectLinks(void)
 {
     _checkUdpLink();
