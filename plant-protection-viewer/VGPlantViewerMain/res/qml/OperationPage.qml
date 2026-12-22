@@ -691,7 +691,11 @@ Page {
                 shrinkPage.freshValue()
         }
         XmtSysStatus {
+            id: xmtStat
             anchors {top: colPlant.top; right: colPlant.left; rightMargin: 10}
+        }
+        XmtGnssStatus {
+            anchors {top: colPlant.top; right: xmtStat.left; rightMargin: 10}
         }
         Column {
             id: colPlant

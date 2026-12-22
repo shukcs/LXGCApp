@@ -83,6 +83,7 @@
         <file alias="WPPlanInfoEdit.qml">res/qml/WPPlanInfoEdit.qml</file>
         <file alias="WPPlanEdit.qml">res/qml/WPPlanEdit.qml</file>
         <file alias="XmtSysStatus.qml">res/qml/XmtSysStatus.qml</file>
+        <file alias="XmtGnssStatus.qml">res/qml/XmtGnssStatus.qml</file> 
     </qresource>
     <qresource prefix="/res">
         <file alias="USBBoardInfo.json">res/USBBoardInfo.json</file>

@@ -946,6 +946,10 @@ void VGVehicle::_startLogging()
         _stopLogging();
 
     QDir dir(qvgApp->GetDefualtPath() + QString("log/mavlink_snd"));
+
+    if (!dir.exists(dir.absolutePath()))
+        dir.mkpath(dir.absolutePath());
+
     auto filename = dir.filePath(QString(m_idUav).mid(5) + QDateTime::currentDateTime().toString("_yyyy-MM-dd_hh-mm-ss") + ".mavlink");
     m_logFile = new QFile(filename);
     if (m_logFile && !m_logFile->open(QIODevice::WriteOnly | QIODevice::Append))

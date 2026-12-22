@@ -842,6 +842,8 @@ void VGPlantManager::prcsUavMavlink(VGPlantInformation *info, const mavlink_mess
         info->_prcsXMT_STATUS(msg); break;
     case MAVLINK_MSG_ID_PARAM_ERROR:
         info->_prcsParamError(msg); break;
+    case MAVLINK_MSG_ID_GNSS_STATUS:
+        info->_prcsGnssStat(msg); break;
     default:
         break;
     }

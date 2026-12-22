@@ -129,20 +129,20 @@
     <message id="13005" name="GNSS_STATUS">
       <description>GNSS raw data frame: position/velocity/UTC/satellites/PDOP/fix status</description>
       <field type="uint32_t" name="time_boot_ms" units="ms">系统时标</field>
-      <field type="int32_t" name="lon" units="deg">经度, LSB 180/(2^31-1)</field>
-      <field type="int32_t" name="lat" units="deg">纬度, LSB 90/(2^31-1)</field>
-      <field type="uint16_t" name="altitude" units="m">高度, LSB 0.1, 零偏 -500</field>
-      <field type="int16_t" name="speed_N" units="m/s">北向速度, LSB 100/(2^15-1)</field>
-      <field type="int16_t" name="speed_E" units="m/s">东向速度, LSB 100/(2^15-1)</field>
-      <field type="int16_t" name="speed_G" units="m/s">地向速度, LSB 100/(2^15-1)</field>
+      <field type="int32_t" name="lon" units="deg">经度, LSB: 180.0/(2^31-1)</field>
+      <field type="int32_t" name="lat" units="deg">纬度, LSB: 90.0/(2^31-1)</field>
+      <field type="uint16_t" name="altitude" units="m">高度, LSB: 0.1, 零偏 -500</field>
+      <field type="int16_t" name="speed_N" units="m/s">北向速度, LSB: 100.0/(2^15-1)</field>
+      <field type="int16_t" name="speed_E" units="m/s">东向速度, LSB: 100.0/(2^15-1)</field>
+      <field type="int16_t" name="speed_G" units="m/s">地向速度, LSB: 100.0/(2^15-1)</field>
       <field type="uint16_t" name="utc_year">UTC 年</field>
       <field type="uint8_t" name="utc_month">UTC 月 [1,12]</field>
       <field type="uint8_t" name="utc_day">UTC 日 [1,31]</field>
       <field type="uint8_t" name="utc_hour">UTC 时 [0,23]</field>
       <field type="uint8_t" name="utc_minute">UTC 分 [0,59]</field>
-      <field type="uint32_t" name="utc_second_frac">UTC 秒的小数部分 [0,1], LSB 1/(2^32-1)</field>
+      <field type="uint32_t" name="utc_second_frac">UTC 秒的小数部分 [0,1], LSB: 1/(2^32-1)</field>
       <field type="uint8_t" name="sats">卫星数 [0,64]</field>
-      <field type="uint8_t" name="pdop">PDOP, LSB 0.1</field>
+      <field type="uint8_t" name="pdop">PDOP, LSB: 0.1</field>
       <field type="uint8_t" name="gnss_status">状态字: bit0..3 fix_type, bit4 位置有效, bit5 速度有效</field>
     </message>
   </messages>

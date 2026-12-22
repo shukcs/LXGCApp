@@ -78,12 +78,10 @@ float PlantStat::GetCompassAngle() const
 
 void PlantStat::SetCompassAngle(float f)
 {
-    if (0 == int(1000 * (f-m_compassAngle)))
+    if (!int(1000 * (f-m_compassAngle)))
         return;
 
     m_compassAngle = f;
-    if (0 == int(1000 * (f - m_compassAngle)))
-        return;
     emit compassChanged();
 }
 
@@ -144,7 +142,7 @@ void PlantStat::SetSatlateNumb(int f)
     if (IsSelected() && qvgApp->plantManager()->IsVoiceSat())
         qvgApp->speakNotice(tr("satellites:%1"), QStringList(QString::number(f)));//"星数:%1"
 
-    SetFixType(3);
+    emit satlateNumbChanged();
 }
 
 float PlantStat::GetPowerPercent() const
@@ -344,6 +342,102 @@ QString PlantStat::GetGuidLockTip() const
 {
     ///bit9 导引头锁定情况（0 搜索状态，1 锁定）
     return m_xmtSysStat.guid_lock ? tr("Lock") : tr("Search");
+}
+
+void PlantStat::SetGnsStat(int32_t lon, int32_t lat, uint16_t altitude, int16_t speed_N, int16_t speed_E, int16_t speed_G, uint8_t pdop, uint8_t gnss_status)
+{
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    if (ms - m_tmGnns < 80)
+        return;
+    m_tmGnns = ms;
+    if (m_lon != lon)
+    {
+        m_lon = lon;
+        emit lonChanged();
+    }
+    if (m_lat != lat)
+    {
+        m_lat = lat;
+        emit latChanged();
+    }
+    if (m_altitude != altitude)
+    {
+        m_altitude = altitude;
+        emit altitudeChanged();
+    }
+    if (m_speed_N != speed_N)
+    {
+        m_speed_N = speed_N;
+        emit speedNChanged();
+    }
+    if (m_speed_E != speed_E)
+    {
+        m_speed_E = speed_E;
+        emit speedEChanged();
+    }
+    if (m_speed_G != speed_G)
+    {
+        m_speed_G = speed_G;
+        emit speedGChanged();
+    }
+    if (m_pdop != pdop)
+    {
+        m_pdop = pdop;
+        emit pdopChanged();
+    }
+    SetFixType(gnss_status & 0xf);
+    bool bLoc = (0x10 & gnss_status) == (m_gnss_status & 0x10);
+    bool bVel = (0x20 & gnss_status) == (m_gnss_status & 0x20);
+    m_gnss_status = gnss_status;
+    if (bLoc)
+        emit locValidChanged();
+    if (bVel)
+        emit velValidChanged();
+}
+
+double PlantStat::GetGnssLat() const
+{
+    return m_lat * 90.0 / 0x7fffffff;
+}
+
+double PlantStat::GetGnssLon() const
+{
+    return m_lon * 180.0 / 0x7fffffff;
+}
+
+double PlantStat::GetGnssAlt() const
+{
+    return m_altitude*0.1 - 500;
+}
+
+double PlantStat::GetGnssSpeedN() const
+{
+    return m_speed_N * 100.0 / 0x7fff;
+}
+
+double PlantStat::GetGnssSpeedE() const
+{
+    return m_speed_E*100.0 / 0x7fff;
+}
+
+double PlantStat::GetGnssSpeedG() const
+{
+    return m_speed_G*100.0 / 0x7fff;
+}
+
+float PlantStatflo::GetGnssPdop() const
+{
+    return m_pdop *.1;
+}
+
+bool PlantStat::IslocValid() const
+{
+    return m_gnss_status & 0x10;
+}
+
+bool PlantStat::IsVelValid() const
+{
+    return m_gnss_status & 0x20;
 }
 
 void PlantStat::SetFixType(uint8_t fixType)

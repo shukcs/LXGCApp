@@ -281,6 +281,7 @@ private:
     void _prcsParamError(const mavlink_message_t &msg);
     void _prcsXMT_STATUS(const mavlink_message_t &msg);
     void _prcsFPV_STATUS(const mavlink_message_t &msg);
+    void _prcsGnssStat(const mavlink_message_t &msg);
 private:
     friend class VGPlantManager;
     friend class CalWorkerThread;

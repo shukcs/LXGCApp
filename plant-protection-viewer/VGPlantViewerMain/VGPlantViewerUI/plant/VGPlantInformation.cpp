@@ -1817,3 +1817,14 @@ void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
         }
     }
 }
+
+void VGPlantInformation::_prcsGnssStat(const mavlink_message_t &msg)
+{
+    if (m_moreStat)
+    {
+        mavlink_gnss_status_t gst;
+        mavlink_msg_gnss_status_decode(&msg, &gst);
+        m_moreStat->SetGnsStat(gst.lon, gst.lat, gst.altitude, gst.speed_N, gst.speed_E, gst.speed_G, gst.pdop, gst.gnss_status);
+        m_moreStat->SetSatlateNumb(gst.sats);
+    }
+}

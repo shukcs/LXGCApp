@@ -68,9 +68,6 @@ UDPLink::UDPLink(UDPCommand* cmd) :LinkInterface(cmd)
 #endif
 , m_timerId(-1)
 {
-    if (m_thread)
-        moveToThread(m_thread);
-
     connect(this, &UDPLink::sendUdp, this, [=](const QByteArray &array){
         UDPCommand *cmd = udpCommand();
         if (!cmd || array.size() < 1)
@@ -101,7 +98,7 @@ void UDPLink::_restartConnection()
 
 void UDPLink::writeBytes(const void *buff, int len)
 {
-    if (!m_socket || !m_thread || !m_thread->isFinished())
+    if (!m_socket || !m_thread || m_thread->isFinished())
         return;
 
      emit sendUdp(QByteArray((const char*)buff, len));

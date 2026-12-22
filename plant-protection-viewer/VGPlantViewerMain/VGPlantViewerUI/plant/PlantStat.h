@@ -29,7 +29,15 @@ class PlantStat : public QObject
     Q_PROPERTY(QString navMode      READ GetNavModeTip      NOTIFY navModeChanged)
     Q_PROPERTY(QString guidObs      READ GetGuidObsTip      NOTIFY guidObsChanged)
     Q_PROPERTY(QString guidLock     READ GetGuidLockTip     NOTIFY guidLockChanged)
-
+    Q_PROPERTY(double gnssLat       READ GetGnssLat         NOTIFY latChanged)
+    Q_PROPERTY(double gnssLon       READ GetGnssLon         NOTIFY lonChanged)
+    Q_PROPERTY(double gnssAlt       READ GetGnssAlt         NOTIFY altitudeChanged)
+    Q_PROPERTY(double gnssSpeedN    READ GetGnssSpeedN      NOTIFY speedNChanged)
+    Q_PROPERTY(double gnssSpeedE    READ GetGnssSpeedE      NOTIFY speedEChanged)
+    Q_PROPERTY(double gnssSpeedG    READ GetGnssSpeedG      NOTIFY speedGChanged)
+    Q_PROPERTY(float  pdop          READ GetGnssPdop        NOTIFY pdopChanged)
+    Q_PROPERTY(bool   locValid      READ IslocValid         NOTIFY locValidChanged)
+    Q_PROPERTY(bool   velValid      READ IsVelValid         NOTIFY velValidChanged)
 public:
     explicit PlantStat(VGPlantInformation *p);
     ~PlantStat();
@@ -78,6 +86,16 @@ protected:
     QString GetNavModeTip()const;
     QString GetGuidObsTip()const;
     QString GetGuidLockTip()const;
+    void SetGnsStat(int32_t  lon, int32_t  lat, uint16_t altitude, int16_t  speed_N, int16_t  speed_E, int16_t  speed_G, uint8_t pdop, uint8_t  gnss_status);
+    double GetGnssLat()const;
+    double GetGnssLon()const;
+    double GetGnssAlt()const;    
+    double GetGnssSpeedN()const;
+    double GetGnssSpeedE()const;
+    double GetGnssSpeedG()const;
+    float GetGnssPdop()const;
+    bool IslocValid()const;
+    bool IsVelValid()const;
 signals:
     void xmtChanged();
     void correctChanged();
@@ -101,6 +119,15 @@ signals:
     void navModeChanged();
     void guidObsChanged();
     void guidLockChanged();
+    void lonChanged();
+    void latChanged();
+    void altitudeChanged();
+    void speedNChanged();
+    void speedEChanged();
+    void speedGChanged();
+    void pdopChanged();
+    void locValidChanged();
+    void velValidChanged();
 private:
     friend class    VGPlantInformation;
     float           m_horSpeed;
@@ -111,10 +138,10 @@ private:
     float           m_precision; //航向精度
     struct
     {
-        uint16_t        m_voltage;  //mv
-        uint8_t         m_satlaNum;
-        uint8_t         m_tpPos;
-        uint8_t         m_gps;
+        uint16_t        m_voltage = 0;  //mv
+        uint8_t         m_satlaNum = 0;
+        uint8_t         m_tpPos = 0;
+        uint8_t         m_gps = 0;
         bool            m_bRestrain : 1;
         bool            m_bWlcLose : 1;
         bool            m_bCorrect : 1;
@@ -137,6 +164,18 @@ private:
         };
     } XmtSys_stat;
     XmtSys_stat m_xmtSysStat = {0};
+
+    struct {
+        int32_t  m_lon         = 0; /*< [deg] 经度，LSB 180/(2^31-1)*/
+        int32_t  m_lat        = 0; /*< [deg] 纬度，LSB 90/(2^31-1)*/
+        uint16_t m_altitude   = 0; /*< [m] 高度，LSB 0.1，零偏 -500*/
+        int16_t  m_speed_N    = 0; /*< [m/s] 北向速度，LSB 100/(2^15-1)*/
+        int16_t  m_speed_E    = 0; /*< [m/s] 东向速度，LSB 100/(2^15-1)*/
+        int16_t  m_speed_G    = 0; /*< [m/s] 地向速度，LSB 100/(2^15-1)*/
+        uint8_t  m_pdop = 0; /*<  PDOP，LSB 0.1*/
+        uint8_t  m_gnss_status = 0; /*<  状态字：bit0..3 fix_type，bit4 位置有效，bit5 速度有效*/
+    };
+    int64_t m_tmGnns = 0;
 };
 
 #endif // __PLANESTAT_H__
