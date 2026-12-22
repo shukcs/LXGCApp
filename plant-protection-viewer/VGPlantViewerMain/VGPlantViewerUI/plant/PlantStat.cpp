@@ -425,7 +425,7 @@ double PlantStat::GetGnssSpeedG() const
     return m_speed_G*100.0 / 0x7fff;
 }
 
-float PlantStatflo::GetGnssPdop() const
+float PlantStat::GetGnssPdop() const
 {
     return m_pdop *.1;
 }
