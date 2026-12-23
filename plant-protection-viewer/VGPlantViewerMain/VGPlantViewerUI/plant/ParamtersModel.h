@@ -27,7 +27,7 @@ public:
     int indexOf(const QString &str, bool upBound=false);
     void SetMax(int count);
     bool IsFull()const;
-    const QMap<QString, ParamFace> &AllQObject()const;
+    const QMap<QString, ParamFace> &AllParams()const;
     void Update();
 protected:
     int	rowCount(const QModelIndex & parent = QModelIndex())const override;

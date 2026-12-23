@@ -10,7 +10,6 @@ class VGLandManager;
 class VGPlantManager;
 class VGNetManager;
 class VGSurveyMonitor;
-class VGBluetoothManager;
 class VGMainPage;
 class VGLogDataObject;
 class VGFriendsManager;
@@ -60,7 +59,6 @@ private:
     VGLandManager           *m_landManager;
     VGPlantManager          *m_plantManager;
     VGSurveyMonitor         *m_surveyMonitor;
-    VGBluetoothManager      *m_bltMgr;
     VGMissionHistory        *m_missionHistory;
     SensorsMgr              *m_sensorCals;
 };

@@ -342,3 +342,69 @@ QString VGGlobalFunc::getDecString(double f)
     sprintf(str, "%.2lf", f);
     return str;
 }
+
+QVariant VGGlobalFunc::ValueFromString(const QString &str, int tp)
+{
+    bool b = true;
+    QVariant ret;
+    switch (tp)
+    {
+    case QMetaType::Bool:
+        ret.setValue(str.compare("true") ? false : true); break;
+    case QMetaType::Int:
+        ret.setValue(str.toInt(&b)); break;
+    case QMetaType::UInt:
+        ret.setValue(str.toUInt(&b)); break;
+    case QMetaType::Long:
+        ret.setValue(str.toLong(&b)); break;
+    case QMetaType::LongLong:
+        ret.setValue(str.toLongLong(&b)); break;
+    case QMetaType::ULong:
+        ret.setValue(str.toULong(&b)); break;
+    case QMetaType::ULongLong:
+        ret.setValue(str.toULongLong(&b)); break;
+    case QMetaType::Double:
+        ret = str.toDouble(&b); break;
+    case QMetaType::Float:
+        ret.setValue(str.toFloat(&b)); break;
+    case QMetaType::Short:
+        ret.setValue(str.toShort(&b)); break;
+    case QMetaType::UShort:
+        ret.setValue(str.toUShort(&b)); break;
+    case QMetaType::SChar:
+        ret.setValue((int8_t)str.toShort(&b)); break;
+    case QMetaType::UChar:
+        ret.setValue((int8_t)str.toUShort(&b)); break;
+    default:
+        b = false;
+        break;
+    }
+    return b ? ret : QVariant();
+}
+
+QString VGGlobalFunc::ValueToString(const QVariant &val)
+{
+    switch (val.type())
+    {
+    case QVariant::Bool:
+        return val.toBool() ? "false" : "true";
+    case QMetaType::LongLong:
+    case QMetaType::Int:
+    case QMetaType::Long:
+    case QMetaType::Short:
+    case QMetaType::SChar:
+        return QString::number(val.toInt());
+    case QMetaType::ULongLong:
+    case QMetaType::UInt:
+    case QMetaType::ULong:
+    case QMetaType::UShort:
+    case QMetaType::UChar:
+        return QString::number(val.toUInt());
+    case QVariant::Double:
+    case QMetaType::Float:
+        return QString::number(val.toReal());
+    default:
+        break;
+    }
+    return "Undef";
+}

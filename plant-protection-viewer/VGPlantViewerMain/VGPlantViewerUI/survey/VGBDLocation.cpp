@@ -7,7 +7,8 @@
 #include "VGGlobalFun.h"
 #include "VGQXManager.h"
 #include "LinkInterface.h"
-#include "VGBluetoothManager.h"
+#include "LinkManager.h"
+#include "BluetoothLink.h"
 
 #define  TMOUTLink 5000
 #define  TMSPACEGGA 5000
@@ -111,6 +112,7 @@ void VGBDLocation::Linked(LinkInterface *link)
 {
     if (link)
     {
+        link->setProtocol(LinkInterface::BeiDouBanLv);
         connect(link, &LinkInterface::bytesReceived, this, &VGBDLocation::onReceive);
         connect(this, &VGBDLocation::_writeBlt, link, &LinkInterface::writeBytes);
     }
@@ -444,9 +446,67 @@ void VGBDLocation::onLinkConnect(bool b)
     m_bConnect = b;
     if (!b)
     {
-        qvgApp->bluetoothManager()->shutdown();
+        shutdown();
         m_lstFramStat.SetSize(0);
         m_arrayRcv.clear();
         m_arrayRtcm.clear();
+    }
+}
+
+void VGBDLocation::linkBlt(BluetoothCommand *cmd)
+{
+    if (m_bltCmd)
+        m_bltCmd->deleteLater();
+    m_bltCmd = cmd;
+    if (cmd)
+        cmd->connectLink();
+
+    if (cmd)
+    {
+        connect(cmd, &QObject::destroyed, this, &VGBDLocation::onBltlinkDestroied);
+        _prcsLink(cmd->link());
+    }
+}
+
+bool VGBDLocation::isConnected(const QString &devName)
+{
+    if (m_bltCmd && m_bltCmd->getName() == devName)
+        return m_bltCmd->isConnect();
+
+    return false;
+}
+
+void VGBDLocation::_prcsLink(LinkInterface *link)
+{
+#ifdef QGC_ENABLE_BLUETOOTH
+    if (link)
+    {
+        Linked(link);
+        connect(link, &BluetoothLink::linkConnected, this, &VGBDLocation::_linkConnected);
+    }
+#endif
+}
+
+void VGBDLocation::_linkConnected(bool b)
+{
+    if (!b && m_bltCmd && m_bltCmd->link() == sender())
+    {
+        m_bltCmd->deleteLater();
+        m_bltCmd = nullptr;
+    }
+}
+
+void VGBDLocation::onBltlinkDestroied(QObject *obj)
+{
+    if (obj == m_bltCmd)
+        m_bltCmd = nullptr;
+}
+
+void VGBDLocation::shutdown(void)
+{
+    if (m_bltCmd)
+    {
+        m_bltCmd->deleteLater();
+        m_bltCmd = nullptr;
     }
 }

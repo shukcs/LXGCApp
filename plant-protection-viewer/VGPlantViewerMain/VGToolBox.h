@@ -9,8 +9,6 @@ class LinkManager;
 class AudioWorker;
 class VGVehicleLogManager;
 class VGVehicle;
-class VGBluetoothManager;
-
 class VGToolBox : public QObject
 {
     Q_OBJECT
@@ -27,7 +25,6 @@ public:
     VGVehicleLogManager*    vgLogManager()const;
     VGVehicle*              activeVehicle()const;
     VGVehicle*              surveyVehicle()const;
-    VGBluetoothManager*     bluetoothManager()const;
     void                    SpeakNotice(const QString &value, const QStringList &param);
     int                     countVoiceQue();
 public slots:
@@ -56,7 +53,6 @@ private:
     LinkManager             *m_linkManager;
     MAVLinkProtocol         *m_mavlinkProtocol;
     VGVehicleManager        *m_vgVehicleManager;
-    VGBluetoothManager      *m_bltManager;
     AudioWorker             *m_vgAudioWorker;
     VGVehicleLogManager     *m_vgLogManager;
     QThread                 *m_logThread;

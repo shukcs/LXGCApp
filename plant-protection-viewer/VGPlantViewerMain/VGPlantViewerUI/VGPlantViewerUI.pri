@@ -35,7 +35,6 @@ HEADERS += \
     $$PWD/qx/VGQXManager.h\
     $$PWD/survey/VGGetGpsLocation.h\
     $$PWD/survey/VGBDLocation.h\
-    $$PWD/survey/VGBluetoothManager.h\
     $$PWD/survey/VGSurveyMonitor.h \
     $$PWD/audio/AudioWorker.h \
     $$PWD/friends/VGFriendsManager.h \
@@ -80,7 +79,6 @@ SOURCES += \
     $$PWD/qx/VGQXManager.cpp\
     $$PWD/survey/VGGetGpsLocation.cpp\
     $$PWD/survey/VGBDLocation.cpp\
-    $$PWD/survey/VGBluetoothManager.cpp\
     $$PWD/survey/VGSurveyMonitor.cpp\
     $$PWD/audio/AudioWorker.cpp \
     $$PWD/friends/VGFriendsManager.cpp \

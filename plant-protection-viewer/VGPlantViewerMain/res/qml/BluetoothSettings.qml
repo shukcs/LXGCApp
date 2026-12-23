@@ -18,8 +18,8 @@ Rectangle
     }
     function clickBlt(txt) {
         if (!linkManager.isLinked(txt, LinkCommand.TypeBluetooth)) {
-            bltManager.shutdown()
-            linkManager.shutdown(LinkCommand.TypeBluetooth)
+            bdLocation.shutdown()
+            linkManager.shutdownBlueTooth()
             linkCmd.name = txt
             linkManager.endCreateLinkCmd(linkCmd)
             linkCmd = null

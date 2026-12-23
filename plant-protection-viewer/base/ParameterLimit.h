@@ -60,8 +60,6 @@ public:
     QString GetTypeDsc()const;
     QVariant ValueFrom(const QString &str)const;
     static QString TypeName(int tp);
-    static QVariant ValueFromString(const QString &val, int tp);
-    static QString ValueString(const QVariant &val);
     static QString ShowTypeString(int t);
 protected:
     void AddValue(const QVariant &val, const QString &describe, const QString &src=QString());

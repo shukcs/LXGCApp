@@ -239,9 +239,20 @@ LinkManager::LinkManager(QObject *parent) : QObject(parent), m_mavlinkChannelsUs
 , m_serialCmdModel(new SerialStatModel(this))
 {
     m_tmLinkCheck = startTimer(AutoconnectUpdateTimerMSecs);
-    connect(this, &LinkManager::_shutdown, this, &LinkManager::onShutdown);
     m_bOpenUdp = _readUdpLinkConfig();
     m_bOpenTcp = _readTcpLinkConfig();
+    connect(this, &LinkManager::_shutdownBlueTooth, this, [=] {
+        for (auto itr = m_linkCmds.begin(); itr != m_linkCmds.end();)
+        {
+            if (*itr && (*itr)->type() == LinkCommand::TypeBluetooth)
+            {
+                (*itr)->deleteLater();
+                itr = m_linkCmds.erase(itr);
+                continue;
+            }
+            ++itr;
+        }
+    });
 }
 
 LinkManager::~LinkManager()
@@ -257,15 +268,13 @@ void LinkManager::_checkUdpLink()
     if (!m_bOpenUdp)
         return;
 
-    for (LinkCommand *cmd : m_linkCmds)
+    if (!m_udpCmd)
     {
-        if (cmd->type() == LinkCommand::TypeUdp && !cmd->isDisconnect())
-            return;
+        m_udpCmd = new UDPCommand(this);
+        connect(m_udpCmd, &UDPCommand::udpLinkAdd, this, &LinkManager::_prcsNewLink);
     }
-
-    auto udpConfig = LinkCommand::createSettings(LinkCommand::TypeUdp, this);
-    udpConfig->connectLink();
-    _addLink(udpConfig->link());
+    if (m_udpCmd && m_udpCmd->isDisconnect())
+        m_udpCmd->connectLink();
 }
 
 void LinkManager::_checkTcpLink()
@@ -287,7 +296,7 @@ void LinkManager::_checkTcpLink()
     if (auto config = LinkCommand::createSettings(LinkCommand::TypeTcp, this))
     {
         config->connectLink();
-        _addLink(config->link());
+        addLink(config->link());
     }
 }
 
@@ -364,14 +373,47 @@ void LinkManager::_updateSerialLinks()
             if (cmd->isDisconnect())
             {
                 cmd->connectLink();
-                _addLink(cmd->link(), true);
+                addLink(cmd->link(), true);
                 continue;
             };
         }
     }
 }
 
-void LinkManager::_addLink(LinkInterface *link, bool bAutoSerials)
+void LinkManager::_prcsNewLink(LinkInterface *link)
+{
+    int i = 0;
+    for (; i < 32; i++)
+    {
+        if (!(m_mavlinkChannelsUsedBitMask & (1 << i)))
+        {
+            link->_setMavlinkChannel(i);
+            m_mavlinkChannelsUsedBitMask |= i << i;
+            Application::Instance()->ProcessLinkRecv(nullptr, nullptr, i); ///清空Mavlink通道
+            break;
+        }
+    }
+    connect(link, &LinkInterface::bytesReceived, this, [=](LinkInterface* link, const QByteArray &data) {
+        Application::Instance()->ProcessLinkRecv(link, data.data(), data.size());
+    }, Qt::UniqueConnection);
+    connect(link, &LinkInterface::mavChannelUnused, this, &LinkManager::_mavChannelUnsed, Qt::UniqueConnection);
+    connect(link, &LinkInterface::communicationError, this, &LinkManager::communicationError, Qt::UniqueConnection);
+
+    if (i >= 32)
+        qWarning() << "Ran out of mavlink channels";
+
+    Application::Instance()->ProcessLinkRecv(link, nullptr, -1); ///清空Mavlink通道
+}
+
+void LinkManager::_mavChannelUnsed(uint16_t ch)
+{
+    if (ch >= 32)
+        return;
+
+    m_mavlinkChannelsUsedBitMask &= ~(1 << ch);
+}
+
+void LinkManager::addLink(LinkInterface *link, bool bAutoSerials)
 {
     if (!link || !link->getLinkCommand())
         return;
@@ -379,26 +421,7 @@ void LinkManager::_addLink(LinkInterface *link, bool bAutoSerials)
     if (!containsLink(link))
     {
         _addCmd(link->getLinkCommand(), bAutoSerials);
-        int i = 0;
-        for (; i<32; i++)
-        {
-            if (!(m_mavlinkChannelsUsedBitMask & (1 << i)))
-            {
-                link->_setMavlinkChannel(i);
-                m_mavlinkChannelsUsedBitMask |= i << i;
-                Application::Instance()->ProcessLinkRecv(nullptr, nullptr, i); ///清空Mavlink通道
-                break;
-            }
-        }
-        connect(link, &LinkInterface::bytesReceived, this, [=](LinkInterface* link, const QByteArray &data) {
-            Application::Instance()->ProcessLinkRecv(link, data.data(), data.size());
-        }, Qt::UniqueConnection);
-        connect(link, &LinkInterface::communicationError, this, &LinkManager::communicationError, Qt::UniqueConnection);
-
-        if (i >= 32)
-            qWarning() << "Ran out of mavlink channels";
-
-        Application::Instance()->ProcessLinkRecv(link, nullptr, -1); ///清空Mavlink通道
+        _prcsNewLink(link);
     }
 }
  
@@ -420,20 +443,6 @@ void LinkManager::_addCmd(LinkCommand *cmd, bool bAutoSerials)
     }
 }
 
-void LinkManager::DeleteLink(LinkInterface *link)
-{
-    LinkCommand *cmd = link ? link->getLinkCommand() : NULL;
-    static QSet<LinkCommand::LinkType> sDefualtCmd = { LinkCommand::TypeUdp, LinkCommand::TypeTcp };
-    if (!cmd || sDefualtCmd.contains(cmd->type()))
-        return;
-
-    if (m_linkCmds.removeAll(cmd) + m_serialCmds.removeAll((SerialCommand*)cmd) < 1)
-        return;
-
-    m_mavlinkChannelsUsedBitMask &= ~(1 << link->getMavlinkChannel());
-    cmd->deleteLater();
-}
-
 bool LinkManager::IsBleAutotLink() const
 {
     return m_bBleAutoLink;
@@ -446,26 +455,6 @@ void LinkManager::SetBleAutotLink(bool b)
 
     m_bBleAutoLink = b;
     emit bleAutotLinkChanged();
-}
-
-void LinkManager::onShutdown(const QList<LinkCommand*> &cmds)
-{
-    for (LinkCommand *itr : cmds)
-    {
-        DeleteLink(itr->link());
-    }
-}
-
-void LinkManager::onCommandDeleted(LinkInterface *link)
-{
-    LinkCommand *cmd = link->getLinkCommand();
-    if (!link || !cmd || !m_linkCmds.contains(cmd) || !cmd->link())
-        return;
-
-    m_mavlinkChannelsUsedBitMask &= ~(1 << link->getMavlinkChannel());
-    m_linkCmds.removeAll(cmd);
-    if (m_serialCmds.contains((SerialCommand*)cmd))
-        m_serialCmds.removeAll((SerialCommand*)cmd);
 }
 
 void LinkManager::_updateAutoConnectLinks(void)
@@ -547,7 +536,7 @@ void LinkManager::endCreateLinkCmd(LinkCommand *cmd, bool bLink)
     }
 
     cmd->connectLink();
-    _addLink(cmd->link());
+    addLink(cmd->link());
 }
 
 void LinkManager::setBautSerial(const QString &name, int baut)
@@ -590,9 +579,9 @@ int LinkManager::serialBautIndex(const QString &name)
     return serialBaudRates().indexOf(QString::number(baud));
 }
 
-void LinkManager::shutdown(int tp)
+void LinkManager::shutdownBlueTooth()
 {
-    emit _shutdown(_getLinkCmds((LinkCommand::LinkType)tp));
+    emit _shutdownBlueTooth();
 }
 
 bool LinkManager::IsAutoLinkPX4() const

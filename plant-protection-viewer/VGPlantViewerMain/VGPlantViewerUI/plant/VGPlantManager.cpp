@@ -237,11 +237,13 @@ void VGPlantManager::magnetic()
         info->SetFlightMode(MagMission);
 }
 
-bool VGPlantManager::setParameter(const QString &id, const QString &val)
+bool VGPlantManager::setParameter(const QString &id, const QString &val, int tp)
 {
     if (VGPlantInformation *info = GetCurrentPlant())
     {
-        QVariant v = qvgApp->parameters()->stringToVariant(id, val);
+        auto v = qvgApp->parameters()->stringToVariant(id, val);
+        if (!v.isValid() && v > 0)
+            v = VGGlobalFunc::ValueFromString(val, tp);
         if (v.isValid())
         {
             if(id == "SPRAY_QUAN")
@@ -278,8 +280,23 @@ void VGPlantManager::uploadParams(const QUrl &file)
         while (!st.atEnd())
         {
             auto ls = st.readLine(128).split(",");
-            if (ls.size() == 2)
-                setParameter(ls.first(), ls.last());
+            if (ls.size() >= 2)
+                setParameter(ls.first(), ls.at(1), ls.size()>2 ? ls.at(2).toInt() : -1);
+        }
+    }
+}
+
+void VGPlantManager::saveParams(const QUrl &file)
+{
+    if (VGPlantInformation *info = GetCurrentPlant())
+    {
+        auto str = file.toLocalFile();
+        QFile f(str);
+        if (f.open(QIODevice::WriteOnly))
+        {
+            QTextStream st(&f);
+            info->writeAllParam(&st);
+            f.close();
         }
     }
 }

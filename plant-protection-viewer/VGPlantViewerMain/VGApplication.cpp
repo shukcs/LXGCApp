@@ -17,7 +17,6 @@
 #include "LinkInterface.h"
 #include "VGDbManager.h"
 #include "VGUIInstance.h"
-#include "VGBluetoothManager.h"
 #include "VGQXManager.h"
 #include "ParametersMgr.h"
 #include "VGPlantEvents.h"
@@ -83,11 +82,8 @@ void VGApplication::initApp()
     QQmlContext *engineCtx = m_pMainUIInterface ? m_pMainUIInterface->getQQmlApplicationEngine().rootContext() : NULL;
     if (engineCtx && m_toolBox)
     {
-        engineCtx->setContextProperty("vgToolbox", m_toolBox);
         if (LinkManager *mgr = m_toolBox->linkManager())
             engineCtx->setContextProperty("linkManager", mgr);
-        if (VGBluetoothManager *mgr = m_toolBox->bluetoothManager())
-            engineCtx->setContextProperty("bltManager", mgr);
     }
 
     getQGCMapEngine()->init();
@@ -197,14 +193,6 @@ VGVehicleManager *VGApplication::vehicleManager() const
 VGQXManager *VGApplication::qxManager() const
 {
     return m_qxMgr;
-}
-
-VGBluetoothManager *VGApplication::bluetoothManager() const
-{
-    if (m_toolBox)
-        return m_toolBox->bluetoothManager();
-
-    return NULL;
 }
 
 ParametersMgr * VGApplication::parameters() const

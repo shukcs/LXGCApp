@@ -88,7 +88,6 @@ list(APPEND VG_SOURCES
     ${_ui}/qx/VGQXManager.cpp
     ${_ui}/survey/VGGetGpsLocation.cpp
     ${_ui}/survey/VGBDLocation.cpp
-    ${_ui}/survey/VGBluetoothManager.cpp
     ${_ui}/survey/VGSurveyMonitor.cpp
     ${_ui}/audio/AudioWorker.cpp
     ${_ui}/friends/VGFriendsManager.cpp
@@ -134,7 +133,6 @@ list(APPEND VG_HEADERS
     ${_ui}/qx/VGQXManager.h
     ${_ui}/survey/VGGetGpsLocation.h
     ${_ui}/survey/VGBDLocation.h
-    ${_ui}/survey/VGBluetoothManager.h
     ${_ui}/survey/VGSurveyMonitor.h
     ${_ui}/audio/AudioWorker.h
     ${_ui}/friends/VGFriendsManager.h

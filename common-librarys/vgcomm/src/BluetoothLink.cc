@@ -254,12 +254,6 @@ void BluetoothLink::serviceStateChanged(QLowEnergyService::ServiceState st)
     }
 }
 
-void BluetoothLink::requestReset()
-{
-    if (BluetoothCommand *cmd = bltCommand())
-        cmd->deleteLater();
-}
-
 bool BluetoothLink::isConnected() const
 {
     return m_connectState;

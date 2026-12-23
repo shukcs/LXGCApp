@@ -16,11 +16,11 @@ Rectangle {
             linkCmd.startScan()
     }
     function clickBlt(txt) {
-        if (!bltManager.isConnected(txt)) {
-            bltManager.shutdown()
-            linkManager.shutdown(LinkCommand.TypeBluetooth)
+        if (!bdLocation.isConnected(txt)) {
+            bdLocation.shutdown()
+            linkManager.shutdownBlueTooth()
             linkCmd.name = txt
-            bltManager.linkBlt(linkCmd)
+            bdLocation.linkBlt(linkCmd)
             linkCmd = null
         }
         vgMainPage.onSigBack()
@@ -86,7 +86,7 @@ Rectangle {
                         anchors.horizontalCenter:   parent.horizontalCenter
                         width:                      btColumn.width
                         height:                     txt.height*2
-                        color:                      bltManager.isConnected(modelData)?"#8FDF8F":"#F0FFF0"
+                        color:                      bdLocation.isConnected(modelData)?"#8FDF8F":"#F0FFF0"
                         border.width: 1
                         border.color:               "#003f0f"
                         Text {

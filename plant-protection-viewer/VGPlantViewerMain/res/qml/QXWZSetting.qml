@@ -34,8 +34,8 @@ Rectangle {
         id: rctTitle
         function exitQml() {
             vgMainPage.onSigBack()
-            bltManager.shutdown()
-            linkManager.shutdown(LinkCommand.TypeBluetooth)
+            bdLocation.shutdown()
+            linkManager.shutdownBlueTooth()
         }
         anchors {left: parent.left; top:parent.top; right: parent.right}
         height: 48

@@ -8,13 +8,12 @@
 #include "VGVehicleManager.h"
 #include "LinkManager.h"
 #include "VGVehicleLogManager.h"
-#include "VGBluetoothManager.h"
 #include "audio/AudioWorker.h"
 
 VGToolBox::VGToolBox(QObject *parent) : QObject(parent) , m_linkManager(new LinkManager(this))
 , m_mavlinkProtocol(new MAVLinkProtocol(this)), m_vgVehicleManager(new VGVehicleManager(this))
 , m_vgAudioWorker(new AudioWorker), m_vgLogManager(new VGVehicleLogManager(NULL))
-, m_logThread(new QThread(m_vgLogManager)), m_bltManager(new VGBluetoothManager(this))
+, m_logThread(new QThread(m_vgLogManager))
 {
     qRegisterMetaType<uint32_t>("uint32_t");
     qRegisterMetaType<uint16_t>("uint16_t");
@@ -62,7 +61,6 @@ VGToolBox::~VGToolBox()
     m_logThread->terminate();
     delete m_vgLogManager;
 
-    delete m_bltManager;
     delete m_vgAudioWorker;
     delete m_vgVehicleManager;
     delete m_linkManager;
@@ -119,11 +117,6 @@ VGVehicle* VGToolBox::surveyVehicle() const
         return m_vgVehicleManager->surveyVehicle();
 
     return NULL;
-}
-
-VGBluetoothManager* VGToolBox::bluetoothManager() const
-{
-    return m_bltManager;
 }
 
 void VGToolBox::SpeakNotice(const QString &value, const QStringList &param)

@@ -2,18 +2,21 @@
 #define UDPLINK_H
 
 #include <QString>
+#include <QHostAddress>
+#include <QList>
 
 #if defined(QGC_ZEROCONF_ENABLED)
 #include <dns_sd.h>
 #endif
 
-//#include "QGCConfig.h"
 #include "LinkCommand.h"
 #include "LinkInterface.h"
 #include "vgcomm_global.h"
 
 class  QUdpSocket;
 class  QThread;
+class  LinkManager;
+class UDPLink;
 class VGCOMMSHARED_EXPORT UDPCommand : public LinkCommand
 {
     Q_OBJECT
@@ -21,11 +24,9 @@ class VGCOMMSHARED_EXPORT UDPCommand : public LinkCommand
     Q_PROPERTY(QString   host   READ GetHost  NOTIFY hostChanged)
     Q_PROPERTY(quint16   localPort   READ localPort  NOTIFY localPortChanged)
 public:
-    UDPCommand(QObject *p=NULL);
+    UDPCommand(QObject *p);
     ~UDPCommand();
 
-    void SetLastRcvHost(const QString& host, int port);
-    bool GetLastRcvHost(QString& host, int& port);
     quint16 localPort()const;
     void setLocalPort   (quint16 port);
     QString GetHost()const;
@@ -39,40 +40,51 @@ public:
     LinkType    type()const;
     QString getName()const;
     void setName(const QString &s);
+
+    void sendDatagram(const QHostAddress&a, uint16_t p, const void *buff, int len);
+    void connectLink()override;
 protected:
     LinkInterface *CreateLink();
 signals:
     void localPortChanged(quint16 port);
     void hostChanged(const QString &host);
+    void udpLinkAdd(LinkInterface *);
 private:
-    QMutex              _confMutex;
+    void readBytes();
+    void _registerZeroconf(uint16_t port, const std::string& regType);
+    void _deregisterZeroconf();
+    UDPLink *linkOf(const QHostAddress &addr, quint16 port);
+private:
+#if defined(QGC_ZEROCONF_ENABLED)
+    DNSServiceRef  _dnssServiceRef;
+#endif
+    QUdpSocket          *m_socket;
+    QThread             *m_thread;
     QString             m_hostName;         ///< Exposed to QML
     quint16             m_localPort;
-    QString             m_rcvHost;
-    quint16             m_rcvPort;         ///< ("host", port)
+    QList<UDPLink*>     m_links;
 };
 
 class VGCOMMSHARED_EXPORT UDPLink : public LinkInterface
 {
     Q_OBJECT
 public:
+    ~UDPLink();
     void requestReset() { }
     bool isConnected() const;
 
-    qint64 getCurrentInDataRate() const;
-    qint64 getCurrentOutDataRate() const;
     // Extensive statistics for scientific purposes
     qint64 getConnectionSpeed() const override;
     void reset()override;
     void writeBytes(const void *buff, int len) override;
-protected slots:
-    void readBytes();
+    void rcvd(const QByteArray &arr);
 protected:
-    void timerEvent(QTimerEvent *event);
+    void timerEvent(QTimerEvent *event)override;
+signals:
+    void newSender(LinkInterface *link);
 private:
     // Links are only created/destroyed by LinkManager so constructor/destructor is not public
-    UDPLink(UDPCommand* config);
-    ~UDPLink();
+    UDPLink(UDPCommand* config, const QHostAddress &a, uint16_t p);
 
     virtual bool _connect(void);
     virtual void _disconnect(void);
@@ -80,22 +92,13 @@ private:
     bool _hardwareConnect();
     void _restartConnection();
 
-    void _registerZeroconf(uint16_t port, const std::string& regType);
-    void _deregisterZeroconf();
     UDPCommand * udpCommand()const;
-signals:
-    void sendUdp(const QByteArray &array);
 private:
     friend class UDPCommand;
-
-    QUdpSocket          *m_socket;
-    QThread             *m_thread;
-    bool                m_connectState;
     int                 m_timerId;
-#if defined(QGC_ZEROCONF_ENABLED)
-    DNSServiceRef  _dnssServiceRef;
-#endif
-
+    QHostAddress        m_rcvHost;
+    quint16             m_rcvPort;         ///< ("host", port)
+    int64_t             m_tmLastRcv;
 };
 
 #endif // UDPLINK_H

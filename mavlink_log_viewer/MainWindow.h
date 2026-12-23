@@ -44,6 +44,7 @@ private:
     class QTableWidget *m_msgIdTable;
     class QTableWidget *m_recordTable;
     class QTableWidget *m_fieldTable;
+    class QProgressBar  *m_bar;
     class QUdpSocket    *m_udp;
     int64_t             m_curTm;
     int                 m_curSnd;

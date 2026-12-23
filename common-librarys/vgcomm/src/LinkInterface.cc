@@ -6,8 +6,7 @@
 /*////////////////////////////////////////////////////////////////////////////////
 * LinkInterface
 */////////////////////////////////////////////////////////////////////////////////
-LinkInterface::LinkInterface(LinkCommand *cmd) : QObject(cmd)
-, m_bDecodedMavlink(false), m_bSetMavCh(false)
+LinkInterface::LinkInterface(LinkCommand *cmd) : QObject(cmd), m_bSetMavCh(false)
 , m_active(false), m_nMavCh(0), m_protocol(Unknow)
 {
 	qRegisterMetaType<LinkInterface *>("LinkInterface*");
@@ -15,6 +14,8 @@ LinkInterface::LinkInterface(LinkCommand *cmd) : QObject(cmd)
 
 LinkInterface::~LinkInterface()
 {
+    if (m_protocol == MavLink)
+        emit mavChannelUnused(m_nMavCh);
 }
 
 bool LinkInterface::IsActive(void) const
@@ -66,6 +67,8 @@ void LinkInterface::setProtocol(ProtocolType t)
 {
     if (m_protocol != t)
     {
+        if (t != MavLink)
+            emit mavChannelUnused(m_nMavCh);
         m_protocol = t;
         if (auto c = m_protocol > 0 ? getLinkCommand() : nullptr)
             c->SetLinkStat(LinkCommand::St_Connected);
@@ -96,16 +99,6 @@ int LinkInterface::linkType() const
 		return lc->type();
 
 	return LinkCommand::TypeLast;
-}
-
-bool LinkInterface::IsDecodedMavlink() const
-{
-    return m_bDecodedMavlink;
-}
-
-void LinkInterface::SetDecodedMavlink(bool b)
-{
-    m_bDecodedMavlink = b;
 }
 
 /// Sets the mavlink channel to use for this link

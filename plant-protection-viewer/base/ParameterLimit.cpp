@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QSet>
 #include "ParametersMgr.h"
+#include "VGGlobalFun.h"
 
 static uint ip2UInt(QString ip)
 {
@@ -132,7 +133,7 @@ public:
         {
             for (auto &itr : m_options)
             {
-                m_optTip += QString("%1: %2; ").arg(ParaLimitAbs::ValueString(itr.value), itr.name);
+                m_optTip += QString("%1: %2; ").arg(VGGlobalFunc::ValueToString(itr.value), itr.name);
             }
         }
         return m_optTip;
@@ -394,33 +395,6 @@ const QString & ParaLimitAbs::GetDesc() const
     return m_desc;
 }
 
-QString ParaLimitAbs::ValueString(const QVariant &val)
-{
-    switch (val.type())
-    {
-    case QVariant::Bool:
-        return val.toBool() ? "false" : "true";
-    case QMetaType::LongLong:
-    case QMetaType::Int:
-    case QMetaType::Long:
-    case QMetaType::Short:
-    case QMetaType::SChar:
-        return QString::number(val.toInt());
-    case QMetaType::ULongLong:
-    case QMetaType::UInt:
-    case QMetaType::ULong:
-    case QMetaType::UShort:
-    case QMetaType::UChar:
-        return QString::number(val.toUInt());
-    case QVariant::Double:
-    case QMetaType::Float:
-        return QString::number(val.toReal());
-    default:
-        break;
-    }
-    return "Undef";
-}
-
 QString ParaLimitAbs::ShowTypeString(int t)
 {
     switch (t)
@@ -437,45 +411,6 @@ QString ParaLimitAbs::ShowTypeString(int t)
     return QString();
 }
 
-QVariant ParaLimitAbs::ValueFromString(const QString &str, int tp)
-{
-    bool b = true;
-    QVariant ret;
-    switch (tp)
-    {
-    case QMetaType::Bool:
-        ret.setValue(str.compare("true") ? false : true); break;
-    case QMetaType::Int:
-        ret.setValue(str.toInt(&b)); break;
-    case QMetaType::UInt:
-        ret.setValue(str.toUInt(&b)); break;
-    case QMetaType::Long:
-        ret.setValue(str.toLong(&b)); break;
-    case QMetaType::LongLong:
-        ret.setValue(str.toLongLong(&b)); break;
-    case QMetaType::ULong:
-        ret.setValue(str.toULong(&b)); break;
-    case QMetaType::ULongLong:
-        ret.setValue(str.toULongLong(&b)); break;
-    case QMetaType::Double:
-        ret = str.toDouble(&b); break;
-    case QMetaType::Float:
-        ret.setValue(str.toFloat(&b)); break;
-    case QMetaType::Short:
-        ret.setValue(str.toShort(&b)); break;
-    case QMetaType::UShort:
-        ret.setValue(str.toUShort(&b)); break;
-    case QMetaType::SChar:
-        ret.setValue((int8_t)str.toShort(&b)); break;
-    case QMetaType::UChar:
-        ret.setValue((int8_t)str.toUShort(&b)); break;
-    default:
-        b = false;
-        break;
-    }
-    return b ? ret : QVariant();
-}
-
 QVariant ParaLimitAbs::ValueFrom(const QString &str)const
 {
     if (auto st = (IsList() && m_vCanValues)  ? m_vCanValues->OptionStruct(str) :  nullptr)
@@ -490,7 +425,7 @@ QVariant ParaLimitAbs::ValueFrom(const QString &str)const
         ret = intVarientFromStr(str, GetShowType(), QMetaType::UInt==GetType());
         break;
     default:
-        return ValueFromString(str, GetType());
+        return VGGlobalFunc::ValueFromString(str, GetType());
         break;
     }
 
@@ -544,7 +479,7 @@ QString ParaLimitAbs::GetTip() const
         return m_name;
 
     auto str = QApplication::translate("ParaLimitAbs", "Value scope:");
-    return QString("%1, %2 %3--%4 (%5)").arg(m_name, str, ValueString(Getleast()), ValueString(GetBiggest()), GetTypeDsc());
+    return QString("%1, %2 %3--%4 (%5)").arg(m_name, str, VGGlobalFunc::ValueToString(Getleast()), VGGlobalFunc::ValueToString(GetBiggest()), GetTypeDsc());
 }
 
 QString ParaLimitAbs::GetUint() const
@@ -569,7 +504,7 @@ bool ParaLimitAbs::SaveOpts(QDomElement &tag) const
     for (auto itr : m_vCanValues->m_options)
     {
         QDomElement e = doc.createElement("value");
-        e.setAttribute("code", ParaLimitAbs::ValueString(itr.value));
+        e.setAttribute("code", VGGlobalFunc::ValueToString(itr.value));
         e.appendChild(doc.createTextNode(itr.name));
         tag.appendChild(e);
     }
@@ -598,15 +533,15 @@ void ParaLimitAbs::setXmlContent(QDomElement &tag, const QDomElement &cust)
         tag.setAttribute("readonly", "true");
     if (IsScope())
     {
-        tag.setAttribute("least", ParaLimitAbs::ValueString(Getleast()));
-        tag.setAttribute("biggest", ParaLimitAbs::ValueString(GetBiggest()));
+        tag.setAttribute("least", VGGlobalFunc::ValueToString(Getleast()));
+        tag.setAttribute("biggest", VGGlobalFunc::ValueToString(GetBiggest()));
     }
     auto eValues = (IsList() && m_vCanValues) ? cust.firstChildElement("values") : QDomElement();
     if (!eValues.isNull())
     {
         for (auto e = eValues.firstChildElement("value"); !e.isNull(); e = e.nextSiblingElement("value"))
         {
-            auto v = ValueFromString(e.attribute("code"), GetType());
+            auto v = VGGlobalFunc::ValueFromString(e.attribute("code"), GetType());
             auto idx = m_vCanValues->ValIndex(v);
             if (idx >= 0)
                 m_vCanValues->m_options[idx].nameSrc = e.text();
@@ -660,7 +595,7 @@ bool ParaLimitAbs::parseList(const QDomElement &e)
         {
             QStringList ls = itr.split(":", QString::SkipEmptyParts);
             if (ls.size() < 2) continue;
-            QVariant tmp = ValueFromString(ls.first(), GetType());
+            QVariant tmp = VGGlobalFunc::ValueFromString(ls.first(), GetType());
             AddValue(tmp, ls.last(), ls.last());
         }
         ret = true;
@@ -670,7 +605,7 @@ bool ParaLimitAbs::parseList(const QDomElement &e)
         auto eVals = e.firstChildElement("value");
         for (auto eVals = e.firstChildElement("value"); !eVals.isNull(); eVals = eVals.nextSiblingElement("value"))
         {
-            QVariant tmp = ValueFromString(eVals.attribute("code"), GetType());
+            QVariant tmp = VGGlobalFunc::ValueFromString(eVals.attribute("code"), GetType());
             AddValue(tmp, getTranslate(eVals.text()), eVals.text());
             ret = true;
         }

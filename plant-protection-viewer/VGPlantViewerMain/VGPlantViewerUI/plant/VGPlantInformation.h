@@ -282,6 +282,8 @@ private:
     void _prcsXMT_STATUS(const mavlink_message_t &msg);
     void _prcsFPV_STATUS(const mavlink_message_t &msg);
     void _prcsGnssStat(const mavlink_message_t &msg);
+
+    void writeAllParam(class QTextStream *st);
 private:
     friend class VGPlantManager;
     friend class CalWorkerThread;

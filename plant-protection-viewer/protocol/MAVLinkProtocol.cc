@@ -150,29 +150,20 @@ bool MAVLinkProtocol::receiveBytes(LinkInterface* link, const void *buff, int le
     for (int position = 0; position < len; position++)
     {
         unsigned int decodeState = mavlink_parse_char(mavlinkChannel, cs[position], &message, &status);
-        if (decodeState == 0 && !link->IsDecodedMavlink())
+        if (decodeState == 0)
         {
             nonmavlinkCount++;
             if (nonmavlinkCount > 2000 && !warnedUserNonMavlink)
             {
-                //2000 bytes with no mavlink message. Are we connected to a mavlink capable device?
                 if (!checkedUserNonMavlink)
-                {
-                    link->requestReset();
                     checkedUserNonMavlink = true;
-                }
                 else
-                {
                     warnedUserNonMavlink = true;
-                }
             }
         }
         if (decodeState == 1)
         {
-            ret = true;
-            if (!link->IsDecodedMavlink()) 
-                link->SetDecodedMavlink(true);
-			
+            ret = true;			
             if(message.msgid == MAVLINK_MSG_ID_PING)
             {
                 // process ping requests (tgt_system and tgt_comp must be zero)

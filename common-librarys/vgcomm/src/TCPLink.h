@@ -73,7 +73,6 @@ public:
     // LinkInterface methods
     virtual QString getName(void) const;
     virtual bool isConnected(void) const;
-    virtual void requestReset(void) {};
 
     qint64 getCurrentInDataRate() const;
     qint64 getCurrentOutDataRate() const;
@@ -99,7 +98,6 @@ private:
     bool _hardwareConnect();
     void _restartConnection();
 signals:
-    void sendData(const QByteArray &);
 #ifdef TCPLINK_READWRITE_DEBUG
     void _writeDebugBytes(const QByteArray data);
 #endif

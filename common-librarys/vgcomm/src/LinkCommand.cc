@@ -77,8 +77,8 @@ void LinkCommand::disconnectLink()
 {
     if (m_link)
     {
-        SetLinkStat(St_Connecting);
         SetAutoConnect(false);
+        SetLinkStat(St_Disconnected);
         m_link->_disconnect();
     }
 }

@@ -9,6 +9,7 @@
 #include "VGApplication.h"
 #include "ParameterLimit.h"
 #include "ParamtersModel.h"
+#include "VGGlobalFun.h"
 
 /******************************************************************
 * ParametersMgr
@@ -50,7 +51,7 @@ QVariant ParametersMgr::stringToVariant(const QString &id, const QString &val) c
     {
         auto v = m_curParams->Value(id);
         if (v.isValid())
-            return ParaLimitAbs::ValueFromString(val, v.type());
+            return VGGlobalFunc::ValueFromString(val, v.type());
     }
  
     return ret;

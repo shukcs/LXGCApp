@@ -23,6 +23,8 @@
 #include <QNetworkProxy>
 #include <QTimer>
 #include <QCheckbox>
+#include <QPushButton>
+#include <QProgressBar>
 
 #include <QtEndian>
 #pragma execution_character_set("utf-8")
@@ -146,8 +148,10 @@ static QString fieldValueAsString(const mavlink_field_info_t &finfo,
             }
             return val;
 
-        case MAVLINK_TYPE_UINT8_T:  val = QString::number((quint8)  p[i]); break;
-        case MAVLINK_TYPE_INT8_T:   val = QString::number((qint8)   p[i]); break;
+        case MAVLINK_TYPE_UINT8_T:  val = f ? QString::number(f->scale()*(quint8)p[i] + (f->hasOffset ? f->offset : 0.0))
+            : QString::number((quint8)p[i]); break;
+        case MAVLINK_TYPE_INT8_T:   val = f ? QString::number(f->scale()*(qint8)p[i] + (f->hasOffset ? f->offset : 0.0))
+            : QString::number((qint8)p[i]); break;
         case MAVLINK_TYPE_UINT16_T: val = f ?QString::number(f->scale()*qFromLittleEndian<quint16>(p + i * 2) + (f->hasOffset ? f->offset : 0.0))
             : QString::number(qFromLittleEndian<quint16>(p + i * 2)); break;
         case MAVLINK_TYPE_INT16_T:  val = f ? QString::number(f->scale()*qFromLittleEndian<qint16>(p + i * 2) + (f->hasOffset ? f->offset : 0.0))
@@ -231,7 +235,6 @@ void MainWindow::setupUi()
     cb->setChecked(true);
     cb->setCheckable(true);
     hly->addWidget(cb);
-    hly->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding));
     connect(cb, &QCheckBox::stateChanged, this, [=](int st) {
         if (st == Qt::Checked && !m_bSend)
         {
@@ -244,7 +247,26 @@ void MainWindow::setupUi()
             m_bSend = false;
         }
     });
+    auto btn = new QPushButton(tr("重置Udp发送"), central);
+    hly->addWidget(btn);
+    connect(btn, &QPushButton::clicked, this, [=] {
+            m_curTm = 0;
+            if (m_curSnd > 0)
+                m_curSnd = 0;
+            else if(!m_allRecords.isEmpty())
+                _sendUdp();
+    });
 
+    hly->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding));
+
+    m_bar = new QProgressBar(central);
+    m_bar->setFixedWidth(200);
+    m_bar->setMaximum(0);
+    m_bar->setValue(0);
+    m_bar->setAlignment(Qt::AlignCenter);
+    m_bar->setOrientation(Qt::Horizontal);
+    m_bar->setFormat("%v/%m");
+    hly->addWidget(m_bar);
     m_summaryLabel = new QLabel(central);
     m_summaryLabel->setStyleSheet("color: #666;");
 
@@ -381,6 +403,7 @@ bool MainWindow::parseLog(const QString &filePath)
     }
     m_curSnd = 0;
     m_curTm = 0;
+    m_bar->setMaximum(m_allRecords.size());
     if (m_bSend)
         _sendUdp();
 
@@ -482,7 +505,6 @@ void MainWindow::showRecordDetail(const LogRecord &rec)
     }
 }
 
-
 void MainWindow::_sendUdp()
 {
     if (!m_udp)
@@ -512,6 +534,7 @@ void MainWindow::_sendUdp()
                 auto len = mavlink_msg_to_send_buffer(buff, &msg);
                 m_udp->writeDatagram((const char*)buff, len, QHostAddress::LocalHost, 14550);
             }
+            m_bar->setValue(i+1);
             continue;
         }
         auto ms = (itr.timestampUsec - m_curTm)/1000;

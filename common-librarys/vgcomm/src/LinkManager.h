@@ -50,9 +50,10 @@ protected:
     Q_INVOKABLE void setBautSerial(const QString &name, int baut);
     Q_INVOKABLE bool isLinked(const QString &name, int tp);
     Q_INVOKABLE int serialBautIndex(const QString &name);
-    Q_INVOKABLE void shutdown(int tp);
+    Q_INVOKABLE void shutdownBlueTooth();
     bool IsAutoLinkPX4()const;
     void SetAutoLinkPX4(bool b);
+    void addLink(LinkInterface *link, bool bAutoSerials = false);
 
     QList<LinkCommand *> _getLinkCmds(LinkCommand::LinkType tp);
     void timerEvent(QTimerEvent *);
@@ -60,15 +61,11 @@ signals:
     void openUdpChanged(bool);
     void openTcpChanged(bool);
     void communicationError(const QString& title, const QString& error);
-    void _shutdown(const QList<LinkCommand*> &cmds);
     void bleAutotLinkChanged();
     void autoLinkPX4Changed();
-private slots:
-    void onShutdown(const QList<LinkCommand*> &cmds);
-    void onCommandDeleted(LinkInterface *link);
+    void _shutdownBlueTooth();
 private:
     void _updateAutoConnectLinks(void);
-    void _addLink(LinkInterface *link, bool bAutoSerials=false);
 	void _addCmd(LinkCommand *cmd, bool bAutoSerials=false);
     void _checkUdpLink();
     void _checkTcpLink();
@@ -79,6 +76,8 @@ private:
     bool _readTcpLinkConfig()const;
     void _writeTcpLinkConfig();
     void _updateSerialLinks();
+    void _prcsNewLink(LinkInterface *link);
+    void _mavChannelUnsed(uint16_t ch);
 private:                 ///< true: Link configurations have been loaded
     uint32_t m_mavlinkChannelsUsedBitMask;
     int             m_tmLinkCheck;
@@ -87,7 +86,7 @@ private:                 ///< true: Link configurations have been loaded
     bool            m_bBleAutoLink;
     bool            m_bCheckPx4;
     long            m_UAVRadioBaud;         //波特率
-
+    class UDPCommand        *m_udpCmd = nullptr;
     QList<LinkCommand *>    m_linkCmds;
     QList<SerialCommand *>  m_serialCmds;
     class SerialStatModel *m_serialCmdModel;

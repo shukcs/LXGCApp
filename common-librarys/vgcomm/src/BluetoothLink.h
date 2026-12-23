@@ -94,7 +94,6 @@ class  BluetoothLink : public LinkInterface
 {
     Q_OBJECT
 public:
-    void    requestReset();
     bool    isConnected             () const;
 
     // Extensive statistics for scientific purposes

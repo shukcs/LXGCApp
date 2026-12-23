@@ -1,8 +1,9 @@
 ﻿#include "ParamtersModel.h"
 #include <QDebug>
 #include <QQmlEngine>
-#include "ParametersMgr.h"
 #include <VGApplication.h>
+#include "ParametersMgr.h"
+#include "ParameterLimit.h"
 
 #define ValueRole  Qt::UserRole+1
 #define ValueType  Qt::UserRole+2
@@ -102,7 +103,7 @@ bool ParamtersModel::IsFull() const
     return m_maxItem <= m_parameters.count();
 }
 
-const QMap<QString, ParamFace> &ParamtersModel::AllQObject() const
+const QMap<QString, ParamFace> &ParamtersModel::AllParams() const
 {
     return m_parameters;
 }

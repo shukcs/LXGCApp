@@ -10,7 +10,6 @@
 #include <QTimer>
 #include <QList>
 #include <QDebug>
-#include <QMutexLocker>
 #include <QNetworkProxy>
 #include <QNetworkInterface>
 #include <iostream>
@@ -61,30 +60,14 @@ static QString get_ip_address(const QString& address)
     return QString("");
 }
 
-UDPLink::UDPLink(UDPCommand* cmd) :LinkInterface(cmd)
-, m_socket(NULL), m_thread(new QThread)
-#if defined(QGC_ZEROCONF_ENABLED)
-, _dnssServiceRef(NULL)
-#endif
-, m_timerId(-1)
+UDPLink::UDPLink(UDPCommand* cmd, const QHostAddress &a, uint16_t p) :LinkInterface(cmd)
+, m_timerId(-1), m_rcvHost(a), m_rcvPort(p)
 {
-    connect(this, &UDPLink::sendUdp, this, [=](const QByteArray &array){
-        UDPCommand *cmd = udpCommand();
-        if (!cmd || array.size() < 1)
-            return;
-        QString host;
-        int port;
-        if (cmd->GetLastRcvHost(host, port))
-            m_socket->writeDatagram(array.data(), array.size(), QHostAddress(host), port);
-    });
-    m_thread->start(QThread::NormalPriority);
 }
 
 UDPLink::~UDPLink()
 {
     _disconnect();
-    delete m_socket;
-    delete m_thread;
 }
 
 void UDPLink::_restartConnection()
@@ -98,44 +81,22 @@ void UDPLink::_restartConnection()
 
 void UDPLink::writeBytes(const void *buff, int len)
 {
-    if (!m_socket || !m_thread || m_thread->isFinished())
-        return;
+    if (!buff && len > 0)
+    {
+        if (auto udp = udpCommand())
+            udp->sendDatagram(m_rcvHost, m_rcvPort, buff, len);
+    }
+}
 
-     emit sendUdp(QByteArray((const char*)buff, len));
+void UDPLink::rcvd(const QByteArray &arr)
+{
+    m_tmLastRcv = QDateTime::currentMSecsSinceEpoch();
+    emit bytesReceived(this, arr);
 }
 
 UDPCommand *UDPLink::udpCommand() const
 {
-    return dynamic_cast<UDPCommand *>(getLinkCommand());
-}
-
-void UDPLink::readBytes()
-{
-    QByteArray databuffer;
-    while (m_socket->hasPendingDatagrams())
-    {
-        QByteArray datagram;
-        datagram.resize(m_socket->pendingDatagramSize());
-        QHostAddress sender;
-        quint16 senderPort;
-        m_socket->readDatagram(datagram.data(), datagram.size(), &sender, &senderPort);
-        databuffer.append(datagram);
-        //-- Wait a bit before sending it over
-        if(databuffer.size() > 10 * 1024)
-        {
-            emit bytesReceived(this, databuffer);
-            databuffer.clear();
-        }
-
-        if (UDPCommand *cmd = dynamic_cast<UDPCommand *>(getLinkCommand()))
-            cmd->SetLastRcvHost(sender.toString(), (int)senderPort);
-
-        if(!m_thread || m_thread->isRunning())
-            break;
-    }
-    //-- Send whatever is left
-    if(databuffer.size()>0)
-        emit bytesReceived(this, databuffer);
+    return qobject_cast<UDPCommand *>(getLinkCommand());
 }
 
 void UDPLink::timerEvent(QTimerEvent *e)
@@ -148,73 +109,16 @@ void UDPLink::timerEvent(QTimerEvent *e)
 
 void UDPLink::_disconnect(void)
 {
-    if (!m_thread || !m_thread->isRunning())
-        return;
-
-    m_thread->quit();
-    m_thread->wait();
-    m_connectState = false;
-    if (m_socket)
-    {
-        m_socket->deleteLater();
-        m_socket = NULL;
-        emit linkConnected(m_connectState);
-    }
 }
 
 bool UDPLink::_connect(void)
 {
-    if (!m_thread)
-        m_thread = new QThread();
-
-    if(m_thread && m_thread->isRunning())
-    {
-        m_thread->quit();
-        m_thread->wait();
-    }
-    _hardwareConnect();
-    m_thread->start(QThread::NormalPriority);
     return true;
 }
 
 bool UDPLink::_hardwareConnect()
 {
-    UDPCommand *cmd = udpCommand();
-    if (!cmd || !cmd->IsValid())
-        return false;
-
-    if (m_socket)
-    {
-        m_socket->deleteLater();
-        m_socket = nullptr;
-    }
-    m_socket = new QUdpSocket();
-    m_socket->setProxy(QNetworkProxy::NoProxy);
-    auto addr = cmd->GetHost();
-    m_connectState = m_socket->bind(QHostAddress(addr), cmd->localPort(), QAbstractSocket::ReuseAddressHint | QUdpSocket::ShareAddress);
-    if (m_connectState)
-    {
-        //-- Make sure we have a large enough IO buffers
-#ifdef __mobile
-        m_socket->setSocketOption(QAbstractSocket::SendBufferSizeSocketOption,     64 * 1024);
-        m_socket->setSocketOption(QAbstractSocket::ReceiveBufferSizeSocketOption, 128 * 1024);
-#else
-        m_socket->setSocketOption(QAbstractSocket::SendBufferSizeSocketOption,    256 * 1024);
-        m_socket->setSocketOption(QAbstractSocket::ReceiveBufferSizeSocketOption, 512 * 1024);
-#endif
-        _registerZeroconf(cmd->localPort(), kZeroconfRegistration);
-        //-- Connect signal if this version of Qt is not broken
-        
-        connect(m_socket, &QUdpSocket::readyRead, this, &UDPLink::readBytes);
-        emit linkConnected(true);
-        if (m_timerId < 0)
-            m_timerId = startTimer(2000);
-    }
-    else
-    {
-        emit communicationError("UDP Link Error", "Error binding UDP port");
-    }
-    return m_connectState;
+    return false;
 }
 
 /**
@@ -224,7 +128,7 @@ bool UDPLink::_hardwareConnect()
  **/
 bool UDPLink::isConnected() const
 {
-    return m_connectState;
+    return QDateTime::currentMSecsSinceEpoch()-m_tmLastRcv < 2000;
 }
 
 qint64 UDPLink::getConnectionSpeed() const
@@ -232,66 +136,27 @@ qint64 UDPLink::getConnectionSpeed() const
     return 54000000; // 54 Mbit
 }
 
-qint64 UDPLink::getCurrentInDataRate() const
-{
-    return 0;
-}
-
-qint64 UDPLink::getCurrentOutDataRate() const
-{
-    return 0;
-}
-
 void UDPLink::reset()
 {
-
-}
-
-void UDPLink::_registerZeroconf(uint16_t port, const std::string &regType)
-{
-#if defined(QGC_ZEROCONF_ENABLED)
-    DNSServiceErrorType result = DNSServiceRegister(&_dnssServiceRef, 0, 0, 0,
-        regType.c_str(),
-        NULL,
-        NULL,
-        htons(port),
-        0,
-        NULL,
-        NULL,
-        NULL);
-    if (result != kDNSServiceErr_NoError)
-    {
-        emit communicationError("UDP Link Error", "Error registering Zeroconf");
-        _dnssServiceRef = NULL;
-    }
-#else
-    Q_UNUSED(port);
-    Q_UNUSED(regType);
-#endif
-}
-
-void UDPLink::_deregisterZeroconf()
-{
-#if defined(QGC_ZEROCONF_ENABLED)
-    if (_dnssServiceRef)
-     {
-         DNSServiceRefDeallocate(_dnssServiceRef);
-         _dnssServiceRef = NULL;
-     }
-#endif
 }
 //--------------------------------------------------------------------------
 //-- UDPCommand
 //--------------------------------------------------------------------------
 UDPCommand::UDPCommand(QObject *p) : LinkCommand(p)
-, m_rcvPort(-1)
+, m_socket(NULL), m_thread(new QThread)
+#if defined(QGC_ZEROCONF_ENABLED)
+, _dnssServiceRef(NULL)
+#endif
 {
     loadSettings("udpLinkConfig");
+    moveToThread(m_thread);
+    m_thread->start(QThread::NormalPriority);
 }
 
 UDPCommand::~UDPCommand()
 {
     disconnectLink();
+    qDeleteAll(m_links);
 }
 
 LinkCommand::LinkType UDPCommand::type()const
@@ -308,9 +173,45 @@ void UDPCommand::setName(const QString &)
 {
 }
 
+void UDPCommand::sendDatagram(const QHostAddress&a, uint16_t p, const void *buff, int len)
+{
+    if (m_socket)
+        m_socket->writeDatagram((const char*)buff, len, a, p);
+}
+
 LinkInterface * UDPCommand::CreateLink()
 {
-    return new UDPLink(this);
+    return nullptr;
+}
+
+void UDPCommand::connectLink()
+{
+    if (!IsValid())
+        return;
+
+    if (m_socket)
+    {
+        m_socket->deleteLater();
+        m_socket = nullptr;
+    }
+    m_socket = new QUdpSocket();
+    m_socket->setProxy(QNetworkProxy::NoProxy);
+    if (m_socket->bind(QHostAddress(m_hostName), m_localPort, QAbstractSocket::ReuseAddressHint | QUdpSocket::ShareAddress))
+    {
+        //-- Make sure we have a large enough IO buffers
+#ifdef __mobile
+        m_socket->setSocketOption(QAbstractSocket::SendBufferSizeSocketOption, 64 * 1024);
+        m_socket->setSocketOption(QAbstractSocket::ReceiveBufferSizeSocketOption, 128 * 1024);
+#else
+        m_socket->setSocketOption(QAbstractSocket::SendBufferSizeSocketOption, 256 * 1024);
+        m_socket->setSocketOption(QAbstractSocket::ReceiveBufferSizeSocketOption, 512 * 1024);
+#endif
+        _registerZeroconf(m_localPort, kZeroconfRegistration);
+        //-- Connect signal if this version of Qt is not broken
+
+        connect(m_socket, &QUdpSocket::readyRead, this, &UDPCommand::readBytes);
+        SetLinkStat(LinkCommand::St_Connected);
+    }
 }
 
 void UDPCommand::setHost(const QString &host, uint16_t port)
@@ -326,24 +227,6 @@ void UDPCommand::setHost(const QString &host, uint16_t port)
     emit nameChanged(getName());
     if (m_link)
         m_link->reset();
-}
-
-void UDPCommand::SetLastRcvHost(const QString &host, int port)
-{
-    QString host_add;
-    if (host.contains(":"))
-        m_rcvHost = host.split(":").last();
-    else
-        m_rcvHost = host;
-
-    m_rcvPort = port;
-}
-
-bool UDPCommand::GetLastRcvHost(QString& host, int& port)
-{
-    host = m_rcvHost;
-    port = m_rcvPort;
-    return !host.isEmpty() && port != 0;
 }
 
 quint16 UDPCommand::localPort() const
@@ -385,9 +268,6 @@ void UDPCommand::loadSettings(const QString& root)
         m_localPort = (quint16)settings->value("localPort", QGC_UDP_LOCAL_PORT).toUInt();
         m_hostName = settings->value("ip", "0.0.0.0").toString();
         settings->endGroup();
-
-        m_rcvHost = "255.255.255.255";
-        m_rcvPort = m_localPort + 1;
     }
 }
 
@@ -395,4 +275,69 @@ void UDPCommand::updateSettings()
 {
     if (UDPLink* ulink = dynamic_cast<UDPLink*>(m_link))
         ulink->_restartConnection();
+}
+
+void UDPCommand::readBytes()
+{ 
+    while (m_socket->hasPendingDatagrams())
+    {
+        QByteArray datagram;
+        datagram.resize(m_socket->pendingDatagramSize());
+        QHostAddress sender;
+        quint16 senderPort;
+        auto len = m_socket->readDatagram(datagram.data(), datagram.size(), &sender, &senderPort);
+        if (auto link = linkOf(sender, senderPort))
+        {
+            link->rcvd(datagram);
+            return;
+        }
+
+        if (auto link = new UDPLink(this, sender, senderPort))
+        {
+            emit udpLinkAdd(link);
+            m_links << link;
+            link->rcvd(datagram);
+        }
+    }
+}
+
+void UDPCommand::_registerZeroconf(uint16_t port, const std::string &regType)
+{
+#if defined(QGC_ZEROCONF_ENABLED)
+    DNSServiceErrorType result = DNSServiceRegister(&_dnssServiceRef, 0, 0, 0,
+        regType.c_str(),
+        NULL,
+        NULL,
+        htons(port),
+        0,
+        NULL,
+        NULL,
+        NULL);
+    if (result != kDNSServiceErr_NoError)
+        _dnssServiceRef = nullptr;
+#else
+    Q_UNUSED(port);
+    Q_UNUSED(regType);
+#endif
+}
+
+void UDPCommand::_deregisterZeroconf()
+{
+#if defined(QGC_ZEROCONF_ENABLED)
+    if (_dnssServiceRef)
+    {
+        DNSServiceRefDeallocate(_dnssServiceRef);
+        _dnssServiceRef = nullptr;
+    }
+#endif
+}
+
+UDPLink* UDPCommand::linkOf(const QHostAddress &addr, quint16 port)
+{
+    for (auto itr : m_links)
+    {
+        if (itr->m_rcvHost == addr && itr->m_rcvPort == port)
+            return itr;
+    }
+    return nullptr;
 }

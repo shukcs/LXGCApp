@@ -72,10 +72,11 @@ public:
     Q_INVOKABLE void shutdown();
     Q_INVOKABLE void disarm();
 	Q_INVOKABLE void magnetic();
-    Q_INVOKABLE bool setParameter(const QString &id, const QString &val);
+    Q_INVOKABLE bool setParameter(const QString &id, const QString &val, int type=-1);
     Q_INVOKABLE int getParamIndex(const QString &key) const;
     Q_INVOKABLE void clear();
     Q_INVOKABLE void uploadParams(const QUrl &file);
+    Q_INVOKABLE void saveParams(const QUrl &file);
     Q_INVOKABLE void calibratSensor(CalibratType tp, bool bEnd=false);
 
     void    startQueryMyPlaneStatus();

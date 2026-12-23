@@ -25,10 +25,6 @@ SerialLink::SerialLink(SerialCommand* cmd) :LinkInterface(cmd)
              << cmd->parity() << cmd->dataBits() << cmd->stopBits();
 }
 
-void SerialLink::requestReset()
-{
-}
-
 SerialLink::~SerialLink()
 {
     _disconnect();

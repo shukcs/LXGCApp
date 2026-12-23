@@ -28,12 +28,6 @@ TCPLink::TCPLink(TCPCommand *config) : LinkInterface(config)
     if (m_thread)
         moveToThread(m_thread);
 
-    QObject::connect(this, &TCPLink::sendData, this, [=](const QByteArray &array) {
-        if (!m_tcpConfig || array.size() < 1 || !m_socket)
-            return;
-
-        m_socket->write(array);
-    });
     m_thread->start(QThread::NormalPriority);
 }
 
@@ -73,7 +67,7 @@ void TCPLink::writeBytes(const void *buff, int len)
     if (!m_socket || !m_thread || m_thread->isFinished())
         return;
 
-    emit sendData(QByteArray((const char*)buff, len));
+    m_socket->write((const char*)buff, len);
 }
 
 /**
@@ -133,8 +127,6 @@ void TCPLink::_disconnect(void)
  **/
 bool TCPLink::_connect(void)
 {
-    if (!m_thread)
-        m_thread = new QThread();
     _socketConnected(false);
     if (m_thread && m_thread->isRunning())
     {

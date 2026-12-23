@@ -73,7 +73,6 @@ class SerialLink : public LinkInterface
     Q_OBJECT
 public:
     // LinkInterface
-    void    requestReset();
     bool    isConnected() const;
     qint64  getConnectionSpeed() const override;
     void writeBytes(const void *buff, int len) override;

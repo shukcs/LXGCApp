@@ -35,6 +35,8 @@ namespace VGGlobalFunc{
     QString GetPosTypeTip(int t);
     int GetPosTypeByMavFix(int fix, int  &acc, int &gps);
     QString getDecString(double f);
+    QVariant ValueFromString(const QString &str, int tp);
+    QString ValueToString(const QVariant &v);
 }
 
 #endif // __VGGLOBALFUN_H__

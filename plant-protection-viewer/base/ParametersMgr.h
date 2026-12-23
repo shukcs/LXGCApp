@@ -3,12 +3,13 @@
 
 #include <QObject>
 #include <QMap>
-#include "ParameterLimit.h"
+#include <QVariant>
 
 class QDomElement;
 class QDomDocument;
 class ParamtersModel;
 class QAbstractItemModel;
+class ParaLimitAbs;
 class ParametersMgr : public QObject
 {
     Q_OBJECT

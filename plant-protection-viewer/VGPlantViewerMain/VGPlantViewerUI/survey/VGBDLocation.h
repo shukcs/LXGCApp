@@ -6,6 +6,7 @@
 #include <QByteArray>
 
 class LinkInterface;
+class BluetoothCommand;
 class VGBDLocation : public QObject
 {
     Q_OBJECT
@@ -29,6 +30,10 @@ public:
     void Linked(LinkInterface *link);
 
     void SendRTCM(const QList<uint16_t> idxs, const QList<QByteArray> &rtcms);
+
+    Q_INVOKABLE void linkBlt(BluetoothCommand *cmd);
+    Q_INVOKABLE bool isConnected(const QString &devName);
+    Q_INVOKABLE void shutdown(void);
 protected:
     uchar _checkFrame(const QByteArray &arr);
     bool  _checkPack();
@@ -52,7 +57,12 @@ private:
     bool _isIdle()const;
     void _begWriteRtcm();
     bool _writeRtcm(uchar frame);
+
     void onLinkConnect(bool b);
+    void _linkConnected(bool b);
+    void onBltlinkDestroied(QObject *obj);
+private:
+    void _prcsLink(LinkInterface *link);
 private:
     QByteArray      m_arrayRcv;
     QByteArray      m_arrayRtcm;
@@ -68,6 +78,7 @@ private:
     qint64          m_tmLastRctm;
     qint64          m_tmLastGGA;
     int             m_idTimer;
+    BluetoothCommand  *m_bltCmd;
 };
 
 #endif // __VGBDLACATION_H__

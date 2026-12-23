@@ -16,7 +16,9 @@ Rectangle {
         onAccepted: {
             if (0===work)
                 plantManager.uploadParams(fileUrl)
-            else (1===work)
+            else if (1===work)
+                plantManager.saveParams(fileUrl)
+            else if (2===work)
                 parameters.covertLimits(fileUrl)
         }
     }
@@ -25,12 +27,22 @@ Rectangle {
         anchors {top:parent.top; right: parent.right; rightMargin: 10}
         spacing: 8
         VGTextButton    {
-            strText: qsTr("Upload paramters file")
+            strText: qsTr("Upload paramters file")  ///上传参数
             onBtnClicked: {
                 fileDialog.title = qsTr("Please select a parameters file") //"请选择一个文件"
                 fileDialog.nameFilters = ["Parameters file(*.param)"]//参数文件
                 fileDialog.selectExisting = true
                 fileDialog.work = 0
+                fileDialog.open()
+            }
+        }
+        VGTextButton    {
+            strText: qsTr("Save all parameters")    ///保存参数
+            onBtnClicked: {
+                fileDialog.title = qsTr("Please select a parameters file") //"请选择一个文件"
+                fileDialog.nameFilters = ["Parameters file(*.param)"]//参数文件
+                fileDialog.selectExisting = false
+                fileDialog.work = 1
                 fileDialog.open()
             }
         }
@@ -41,7 +53,7 @@ Rectangle {
                 fileDialog.title = qsTr("Please select a parameters comment file") //"请选择一个文件"
                 fileDialog.nameFilters = ["*.xml"]//参数文件
                 fileDialog.selectExisting = true
-                fileDialog.work = 1
+                fileDialog.work = 2
                 fileDialog.open()
             }
         }

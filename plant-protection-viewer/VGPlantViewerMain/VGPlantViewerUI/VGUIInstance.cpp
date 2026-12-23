@@ -18,7 +18,6 @@
 #include "VGPlantManager.h"
 #include "VGSurveyMonitor.h"
 #include "VGBDLocation.h"
-#include "VGBluetoothManager.h"
 #include "VGLandPolygon.h"
 #include "VGVehicleMission.h"
 #include "VGPolylineMapItem.h"
@@ -77,7 +76,6 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
     qmlRegisterUncreatableType<VGSelectEdge>("VGGroundControl", 1, 0, "VGSelectEdge", "Reference only");
 
     qmlRegisterUncreatableType<VGPlantInformation>("VGGroundControl", 1, 0, "VGPlantInformation", "Reference only");
-    qmlRegisterUncreatableType<VGBluetoothManager>("VGGroundControl", 1, 0, "VGBluetoothManager", "Reference only");
     qmlRegisterUncreatableType<VGMapManager>("VGGroundControl", 1, 0, "VGMapManager", "Reference only");
     qmlRegisterUncreatableType<VGVehicleMission>("VGGroundControl", 1, 0, "VGVehicleMission", "Reference only");
     qmlRegisterUncreatableType<VGMissionItem>("VGGroundControl", 1, 0, "VGMissionItem", "Reference only");
@@ -139,6 +137,7 @@ void VGUIInstance::createQml()
     m_qmlEngine->rootContext()->setContextProperty("netManager", m_vgNetManager);
     m_qmlEngine->rootContext()->setContextProperty("plantManager", m_plantManager);
     m_qmlEngine->rootContext()->setContextProperty("surveyMonitor", m_surveyMonitor);
+    m_qmlEngine->rootContext()->setContextProperty("bdLocation", qvgApp->GetBDLocation());
     m_qmlEngine->rootContext()->setContextProperty("friendsManager", m_friendsManager);
     m_qmlEngine->rootContext()->setContextProperty("qxManager", qvgApp->qxManager());
     m_qmlEngine->rootContext()->setContextProperty("parameters", qvgApp->parameters());

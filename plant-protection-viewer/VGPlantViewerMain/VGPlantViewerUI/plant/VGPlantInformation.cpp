@@ -1,5 +1,6 @@
 ﻿#include "VGPlantInformation.h"
 #include <stdio.h>
+#include <QTextStream>
 #include "VGApplication.h"
 #include "VGPlantManager.h"
 #include "VGNetManager.h"
@@ -1826,5 +1827,19 @@ void VGPlantInformation::_prcsGnssStat(const mavlink_message_t &msg)
         mavlink_msg_gnss_status_decode(&msg, &gst);
         m_moreStat->SetGnsStat(gst.lon, gst.lat, gst.altitude, gst.speed_N, gst.speed_E, gst.speed_G, gst.pdop, gst.gnss_status);
         m_moreStat->SetSatlateNumb(gst.sats);
+    }
+}
+
+void VGPlantInformation::writeAllParam(QTextStream *st)
+{
+    if (st && m_params)
+    {
+        auto params = m_params->AllParams();
+        for (auto itr = params.begin(); itr != params.end(); ++itr)
+        {
+            (*st) << itr.key() << ",\t";
+            (*st) << VGGlobalFunc::ValueToString(itr.value().m_v) << ",\t";
+            (*st) << itr.value().m_v.type() << "\r\n";
+        }
     }
 }

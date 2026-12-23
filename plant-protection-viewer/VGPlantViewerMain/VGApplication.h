@@ -21,7 +21,6 @@ class VGSurveyMonitor;
 class VGPlantManager;
 class VGLandManager;
 class MAVLinkProtocol;
-class VGBluetoothManager;
 class VGController;
 class VGFriendsManager;
 class VGMainPage;
@@ -49,7 +48,6 @@ public:
     VGSurveyMonitor         *surveyMonitor()const;
     VGVehicleManager        *vehicleManager()const;
     VGQXManager             *qxManager()const;
-    VGBluetoothManager      *bluetoothManager()const;
     ParametersMgr           *parameters()const;
     VGPlantEvents           *plantEvents()const;
     VGController            *controller()const;
@@ -57,6 +55,7 @@ public:
     VGMainPage              *mainPage()const;
     SensorsMgr              *getSensorsMgr()const;
     class OisFD02           *oisFD02()const;
+    VGBDLocation            *GetBDLocation()const;
 
     int                     getNetConnectStat()const;
 	QString					GetUserId()const;
@@ -66,7 +65,6 @@ public:
     int                     countVoiceQue()const;
     void                    SetQmlTip(const QString &tip, bool bWarm=false);
 	void					SetMessageBox(const QString &tip, bool bWarn = false);
-    VGBDLocation            *GetBDLocation()const;
     bool                    IsPcApp()const;
     bool                    IsCusttomParamLimits()const;
     static QString AppFile(const QString &file);
