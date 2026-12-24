@@ -129,7 +129,6 @@ VGMainPage::VGMainPage(QObject *parent) : QObject(parent)
 , m_bTipWarn(false), m_bShowTitle(true)
 {
     setFont(QFont(tr("App font"), 12));//"微软雅黑"
-    connect(qvgApp, &VGApplication::sigBack, this, &VGMainPage::prcsSigBack);
     _readBtnStyle();
 }
 

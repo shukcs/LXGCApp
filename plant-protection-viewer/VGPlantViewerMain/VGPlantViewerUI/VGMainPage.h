@@ -52,6 +52,7 @@ public:
 	void SetMessageBox(const QString &tip);
     QColor  GetBackGroundColor()const;
     bool IsShowSrSt()const;
+    void prcsSigBack();
 public:
     static QString GetTimeString(qint64 tMs, const QString &format = "yyyy-MM-dd hh:mm:ss");
 protected:
@@ -99,7 +100,6 @@ signals:
     void    tipWarnChanged(bool visible);
 public slots:
     void    setErrorInfo(const QString &titleName, const QString &errorText);
-    void    prcsSigBack();
 private:
     void _readBtnStyle();
     void _writeBtnStyle();

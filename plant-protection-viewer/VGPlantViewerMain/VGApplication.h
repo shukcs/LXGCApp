@@ -78,8 +78,6 @@ public slots:
 protected:
     bool notify(QObject *, QEvent *)override;
     void ProcessLinkRecv(LinkInterface *link, const void* rcv, int len)override; //Application
-signals:
-    void    sigBack();  //截获返回键(android)、windows（关闭键盘）
 private:
     void    _initMember();
     void    _initSettings();

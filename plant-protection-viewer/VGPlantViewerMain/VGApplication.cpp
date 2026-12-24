@@ -349,7 +349,7 @@ bool VGApplication::notify(QObject *receiver, QEvent *event)
 #ifdef Q_OS_ANDROID
     if(event->type() == QEvent::Close)
     {
-        emit sigBack();
+        mainPage()->prcsSigBack();
         return false;
     }
     else if(event->type() == QEvent::Quit)
@@ -364,7 +364,7 @@ bool VGApplication::notify(QObject *receiver, QEvent *event)
 #else
     if(event->type() == QEvent::Close)
     {
-        emit sigBack();
+        mainPage()->prcsSigBack();
         event->accept();
         return true;
     }

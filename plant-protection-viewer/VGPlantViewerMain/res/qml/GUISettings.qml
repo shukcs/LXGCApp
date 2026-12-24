@@ -31,7 +31,9 @@ Rectangle {
             width:      36
             height:     width
             iconName:   "backb"
-            onImgClicked: vgMainPage.onSigBack()
+            onImgClicked: {
+                vgMainPage.onSigBack()
+            }
         }
         Label{
             id: lbTitle
