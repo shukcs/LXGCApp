@@ -45,6 +45,19 @@ private:
     friend class SensorsMgr;
     QVector<SensorCalStruct> m_cals;
 };
+
+/*****************************************************************
+* AbstactSonserCal
+*****************************************************************/
+AbstactSonserCal::AbstactSonserCal(QObject *p /*= nullptr*/) : QObject(p)
+{
+}
+
+bool AbstactSonserCal::IsCalibration() const
+{
+    return false;
+}
+
 /*****************************************************************
 * SensorsMgr
 *****************************************************************/
@@ -174,4 +187,10 @@ const QMap<SensorsMgr::SensorType, QString> & SensorsMgr::allSensors()
         { Sensor_Compass,  tr("Compass") }
     };
     return s_allSensors;
+}
+
+void SensorsMgr::PrcsMavlink(const mavlink_message_t &message)
+{
+    if (auto p = curCalibrate())
+        p->PrcsMavlink(message);
 }

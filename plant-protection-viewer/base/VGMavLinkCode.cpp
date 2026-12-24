@@ -6,6 +6,7 @@
 #include "px4_custom_mode.h"
 #include "VGApplication.h"
 #include "VGMapManager.h"
+#include "mavlink.h"
 
 static QMap<QString, px4_custom_mode> &GetModeMap()
 {

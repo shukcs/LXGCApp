@@ -45,6 +45,8 @@ public:
     void ChangeTip();
     bool IsSelected()const;
     VGPlantInformation *GetParent()const;
+
+    bool IsCorrect()const;
     void SetCompassAngle(float f);
     void SetRollAngle(float f);
     void SetPitchAngle(float f);
@@ -71,7 +73,6 @@ protected:
     float GetPowerPercent() const;
     float GetVoltage() const;
     bool IsWlcLose()const;
-    bool IsCorrect()const;
     void SetCorrect(bool b);
 
     bool IsRestrain()const;
@@ -128,6 +129,8 @@ signals:
     void pdopChanged();
     void locValidChanged();
     void velValidChanged();
+private:
+    void _updateConfig();
 private:
     friend class    VGPlantInformation;
     float           m_horSpeed;

@@ -121,10 +121,8 @@ VGPlantManager::VGPlantManager(QObject *parent /*= 0*/) : QObject(parent)
 
 VGPlantManager::~VGPlantManager()
 {
-    for (auto p : m_plants)
-    {
-        p->deleteLater();
-    }
+    _writeConfig();
+    qDeleteAll(m_plants);
 }
 
 bool VGPlantManager::IsConnected() const
@@ -144,10 +142,7 @@ void VGPlantManager::syncPlanFlight(VGVehicleMission *vm)
 void VGPlantManager::addNewPlant(const QString &planeId, bool bMnt)
 {
     if (bMnt && !m_mntPants.contains(planeId))
-    {
         _addMonitorPant(planeId);
-        _writeConfig();
-    }
 
     if (VGPlantInformation *info = GetPlantById(planeId))
     {
@@ -190,7 +185,6 @@ void VGPlantManager::remove(VGPlantInformation *pl)
         m_mntPants.removeAll(pl->planeId());
         emit mntPantsChanged();
 
-        _writeConfig();
         if (m_strCur == pl->planeId())
             m_strCur.clear();
             
@@ -318,11 +312,6 @@ void VGPlantManager::calibratSensor(CalibratType tp, bool bEnd/*=false*/)
 
         info->sendCommand(MAV_CMD_PREFLIGHT_CALIBRATION, 0, magCal, 0, 0, accelCal, 0, 0);
     }
-}
-
-void VGPlantManager::writeConfig()
-{
-     _writeConfig();
 }
 
 void VGPlantManager::setQxAccount(const QString &acc, const QString &pswd)
@@ -1074,7 +1063,7 @@ bool VGPlantManager::IsPlantId(const QString &id)
     if (lsStr.count() != 2)
         return false;
 
-    return lsStr.first() == "VIGAU" && lsStr.last().length() == 8;
+    return lsStr.last().length() == 8;
 }
 
 void VGPlantManager::SetOneKeyArm(bool b)
@@ -1207,7 +1196,6 @@ const QStringList &VGPlantManager::GetMntPants() const
     return m_mntPants;
 }
 
-
 bool VGPlantManager::IsShowXmt() const
 {
     return m_bShowXmt;
@@ -1219,12 +1207,6 @@ void VGPlantManager::SetShowXmt(bool b)
     {
         m_bShowXmt = b;
         emit showXmtChanged();
-        if (QSettings *st = qvgApp->GetSettings())
-        {
-            st->beginGroup("PlantManager");
-            st->setValue("ShowSysStatus", m_bShowXmt);
-            st->endGroup();
-        }
     }
 }
 
@@ -1277,6 +1259,20 @@ void VGPlantManager::_writeConfig()
         st->setValue("CurPlant", m_strCur);
         st->setValue("OneKeyArm", m_bOneKeyArm);
         st->setValue("voice", m_voice);
+        st->setValue("ShowSysStatus", m_bShowXmt);
+        st->endGroup();
+
+        st->beginGroup("Sys_status");
+        st->beginWriteArray("plants");
+        i = 0;
+        for (auto itr : m_plants)
+        {
+            if (!itr || !itr->moreStat())continue;
+            st->setArrayIndex(i++);
+            st->setValue("name", itr->planeId());
+            st->setValue("correct", itr->moreStat()->IsCorrect());
+        }
+        st->endArray();
         st->endGroup();
     }
 }

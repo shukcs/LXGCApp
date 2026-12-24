@@ -13,8 +13,6 @@
 #include <QVariant>
 #include "SensorsMgr.h"
 
-typedef struct __mavlink_message mavlink_message_t;
-class VGPlantInformation;
 class CalWorkerThread;
 class VGVehicle;
 class SensorsMgr;
@@ -30,13 +28,15 @@ public:
     AcceleratMeterCal(SensorsMgr *p=nullptr);
     ~AcceleratMeterCal();
 
-    void startCalibration(VGPlantInformation *v)override;
+    class VGPlantInformation *calibrationPlant()const;
+    void startCalibration(class VGPlantInformation *v)override;
     void cancelCalibration()override;
     void stopCalibration(void);
     void DoNext();
     QAbstractItemModel *GetStatModel()const;
+    bool IsCalibration()const override;
+    void PrcsMavlink(const mavlink_message_t &message)override;
 protected:
-    void prcsMavlink(VGVehicle *v, const mavlink_message_t &message);
     bool CanStart()const override;
     bool CanFinish()const override;
     bool CanCancel()const override;

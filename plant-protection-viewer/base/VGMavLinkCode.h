@@ -34,18 +34,13 @@
 #define AUTO_RTLMod     "AUTO_RTL"
 #define TURTLEMod       "TURTLE"
 
+typedef struct __mavlink_message mavlink_message_t;
 class MissionItem;
 class QVariant;
 class QGeoCoordinate;
-#ifdef _WIN32
-typedef struct __mavlink_message mavlink_message_t;
-typedef enum MAV_RESULT MAV_RESULT;
-typedef enum MAV_CMD MAV_CMD;
-typedef enum MAV_MISSION_TYPE MAV_MISSION_TYPE;
-#else
-#include "mavlink.h"
-#endif
-
+enum MAV_CMD;
+enum MAV_RESULT;
+enum MAV_MISSION_TYPE;
 namespace VGMavLinkCode {
     uint32_t GetFlightModeByString(const QString &mode); 
     QString GetFlightModeName(uint32_t mode);

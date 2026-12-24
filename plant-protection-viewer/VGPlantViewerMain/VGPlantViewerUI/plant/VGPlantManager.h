@@ -129,7 +129,6 @@ protected:
     bool IsShowXmt() const;
     void SetShowXmt(bool b);
 
-    Q_INVOKABLE void writeConfig();
     Q_INVOKABLE void setQxAccount(const QString &acc, const QString &pswd);
     Q_INVOKABLE void getQxAccount();
     Q_INVOKABLE void clearQxAccount();

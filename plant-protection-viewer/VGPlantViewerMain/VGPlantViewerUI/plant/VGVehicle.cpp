@@ -8,6 +8,7 @@
 #include "VGMacro.h"
 #include "VGLandPolyline.h"
 #include "VGVehicleMission.h"
+#include "VGVehicleManager.h"
 #include "VGGlobalFun.h"
 #include "VGMavLinkCode.h"
 #include "VGQXManager.h"
@@ -23,7 +24,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////
 //VGVehicle
 ////////////////////////////////////////////////////////////////////////////////////////
-VGVehicle::VGVehicle(QObject *parent) : QObject(parent), m_sysID(0), m_countTimer(0)
+VGVehicle::VGVehicle(VGVehicleManager *mgr) : QObject(mgr), m_sysID(0), m_countTimer(0)
 , m_timerId(-1), m_vehicleType(MAV_TYPE_QUADROTOR), m_onboardTimeOffset(0), m_nSatellites(0)
 , m_connectionLostEnabled(true), m_bConnnected(false), m_autoDisconnect(true), m_altitude(0)
 , m_altitudeRelative(0), m_firewareType(MAV_AUTOPILOT_PX4), m_bArm(false), m_bMissionItemInt(false)
@@ -35,17 +36,15 @@ VGVehicle::VGVehicle(QObject *parent) : QObject(parent), m_sysID(0), m_countTime
     prcsVehicleParameter("BRD_SERIAL_NUM");
 }
 
-VGVehicle::VGVehicle(LinkInterface *link, int vehicleId, MAV_AUTOPILOT firmwareType, MAV_TYPE vehicleType)
-: QObject(NULL), m_countTimer(0), m_timerId(-1), m_sysID(vehicleId), m_vehicleType(vehicleType)
+VGVehicle::VGVehicle(VGVehicleManager *mgr, int vehicleId, MAV_AUTOPILOT firmwareType, MAV_TYPE vehicleType)
+: QObject(mgr), m_countTimer(0), m_timerId(-1), m_sysID(vehicleId), m_vehicleType(vehicleType)
 , m_onboardTimeOffset(0), m_nSatellites(0), m_connectionLostEnabled(true), m_bConnnected(true)
 , m_autoDisconnect(true), m_altitude(0), m_altitudeRelative(0), m_firewareType(firmwareType)
 , m_bMissionItemInt(true), m_mgrMission(new MissionManager(this)), m_bArm(false)
 , m_countNoGPos(0), m_tmLastRtcm(QDateTime::currentMSecsSinceEpoch()), m_tmLastMav(m_tmLastRtcm)
 , m_mavCommandRetryCount(0), m_logFile(nullptr)
 {
-    _addLink(link);
     m_timerId = startTimer(500);
-
     connect(m_mgrMission, &MissionManager::sendComplete, this, &VGVehicle::_onMissionSych);
     connect(m_mgrMission, &MissionManager::error,        this, &VGVehicle::onMissionError);
     prcsVehicleParameter("BRD_SERIAL_NUM");
@@ -87,14 +86,8 @@ void VGVehicle::_linkConnected(bool b)
         qDebug() << "All links inactive";
 }
 
-void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_message_t &message)
+void VGVehicle::_mavlinkMessageReceived(const mavlink_message_t &message)
 {
-    if (message.sysid != m_sysID && message.sysid != 0 && message.msgid != MAVLINK_MSG_ID_PARAM_VALUE)
-        return;
-
-    if (!_containsLink(link))
-        return;
-
     if (!m_bConnnected)
     {
         m_bConnnected = true;
@@ -102,7 +95,6 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
         emit sysAvalibleChanged(isMissionIdle());
     }
     m_tmLastMav = QDateTime::currentMSecsSinceEpoch();
-    emit recvMavlink(this, message);
 
     switch (message.msgid)
     {
@@ -129,7 +121,7 @@ void VGVehicle::_mavlinkMessageReceived(LinkInterface *link, const mavlink_messa
     case MAVLINK_MSG_ID_ALTITUDE://高度
         emit _handleAltitude(message); return;
 	case MAVLINK_MSG_ID_AUTOPILOT_VERSION:
-		_handleAutopilotVersion(link, message); return;
+		_handleAutopilotVersion(message); return;
     case MAVLINK_MSG_ID_WIND_COV://风速等
         return;
     case MAVLINK_MSG_ID_COMMAND_ACK:
@@ -771,7 +763,7 @@ void VGVehicle::_handleAttitudeQuaternion(const mavlink_message_t& message)
     mavlink_msg_attitude_quaternion_decode(&message, &attitude);
 }
 
-void VGVehicle::_handleAutopilotVersion(LinkInterface*, const mavlink_message_t& message)
+void VGVehicle::_handleAutopilotVersion(const mavlink_message_t& message)
 {
 	mavlink_autopilot_version_t autopilotVersion;
 	mavlink_msg_autopilot_version_decode(&message, &autopilotVersion);

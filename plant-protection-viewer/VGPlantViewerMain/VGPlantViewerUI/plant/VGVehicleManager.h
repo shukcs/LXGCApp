@@ -2,11 +2,12 @@
 #define VGVEHICLEMANAGER_H
 
 #include <QObject>
-#include <QTimer>
-#include "LinkInterface.h"
-#include "VGVehicle.h"
 #include <QList>
 
+typedef struct __mavlink_message mavlink_message_t;
+class LinkInterface;
+class VGVehicle;
+class QGeoCoordinate;
 class VGVehicleManager : public QObject
 {
     Q_OBJECT
@@ -17,13 +18,15 @@ public:
     VGVehicle* getVehicleById(int vehicleId, int fw);
     VGVehicle* activeVehicle()const;
     VGVehicle* surveyVehicle()const;
+protected:
+    void timerEvent(QTimerEvent *e)override;
 private:
     void setActiveVehicle(VGVehicle* vehicle);
     void processSurveysMavLink(const mavlink_message_t &msg);
 
     VGVehicle* getVehicleByLink(LinkInterface *link);
+    void sendVGHeartbeat();                     //定时向飞控发送心跳包
 signals:
-    void    sigMavlinkMessageReceived(LinkInterface* link, const mavlink_message_t &message);
     void    sigActiveVehicleAvailableChanged(bool active);      //当前飞机可用或者不可用
     void    sigActiveVehicleChanged(VGVehicle* activeVehicle);    //当前飞机发生变化
 
@@ -37,6 +40,7 @@ public slots:
     void    sltRequestLogData(int vehicleId, int logId, ulong offset, ulong count);
     //收到日志数据
     void    sltReceiveLogData(VGVehicle* vehicle, uint32_t ofs, uint16_t id, uint8_t count, const uint8_t* data);
+    void    OnRecvMavlink(LinkInterface *l, const mavlink_message_t &msg);
 private slots:
     void onVehicelSpeedChanged(VGVehicle* vehicle, double speedX, double speedY);
     void onVehicelGpsChanged(double lat, double lon);
@@ -46,9 +50,8 @@ private slots:
     void onGndHeightChanged(VGVehicle* vehicle, double height);
     void onPrecisionChanged(VGVehicle* vehicle, double pre);
     void sltSetActiveVehiclePhase2(void);        //延迟设定当前生效飞机
-    void sltSendVGHeartbeat();                   //定时向飞控发送心跳包
     void onConnectionLostChanged(bool b);
-    void onNewMissionItemsAvailable(bool b, MAV_MISSION_TYPE tp);
+    void onNewMissionItemsAvailable(bool b, enum MAV_MISSION_TYPE tp);
     void onSysAvalibleChange(bool b);
     void onModeChanged(const QString &mode);
     void onMavCommandResult(int cmd, bool res);
@@ -56,14 +59,13 @@ private slots:
     void onSyschFinish(bool error);
     void onSysStatus(uint8_t st);
     void onRecvSuspend(const QGeoCoordinate &c, int type);
-    void OnRecvMavlink(VGVehicle *v, const mavlink_message_t &msg);
     void onVehicleDestroyed(QObject *v);
 private:
     QList<VGVehicle*>   _vehicles;
     VGVehicle*          _activeVehicle;                     ///< Currently active vehicle
     VGVehicle*          _vehicleBeingSetActive;         ///< Vehicle being set active in queued phases
 
-    QTimer              _vgsHeartbeatTimer;             ///< Timer to emit heartbeats
+    int                 m_idTimer;                      ///< Timer to emit heartbeats
     bool                _vgsHeartbeatEnabled;           ///< Enabled/disable heartbeat emission
     int                 m_bAlarmFirst;
 };

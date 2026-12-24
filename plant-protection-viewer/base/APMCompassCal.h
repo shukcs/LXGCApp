@@ -12,7 +12,6 @@
 #include <QObject>
 #include "SensorsMgr.h"
 
-typedef struct __mavlink_message mavlink_message_t;
 class VGPlantInformation;
 class CalWorkerThread;
 class VGVehicle;
@@ -37,9 +36,8 @@ public:
 
     void startCalibration(VGPlantInformation *v) override;
     void cancelCalibration(void)override;
+    void PrcsMavlink(const mavlink_message_t &message)override;
 protected:
-    void prcsMavlink(VGVehicle *v, const mavlink_message_t &message);
-
     bool CanStart()const override;
     bool CanFinish()const override;
     bool CanCancel()const override;

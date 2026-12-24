@@ -880,7 +880,6 @@ Page {
             }
             else {
                 mapManager.saveConfig()
-                plantManager.writeConfig()
                 vgMainPage.scrHoriz = false
                 if (wpPlanCtrl.visible || planCtrl.visible)
                     finish(true, 0)

@@ -274,7 +274,7 @@ void VGController::notifyChange(uint32_t ch)
 
 void VGController::calibrat(uint32_t ch, int val)
 {
-    if (ch<RC_CHNS && val>=RC_MIN && val<=RC_MAX)
+    if (ch<RC_CHNS && RC_MIN<=val && val<=RC_MAX)
     {
         if (m_calibrat==Step_Trim && ch!=RC_Throttle)
         {

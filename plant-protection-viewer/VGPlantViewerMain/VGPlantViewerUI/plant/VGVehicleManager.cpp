@@ -15,6 +15,9 @@
 #include "VGController.h"
 #include "VGMavLinkCode.h"
 #include "PlantStat.h"
+#include "VGVehicle.h"
+#include "LinkInterface.h"
+#include "SensorsMgr.h"
 
 VGVehicleManager::VGVehicleManager(QObject *parent) : QObject(parent)
   , _activeVehicle(NULL)
@@ -22,12 +25,7 @@ VGVehicleManager::VGVehicleManager(QObject *parent) : QObject(parent)
   , _vgsHeartbeatEnabled(true)
   , m_bAlarmFirst(true)
 {
-    _vgsHeartbeatTimer.setInterval(VGSHeartbeatRateMSecs);
-    _vgsHeartbeatTimer.setSingleShot(false);
-    connect(&_vgsHeartbeatTimer, &QTimer::timeout, this, &VGVehicleManager::sltSendVGHeartbeat);
-    if (_vgsHeartbeatEnabled) {
-        _vgsHeartbeatTimer.start();
-    }
+    m_idTimer = startTimer(VGSHeartbeatRateMSecs);
 }
 
 VGVehicleManager::~VGVehicleManager()
@@ -50,9 +48,9 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
         return;
     }
 
-    VGVehicle* vehicle = new VGVehicle(link, vehicleId, (MAV_AUTOPILOT)vehicleFirmwareType, (MAV_TYPE)vehicleType);
+    VGVehicle* vehicle = new VGVehicle(this, vehicleId, (MAV_AUTOPILOT)vehicleFirmwareType, (MAV_TYPE)vehicleType);
+    vehicle->_addLink(link);
     vehicle->setAutoDisconnect(true);
-    connect(this, &VGVehicleManager::sigMavlinkMessageReceived, vehicle, &VGVehicle::_mavlinkMessageReceived);
     connect(vehicle, &VGVehicle::altitudeChanged, this, &VGVehicleManager::onVehicelAltitudeChanged);
     connect(vehicle, &VGVehicle::satNumChanged, this, &VGVehicleManager::onVehicelSatNumChanged);
     connect(vehicle, &VGVehicle::speedChanged, this, &VGVehicleManager::onVehicelSpeedChanged);
@@ -66,7 +64,6 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     connect(vehicle, &VGVehicle::sysAvalibleChanged, this, &VGVehicleManager::onSysAvalibleChange);
     connect(vehicle, &VGVehicle::flightModeChanged, this, &VGVehicleManager::onModeChanged);
     connect(vehicle, &VGVehicle::mavCommandResult, this, &VGVehicleManager::onMavCommandResult);
-    connect(vehicle, &VGVehicle::recvMavlink, this, &VGVehicleManager::OnRecvMavlink);
     connect(vehicle, &VGVehicle::vehickeIdChanged, this, [=](VGVehicle* v, const QString &id) {
         if (VGPlantManager *mgr = qvgApp->plantManager())
             mgr->ViaDrectPlantCreate(v, id);
@@ -117,6 +114,14 @@ VGVehicle *VGVehicleManager::surveyVehicle() const
     }
 
     return nullptr;
+}
+
+void VGVehicleManager::timerEvent(QTimerEvent *e)
+{
+    if (e->timerId() == m_idTimer)
+        sendVGHeartbeat();
+    else
+        QObject::timerEvent(e);
 }
 
 void VGVehicleManager::setActiveVehicle(VGVehicle* vehicle)
@@ -179,7 +184,7 @@ void VGVehicleManager::sltSetActiveVehiclePhase2(void)
     }
 }
 
-void VGVehicleManager::sltSendVGHeartbeat()
+void VGVehicleManager::sendVGHeartbeat()
 {
     for (VGVehicle* vehicle : _vehicles)
     {
@@ -301,15 +306,22 @@ void VGVehicleManager::onRecvSuspend(const QGeoCoordinate &c, int type)
         plant->SetContinueCoor(c, type);
 }
 
-void VGVehicleManager::OnRecvMavlink(VGVehicle *v, const mavlink_message_t &msg)
+void VGVehicleManager::OnRecvMavlink(LinkInterface *link, const mavlink_message_t &msg)
 {
-    if (!v)
-        return;
-
-    if (v->vehicleType() == MAVTYPESURVEY)
-        processSurveysMavLink(msg);
-    else if (VGPlantInformation *plant = qvgApp->plantManager()->GetPlantViaDrect(v))
-        qvgApp->plantManager()->prcsUavMavlink(plant, msg, true);
+    if (auto v = getVehicleByLink(link))
+    {
+        v->_mavlinkMessageReceived(msg);
+        if (v->vehicleType() == MAVTYPESURVEY)
+        {
+            processSurveysMavLink(msg);
+        }
+        else if (VGPlantInformation *plant = qvgApp->plantManager()->GetPlantViaDrect(v))
+        {
+            qvgApp->plantManager()->prcsUavMavlink(plant, msg, true);
+            if (qvgApp->plantManager()->GetCurrentPlant() == plant)
+                qvgApp->getSensorsMgr()->PrcsMavlink(msg);
+        }
+    }
 }
 
 void VGVehicleManager::onVehicleDestroyed(QObject *v)

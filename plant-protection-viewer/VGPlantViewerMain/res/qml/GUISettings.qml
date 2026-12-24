@@ -31,10 +31,7 @@ Rectangle {
             width:      36
             height:     width
             iconName:   "backb"
-            onImgClicked: {
-                plantManager.writeConfig()
-                vgMainPage.onSigBack()
-            }
+            onImgClicked: vgMainPage.onSigBack()
         }
         Label{
             id: lbTitle
@@ -47,7 +44,7 @@ Rectangle {
     Column {
         anchors {left: parent.left; top:rctTitle.bottom; topMargin: 4}
         spacing: 4
-        Rectangle {
+        /*Rectangle {
             id:    rctQx
             height: vVoicSt.height
             width:  root.width
@@ -65,7 +62,7 @@ Rectangle {
                     vgMainPage.curQmlPage = qxwzPage
                 }
             }
-        }
+        }*/
         Rectangle {
             id:    rctVoice
             height: vVoicSt.height
@@ -278,10 +275,8 @@ Rectangle {
             }
         }
         onSigBack: {
-            if (page === root) {
-                plantManager.writeConfig()
+            if (page === root)
                 vgMainPage.onSigBack()
-            }
         }
     }
 }

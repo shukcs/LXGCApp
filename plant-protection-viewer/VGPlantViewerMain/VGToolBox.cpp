@@ -21,10 +21,10 @@ VGToolBox::VGToolBox(QObject *parent) : QObject(parent) , m_linkManager(new Link
     qRegisterMetaType<LinkInterface*>("LinkInterface *");
 
 	if (m_mavlinkProtocol)
-	{
-		connect(m_mavlinkProtocol, &MAVLinkProtocol::vehicleHeartbeatInfo, m_vgVehicleManager, &VGVehicleManager::onHeartbeat);
-        connect(m_mavlinkProtocol, &MAVLinkProtocol::messageReceived, m_vgVehicleManager, &VGVehicleManager::sigMavlinkMessageReceived);
-	}
+    {
+        connect(m_mavlinkProtocol, &MAVLinkProtocol::vehicleHeartbeatInfo, m_vgVehicleManager, &VGVehicleManager::onHeartbeat);
+        connect(m_mavlinkProtocol, &MAVLinkProtocol::messageReceived, m_vgVehicleManager, &VGVehicleManager::OnRecvMavlink);
+    }
 
 	if (m_vgVehicleManager && m_vgLogManager)
 	{

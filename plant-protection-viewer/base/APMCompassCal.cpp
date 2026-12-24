@@ -674,17 +674,12 @@ APMCompassCal::~APMCompassCal()
 
 void APMCompassCal::startCalibration(VGPlantInformation *v)
 {
-    if (auto veh = _vehicle ? _vehicle->DirectLink() : nullptr)
-    {
-        disconnect(veh, &VGVehicle::recvMavlink, this, &APMCompassCal::prcsMavlink);
-    }
     _vehicle = v;
     auto veh = v ? v->DirectLink() : nullptr;
     if (!veh)
         return;
-    connect(veh, &VGVehicle::recvMavlink, this, &APMCompassCal::prcsMavlink, Qt::UniqueConnection);
-    _setSensorTransmissionSpeed(true); /* fast */
 
+    _setSensorTransmissionSpeed(true); /* fast */
     // Simulate a start message
     _emitVehicleTextMessage(QStringLiteral("[cal] calibration started: mag"));
 
@@ -730,7 +725,7 @@ void APMCompassCal::cancelCalibration(void)
     _emitVehicleTextMessage(QStringLiteral("[cal] calibration cancelled"));
 }
 
-void APMCompassCal::prcsMavlink(VGVehicle *v, const mavlink_message_t &message)
+void APMCompassCal::PrcsMavlink( const mavlink_message_t &message)
 {
     switch (message.msgid)
     {
@@ -803,7 +798,6 @@ void APMCompassCal::_setSensorTransmissionSpeed(bool fast)
 void APMCompassCal::_stopCalibration(void)
 {
     _calWorkerThread->cancel();
-    disconnect (_vehicle->DirectLink(), &VGVehicle::recvMavlink, this, &APMCompassCal::prcsMavlink);
     _setSensorTransmissionSpeed(false);
 }
 

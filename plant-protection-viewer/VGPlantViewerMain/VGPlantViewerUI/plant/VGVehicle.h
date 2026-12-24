@@ -49,8 +49,8 @@ public:
     typedef QPair<QVariant, int> ParamVPair;
     typedef QPair<QString, ParamVPair> PairParameter;
 public:
-    explicit VGVehicle(QObject *parent = 0);
-    VGVehicle(LinkInterface*    link,
+    explicit VGVehicle(class VGVehicleManager *mgr);
+    VGVehicle(class VGVehicleManager *mgr,
 			  int               vehicleId,
 			  MAV_AUTOPILOT     firmwareType,
               MAV_TYPE          vehicleType);
@@ -100,8 +100,8 @@ protected:
     void _prcsParameters();
     void _sendMavCommandAgain();
     void _connectionLostTimeout(void);   //连接超时
+    void _mavlinkMessageReceived(const mavlink_message_t &message);
 protected slots:
-    void    _mavlinkMessageReceived(LinkInterface* link, const mavlink_message_t &message);
     void    _onMissionSych(bool bError);
     void    onMissionError(int errorCode, const QString& errorMsg);
     void    onMissionDestroed(QObject *obj);
@@ -126,7 +126,7 @@ private:
 
     void _handleHeartbeat(const mavlink_message_t& message);
     void _handleAttitudeQuaternion(const mavlink_message_t& message);
-    void _handleAutopilotVersion(LinkInterface* link, const mavlink_message_t& message);
+    void _handleAutopilotVersion(const mavlink_message_t& message);
     void _handleGlobalPositon(const mavlink_message_t& message);
     void _handleGpsSatellite(const mavlink_message_t& message);
     void _handleGpsStatus(const mavlink_message_t& message);
@@ -162,7 +162,6 @@ signals:
     void    sychMissionFinish(bool suc);
     void	sysStatus(uint8_t st);
     void    recvSuspend(const QGeoCoordinate &c, int type);
-    void    recvMavlink(VGVehicle *v, const mavlink_message_t& msg);
 private:
     friend class VGVehicleManager;
     friend class VGPlantInformation;

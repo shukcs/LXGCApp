@@ -120,6 +120,7 @@ VGPlantInformation::~VGPlantInformation()
 {
     if (m_uploadVm)
         m_uploadVm->deleteLater();
+    delete m_moreStat;
 }
 
 QString VGPlantInformation::planeId() const
@@ -138,6 +139,8 @@ void VGPlantInformation::setPlaneId(const QString &id)
             mgr->RemoveViaCloudPlant(id);
     }
     m_planeId = id;
+    if (m_moreStat)
+        m_moreStat->_updateConfig();
     emit planeIdChanged(id);
 }
 

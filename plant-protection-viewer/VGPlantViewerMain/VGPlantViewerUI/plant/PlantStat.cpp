@@ -1,5 +1,6 @@
 ﻿#include "PlantStat.h"
 #include <QVector>
+#include <QSettings>
 #include "VGPlantInformation.h"
 #include "VGPlantManager.h"
 #include "VGApplication.h"
@@ -438,6 +439,28 @@ bool PlantStat::IslocValid() const
 bool PlantStat::IsVelValid() const
 {
     return m_gnss_status & 0x20;
+}
+
+void PlantStat::_updateConfig()
+{
+    auto plant = GetParent();
+    QString id = plant ? plant->planeId() : QString();
+    if (auto st = qvgApp->GetSettings())
+    {
+        st->beginGroup("Sys_status");
+        int sz = st->beginReadArray("plants");
+        for (int i = 0; i < sz; ++i)
+        {
+            st->setArrayIndex(i);
+            if (id == st->value("name").toString())
+            {
+                SetCorrect(st->value("correct").toBool());
+                break;
+            }
+        }
+        st->endArray();
+        st->endGroup();
+    }
 }
 
 void PlantStat::SetFixType(uint8_t fixType)

@@ -3,6 +3,8 @@
 
 #include <QObject>
 
+
+typedef struct __mavlink_message mavlink_message_t;
 class QAbstractItemModel;
 class VGPlantInformation;
 class SensorCalModel;
@@ -24,7 +26,7 @@ public:
         Step_Cancle,
     };
 public:
-    AbstactSonserCal(QObject *p = nullptr) : QObject(p) {};
+    AbstactSonserCal(QObject *p = nullptr);
 
     virtual void startCalibration(VGPlantInformation *v) = 0;
     virtual void cancelCalibration() = 0;
@@ -32,6 +34,8 @@ public:
     virtual bool CanFinish()const = 0;
     virtual bool CanCancel()const = 0;
     virtual bool CanNext()const = 0;
+    virtual bool IsCalibration()const;
+    virtual void PrcsMavlink(const mavlink_message_t &message) = 0;
 protected:
 signals:
     void canStartChanged();
@@ -63,6 +67,7 @@ public:
     QAbstractItemModel *GetSensorCals()const;
     AcceleratMeterCal *GetAcceleratMeterCal()const;
     static const QMap<SensorType, QString> &allSensors();
+    void PrcsMavlink(const mavlink_message_t &message);
 protected:
     Q_INVOKABLE void startCalibration(uint8_t ss);
     Q_INVOKABLE void doNext();

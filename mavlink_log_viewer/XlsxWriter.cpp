@@ -1,13 +1,8 @@
 ﻿#include "XlsxWriter.h"
-
 #include <QDateTime>
-
 #pragma execution_character_set("utf-8")
 
-namespace {
-
 const int kFlushThreshold = 256 * 1024;
-
 quint32 crcTableEntry(quint32 index)
 {
     static quint32 table[256];
@@ -70,18 +65,20 @@ QString xmlEscaped(const QString &text)
     return out;
 }
 
-QString columnName(int index)
+QString cellName(uint32_t row, uint32_t col)
 {
     QString name;
-    while (index >= 0)
+    for (;;)
     {
-        name.prepend(QChar('A' + index % 26));
-        index = index / 26 - 1;
+        name.prepend(QChar('A' + col % 26));
+        if (col < 26)
+            break;
+
+        col = col / 26 - 1;///计数0开始
     }
+    name += QString::number(row);
     return name;
 }
-
-} // namespace
 
 XlsxWriter::XlsxWriter()
 {
@@ -234,9 +231,9 @@ bool XlsxWriter::addSheet(const QString &name)
     if (!beginEntry(part))
         return false;
 
-    return writeBytes("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
-                      "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
-                      "<sheetData>");
+    return writeBytes("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
+                      "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\r\n"
+                      "<sheetData>\r\n");
 }
 
 bool XlsxWriter::appendRow(int sheetIndex, const QVariantList &cells)
@@ -249,13 +246,11 @@ bool XlsxWriter::appendRow(int sheetIndex, const QVariantList &cells)
     rowXml.reserve(cells.size() * 48);
 
     const int rowIndex = m_rowCount + 1;
-    rowXml += "<row r=\"" + QByteArray::number(rowIndex) + "\">";
+    rowXml += "<row r=\"" + QByteArray::number(rowIndex) + "\">\r\n";
 
     for (int c = 0; c < cells.size(); ++c)
     {
         const QVariant &v = cells.at(c);
-        const QByteArray ref = (columnName(c) + QString::number(rowIndex)).toUtf8();
-
         switch (v.type())
         {
         case QVariant::Double:
@@ -263,16 +258,16 @@ bool XlsxWriter::appendRow(int sheetIndex, const QVariantList &cells)
         case QVariant::UInt:
         case QVariant::LongLong:
         case QVariant::ULongLong:
-            rowXml += "<c r=\"" + ref + "\"><v>"
-                      + QByteArray::number(v.toDouble(), 'g', 15) + "</v></c>";
+            rowXml += "<c r=\"" + cellName(rowIndex, c) + "\"><v>"
+                      + QByteArray::number(v.toDouble(), 'g', 15) + "</v></c>\r\n";
             break;
         default:
-            rowXml += "<c r=\"" + ref + "\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"
-                      + xmlEscaped(v.toString()).toUtf8() + "</t></is></c>";
+            rowXml += "<c r=\"" + cellName(rowIndex, c) + "\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"
+                      + xmlEscaped(v.toString()).toUtf8() + "</t></is></c>\r\n";
             break;
         }
     }
-    rowXml += "</row>";
+    rowXml += "</row>\r\n";
 
     if (!writeBytes(rowXml))
         return false;

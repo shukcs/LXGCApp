@@ -175,19 +175,21 @@ AcceleratMeterCal::~AcceleratMeterCal()
 {
 }
 
+class VGPlantInformation * AcceleratMeterCal::calibrationPlant() const
+{
+    return m_vehicle;
+}
+
 void AcceleratMeterCal::startCalibration(VGPlantInformation *v)
 {
     if (auto veh = m_vehicle ? m_vehicle->DirectLink() : nullptr)
-    {
-        disconnect(veh, &VGVehicle::recvMavlink, this, &AcceleratMeterCal::prcsMavlink);
         disconnect(veh, &VGVehicle::mavCommandResult, this, &AcceleratMeterCal::_handleCommandAck);
-    }
+
     m_vehicle = v;
     auto veh = v ? v->DirectLink() : nullptr;
     if (!veh)
         return;
     m_bStart = true;
-    connect(veh, &VGVehicle::recvMavlink, this, &AcceleratMeterCal::prcsMavlink, Qt::UniqueConnection);
     connect(veh, &VGVehicle::mavCommandResult, this, &AcceleratMeterCal::_handleCommandAck, Qt::UniqueConnection);
     _setSensorTransmissionSpeed(true);
     if (m_vehicle)
@@ -235,7 +237,12 @@ QAbstractItemModel *AcceleratMeterCal::GetStatModel() const
     return m_statModel;
 }
 
-void AcceleratMeterCal::prcsMavlink(VGVehicle *v, const mavlink_message_t &message)
+bool AcceleratMeterCal::IsCalibration() const
+{
+    return m_bStart;
+}
+
+void AcceleratMeterCal::PrcsMavlink(const mavlink_message_t &message)
 {
     switch (message.msgid)
     {
@@ -342,7 +349,6 @@ void AcceleratMeterCal::_handleCommandAck(int cmd, bool bSuc)
             m_bDetect = false;
             if (auto v = m_vehicle ? m_vehicle->DirectLink() : nullptr)
             {
-                disconnect(v, &VGVehicle::recvMavlink, this, &AcceleratMeterCal::prcsMavlink);
                 disconnect(v, &VGVehicle::mavCommandResult, this, &AcceleratMeterCal::_handleCommandAck);
                 m_vehicle = nullptr;
             }
