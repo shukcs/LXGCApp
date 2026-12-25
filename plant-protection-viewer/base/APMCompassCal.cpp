@@ -727,6 +727,9 @@ void APMCompassCal::cancelCalibration(void)
 
 void APMCompassCal::PrcsMavlink( const mavlink_message_t &message)
 {
+    if (!_calWorkerThread || !_calWorkerThread->isRunning())
+        return;
+
     switch (message.msgid)
     {
     case MAVLINK_MSG_ID_RAW_IMU:

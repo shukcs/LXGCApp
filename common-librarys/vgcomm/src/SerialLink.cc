@@ -177,10 +177,8 @@ bool SerialLink::_hardwareConnect(QSerialPort::SerialPortError& error, QString& 
         _port->setFlowControl(static_cast<QSerialPort::FlowControl>(cmd->flowControl()));
         _port->setStopBits(static_cast<QSerialPort::StopBits>(cmd->stopBits()));
         _port->setParity(static_cast<QSerialPort::Parity>(cmd->parity()));
-        emit linkConnected(true);
-        qDebug() << "Connection SeriaLink: " << "with settings" << cmd->getName()
-            << cmd->baud() << cmd->dataBits() << cmd->parity() << cmd->stopBits();
 
+        SetActive(true);
         return true; // successful connection
     }
     return false;
@@ -189,7 +187,7 @@ bool SerialLink::_hardwareConnect(QSerialPort::SerialPortError& error, QString& 
 void SerialLink::_readBytes(void)
 {
     if (_port->bytesAvailable() > 0)
-        emit bytesReceived(this, _port->readAll());
+        Application::Instance()->ProcessLinkRecv(this, _port->readAll());
 }
 
 void SerialLink::linkError(QSerialPort::SerialPortError error)
@@ -354,7 +352,7 @@ void SerialCommand::setBaud(int baud)
 
     m_baud = baud;
     emit baudChanged();
-    if (m_link && m_link->isConnected())
+    if (m_link && m_link->IsActive())
         m_link->reset();
 }
 

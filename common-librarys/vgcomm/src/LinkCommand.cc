@@ -10,9 +10,6 @@
 
 #define LINK_SETTING_ROOT "LinkCommand"
 
-LinkCommand *LinkCommand::m_udpCmd = nullptr;
-LinkCommand *LinkCommand::m_tcpCmd = nullptr;
-
 LinkCommand::LinkCommand(QObject *p):QObject(p), m_link(NULL)
 , m_autoConnect(false), m_stLink(St_Disconnected)
 {
@@ -26,8 +23,7 @@ void LinkCommand::onLinkConnected(bool b)
 
 LinkCommand::~LinkCommand()
 {
-    if (m_link)
-		m_link->deleteLater();
+    delete m_link;
 }
 
 LinkInterface* LinkCommand::link(void)
@@ -70,7 +66,10 @@ void LinkCommand::connectLink()
     }
 
     if (m_link)
-        SetLinkStat(m_link->_connect() ? St_Connecting : St_Disconnected);
+    {
+        SetLinkStat(St_Connecting);
+        m_link->_connect();
+    }
 }
 
 void LinkCommand::disconnectLink()
@@ -78,7 +77,6 @@ void LinkCommand::disconnectLink()
     if (m_link)
     {
         SetAutoConnect(false);
-        SetLinkStat(St_Disconnected);
         m_link->_disconnect();
     }
 }
@@ -87,21 +85,17 @@ LinkCommand *LinkCommand::createSettings(int type, QObject *p)
 {
     switch(type)
     {
-    case LinkCommand::TypeUdp:
-        if (m_udpCmd == nullptr)
-            m_udpCmd = new UDPCommand(p);
-        return  m_udpCmd;
     case LinkCommand::TypeTcp:
-        if (m_tcpCmd == nullptr)
-            m_tcpCmd = new TCPCommand(p);
-        return  m_tcpCmd;
+        return new TCPCommand(p);
 #ifdef QGC_ENABLE_BLUETOOTH
     case LinkCommand::TypeBluetooth:
         return new BluetoothCommand(p);
-        break;
 #endif
+    case LinkCommand::TypeUdp:
+        static UDPCommand *ret = new UDPCommand(p);
+        return ret;
     }
-    return NULL;
+    return nullptr;
 }
 
 bool LinkCommand::IsAutoConnect() const
@@ -123,4 +117,9 @@ bool LinkCommand::isConnect() const
 bool LinkCommand::isDisconnect() const
 {
     return m_stLink == St_Disconnected;
+}
+
+bool LinkCommand::containsLink(LinkInterface *l)const
+{
+    return m_link == l;
 }

@@ -61,22 +61,12 @@ static QString get_ip_address(const QString& address)
 }
 
 UDPLink::UDPLink(UDPCommand* cmd, const QHostAddress &a, uint16_t p) :LinkInterface(cmd)
-, m_timerId(-1), m_rcvHost(a), m_rcvPort(p)
+, m_rcvHost(a), m_rcvPort(p)
 {
 }
 
 UDPLink::~UDPLink()
 {
-    _disconnect();
-}
-
-void UDPLink::_restartConnection()
-{
-    if(this->isConnected())
-    {
-        _disconnect();
-        _connect();
-    }
 }
 
 void UDPLink::writeBytes(const void *buff, int len)
@@ -91,20 +81,17 @@ void UDPLink::writeBytes(const void *buff, int len)
 void UDPLink::rcvd(const QByteArray &arr)
 {
     m_tmLastRcv = QDateTime::currentMSecsSinceEpoch();
-    emit bytesReceived(this, arr);
+    Application::Instance()->ProcessLinkRecv(this, arr.data(), arr.size());
+}
+
+bool UDPLink::IsTimeOut(int64_t curMs) const
+{
+    return curMs - m_tmLastRcv > 20000;
 }
 
 UDPCommand *UDPLink::udpCommand() const
 {
     return qobject_cast<UDPCommand *>(getLinkCommand());
-}
-
-void UDPLink::timerEvent(QTimerEvent *e)
-{
-    if (e->timerId() == m_timerId)
-        writeBytes("$QGC\r\n", 6);
-    else
-        LinkInterface::timerEvent(e);
 }
 
 void UDPLink::_disconnect(void)
@@ -121,11 +108,6 @@ bool UDPLink::_hardwareConnect()
     return false;
 }
 
-/**
- * @brief Check if connection is active.
- *
- * @return True if link is connected, false otherwise.
- **/
 bool UDPLink::isConnected() const
 {
     return QDateTime::currentMSecsSinceEpoch()-m_tmLastRcv < 2000;
@@ -142,15 +124,13 @@ void UDPLink::reset()
 //--------------------------------------------------------------------------
 //-- UDPCommand
 //--------------------------------------------------------------------------
-UDPCommand::UDPCommand(QObject *p) : LinkCommand(p)
-, m_socket(NULL), m_thread(new QThread)
+UDPCommand::UDPCommand(QObject *p) : LinkCommand(p)///-hsj 2026/12/25不做主线程外通讯，数据过多，有点处理不过来
+, m_socket(nullptr)
 #if defined(QGC_ZEROCONF_ENABLED)
-, _dnssServiceRef(NULL)
+, _dnssServiceRef(nullptr)
 #endif
 {
     loadSettings("udpLinkConfig");
-    moveToThread(m_thread);
-    m_thread->start(QThread::NormalPriority);
 }
 
 UDPCommand::~UDPCommand()
@@ -184,6 +164,14 @@ LinkInterface * UDPCommand::CreateLink()
     return nullptr;
 }
 
+void UDPCommand::timerEvent(QTimerEvent *e)
+{
+    if (e->timerId() == m_timerId)
+        checkLinks();
+    else
+        LinkCommand::timerEvent(e);
+}
+
 void UDPCommand::connectLink()
 {
     if (!IsValid())
@@ -212,6 +200,11 @@ void UDPCommand::connectLink()
         connect(m_socket, &QUdpSocket::readyRead, this, &UDPCommand::readBytes);
         SetLinkStat(LinkCommand::St_Connected);
     }
+}
+
+bool UDPCommand::containsLink(LinkInterface *l) const
+{
+    return m_links.contains((UDPLink*)l);
 }
 
 void UDPCommand::setHost(const QString &host, uint16_t port)
@@ -273,8 +266,26 @@ void UDPCommand::loadSettings(const QString& root)
 
 void UDPCommand::updateSettings()
 {
-    if (UDPLink* ulink = dynamic_cast<UDPLink*>(m_link))
-        ulink->_restartConnection();
+}
+
+void UDPCommand::checkLinks()
+{
+    auto ms = QDateTime::currentMSecsSinceEpoch();
+    for (auto itr = m_links.begin(); itr != m_links.end(); )
+    {
+        if ((*itr)->IsTimeOut(ms))
+        {
+            (*itr)->deleteLater();
+            itr = itr = m_links.erase(itr);
+            if (m_links.isEmpty())
+            {
+                killTimer(m_timerId);
+                m_timerId = -1;
+            }
+            continue;
+        }
+        ++itr;
+    }
 }
 
 void UDPCommand::readBytes()
@@ -284,19 +295,21 @@ void UDPCommand::readBytes()
         QByteArray datagram;
         datagram.resize(m_socket->pendingDatagramSize());
         QHostAddress sender;
-        quint16 senderPort;
-        auto len = m_socket->readDatagram(datagram.data(), datagram.size(), &sender, &senderPort);
-        if (auto link = linkOf(sender, senderPort))
+        quint16 port;
+        auto len = m_socket->readDatagram(datagram.data(), datagram.size(), &sender, &port);
+        if (auto link = linkOf(sender, port))
         {
             link->rcvd(datagram);
             return;
         }
 
-        if (auto link = new UDPLink(this, sender, senderPort))
+        if (auto link = new UDPLink(this, sender, port))
         {
             emit udpLinkAdd(link);
             m_links << link;
             link->rcvd(datagram);
+            if (m_timerId <= 0)
+                m_timerId = startTimer(500);
         }
     }
 }

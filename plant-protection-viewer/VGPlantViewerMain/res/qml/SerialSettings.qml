@@ -33,8 +33,9 @@ Rectangle {
             colBorder:              "darkGray"
             model:                  linkManager.serialPorts
             onCurrentTextChanged: {
-                baudCombo.currentIndex = linkManager.serialBautIndex(currentText)
-                btnConnect.enabled = !linkManager.isLinked(currentText, LinkCommand.TypeSerial)
+                var index = linkManager.serialPorts.index(currentIndex, 0)
+                baudCombo.currentIndex = linkManager.serialPorts.data(index, 259)
+                btnConnect.enabled = !linkManager.serialPorts.data(index, 258).connected
             }
         }
         Label {
@@ -47,11 +48,15 @@ Rectangle {
             model:          linkManager.serialBaudRates
             width:          root.width/5
             colBorder:              "darkGray"
-            onCurrentTextChanged: {
-                linkManager.setBautSerial(commPortCombo.currentText, parseInt(currentText))
+            currentIndex: {
+                var index = linkManager.serialPorts.index(currentIndex, 0)
+                return linkManager.serialPorts.data(index, 259)
             }
-            Component.onCompleted: {
-                currentIndex = linkManager.serialBautIndex(commPortCombo.currentText)
+            onCurrentTextChanged: {
+                var index = linkManager.serialPorts.index(commPortCombo.currentIndex, 0)
+                var cmd = linkManager.serialPorts.data(index, 258)
+                if (cmd)
+                    cmd.baud = parseInt(currentText)
             }
         }
     }

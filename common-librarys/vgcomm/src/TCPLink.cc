@@ -19,23 +19,18 @@
 ///     @author Don Gagne <don@thegagnes.com>
 
 TCPLink::TCPLink(TCPCommand *config) : LinkInterface(config)
-, m_tcpConfig(config), m_socket(nullptr), m_thread(new QThread)
+, m_socket(nullptr)
 #if defined(QGC_ZEROCONF_ENABLED)
-    , _dnssServiceRef(NULL)
+, _dnssServiceRef(NULL)
 #endif
-    , m_timerId(-1)
+, m_timerId(-1)
 {
-    if (m_thread)
-        moveToThread(m_thread);
-
-    m_thread->start(QThread::NormalPriority);
 }
 
 TCPLink::~TCPLink()
 {
     _disconnect();
     delete m_socket;
-    delete m_thread;
 }
 
 #ifdef TCPLINK_READWRITE_DEBUG
@@ -64,7 +59,7 @@ void TCPLink::_writeDebugBytes(const QByteArray data)
 
 void TCPLink::writeBytes(const void *buff, int len)
 {
-    if (!m_socket || !m_thread || m_thread->isFinished())
+    if (!m_socket)
         return;
 
     m_socket->write((const char*)buff, len);
@@ -78,19 +73,8 @@ void TCPLink::writeBytes(const void *buff, int len)
  **/
 void TCPLink::readBytes()
 {
-    if (m_socket) {
-        qint64 byteCount = m_socket->bytesAvailable();
-        if (byteCount>0)
-        {
-            QByteArray buffer;
-            buffer.resize(byteCount);
-            m_socket->read(buffer.data(), buffer.size());
-            emit bytesReceived(this, buffer);
-#ifdef TCPLINK_READWRITE_DEBUG
-            writeDebugBytes(buffer.data(), buffer.size());
-#endif
-        }
-    }
+    if (m_socket && m_socket->bytesAvailable() > 0)
+        Application::Instance()->ProcessLinkRecv(this, m_socket->readAll());
 }
 
 void TCPLink::timerEvent(QTimerEvent *e)
@@ -106,18 +90,12 @@ void TCPLink::timerEvent(QTimerEvent *e)
  **/
 void TCPLink::_disconnect(void)
 {
-    if (!m_thread || !m_thread->isRunning())
-        return;
-
-    m_connectState = false;
     if (m_socket)
     {
         m_socket->deleteLater();
         m_socket = nullptr;
-        emit linkConnected(false);
+        SetActive(false);
     }
-    m_thread->quit();
-    m_thread->wait();
 }
 
 /**
@@ -127,29 +105,23 @@ void TCPLink::_disconnect(void)
  **/
 bool TCPLink::_connect(void)
 {
-    _socketConnected(false);
-    if (m_thread && m_thread->isRunning())
-    {
-        m_thread->quit();
-        m_thread->wait();
-    }
+    //_socketConnected(false);
     m_socket = new QTcpSocket();
-    QObject::connect(this, &TCPLink::connectSocket, this, &TCPLink::_hardwareConnect, Qt::UniqueConnection);
-    m_thread->start(QThread::NormalPriority);
-    emit connectSocket(true);
-    return false;
+    _hardwareConnect();
+    return true;
 }
 
-bool TCPLink::_hardwareConnect()
+void TCPLink::_hardwareConnect()
 {
-    if (!m_tcpConfig || !m_tcpConfig->IsValid())
-        return false;
+    auto cmd = qobject_cast<TCPCommand*>(getLinkCommand());
+    if (!cmd || !cmd->IsValid())
+        return;
 
     QObject::connect(m_socket, &QTcpSocket::disconnected, this, [=] {_socketConnected(false); });
     QObject::connect(m_socket, &QTcpSocket::connected, this, [=] {_socketConnected(true); });
-    m_socket->connectToHost(m_tcpConfig->address(), m_tcpConfig->port());
-    _socketConnected(m_socket->waitForConnected(1000));
-    return m_connectState;
+    QObject::connect(m_socket, static_cast<void(QAbstractSocket::*)(QAbstractSocket::SocketError)>(&QAbstractSocket::error), this, [=] {_socketConnected(false); });
+    m_socket->connectToHost(cmd->address(), cmd->port());
+    //_socketConnected(m_socket->waitForConnected(100));
 }
 
 void TCPLink::_socketConnected(bool b)
@@ -164,18 +136,7 @@ void TCPLink::_socketConnected(bool b)
         m_socket->deleteLater();
         m_socket = nullptr;
     }
-    m_connectState = b;
-    emit linkConnected(b);
-}
-
-bool TCPLink::isConnected() const
-{
-    return m_connectState;
-}
-
-QString TCPLink::getName() const
-{
-    return m_tcpConfig->host();
+    SetActive(b);
 }
 
 qint64 TCPLink::getConnectionSpeed() const
@@ -195,7 +156,7 @@ qint64 TCPLink::getCurrentOutDataRate() const
 
 void TCPLink::_restartConnection()
 {
-    if(this->isConnected())
+    if(IsActive())
     {
         _disconnect();
         _connect();

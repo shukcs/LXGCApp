@@ -311,7 +311,7 @@ void MAVLinkProtocol::_sendMessage(LinkInterface* link, mavlink_message_t messag
         // Write message into buffer, prepending start sign
         int len = mavlink_msg_to_send_buffer(buffer, &message);
         // If link is connected
-        if (link->isConnected())
+        if (link->IsActive())
             link->writeBytes((const char*)buffer, len);
     }
 }

@@ -101,6 +101,7 @@ protected:
     void _sendMavCommandAgain();
     void _connectionLostTimeout(void);   //连接超时
     void _mavlinkMessageReceived(const mavlink_message_t &message);
+    void setUavId(const QString &id);
 protected slots:
     void    _onMissionSych(bool bError);
     void    onMissionError(int errorCode, const QString& errorMsg);

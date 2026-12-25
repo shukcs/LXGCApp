@@ -72,6 +72,7 @@ public:
     bool isConnect()const;
     bool isDisconnect()const;
 
+    virtual bool containsLink(LinkInterface *)const;
     virtual LinkType type()const = 0;
     virtual QString getName()const = 0;
     virtual void setName(const QString &s) = 0;
@@ -93,8 +94,6 @@ protected:
 private:
     bool        m_autoConnect;   ///< This connection is started automatically at boot
     Link_Stat   m_stLink;       ///可以连接和断开
-    static LinkCommand *m_udpCmd;
-    static LinkCommand *m_tcpCmd;
 };
 
 #endif // LINKCONFIGURATION_H

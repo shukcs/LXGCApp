@@ -7,13 +7,14 @@
 * LinkInterface
 */////////////////////////////////////////////////////////////////////////////////
 LinkInterface::LinkInterface(LinkCommand *cmd) : QObject(cmd), m_bSetMavCh(false)
-, m_active(false), m_nMavCh(0), m_protocol(Unknow)
+, m_active(false), m_nMavCh(0), m_protocol(Unknow), m_cmd(cmd)
 {
 	qRegisterMetaType<LinkInterface *>("LinkInterface*");
 }
 
 LinkInterface::~LinkInterface()
 {
+    SetActive(false);
     if (m_protocol == MavLink)
         emit mavChannelUnused(m_nMavCh);
 }
@@ -26,11 +27,12 @@ bool LinkInterface::IsActive(void) const
 void LinkInterface::SetActive(bool active)
 {
     m_active = active;
+    emit linkConnected(m_active);
 }
 
 LinkCommand *LinkInterface::getLinkCommand() const
 {
-    return dynamic_cast<LinkCommand*>(parent());
+    return m_cmd;
 }
 
 QString LinkInterface::devName() const
@@ -78,11 +80,6 @@ void LinkInterface::setProtocol(ProtocolType t)
 LinkInterface::ProtocolType LinkInterface::getProtocol() const
 {
     return m_protocol;
-}
-
-bool LinkInterface::isLogReplay(void) const
-{
-    return false;
 }
 
 uint8_t LinkInterface::getMavlinkChannel(void) const

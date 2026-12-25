@@ -44,11 +44,12 @@ public:
     virtual QString GetDefualtPath() = 0;
     virtual bool IsPcApp()const = 0;
     virtual void ProcessLinkRecv(LinkInterface *link, const void* rcv, int len) = 0;//Application
+    void ProcessLinkRecv(LinkInterface *link, const QByteArray &arr);///·½±ã
 public:
     static Application *Instance();
 protected:
     Application();
-    virtual ~Application(){}
+    virtual ~Application();
 private:
     static Application *s_instance;
 };

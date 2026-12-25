@@ -53,9 +53,7 @@ public:
     bool IsActive(void)const;
     void SetActive(bool active);
 	LinkCommand *getLinkCommand()const;
-    virtual bool isConnected() const = 0;
     virtual qint64 getConnectionSpeed() const = 0;
-    virtual bool isLogReplay(void)const;
 	uint8_t getMavlinkChannel(void) const;
 
 	int linkType()const;
@@ -91,6 +89,7 @@ private:
         uint8_t m_tSysId=0;
         uint8_t m_tCmptId = 0;
     };
+    LinkCommand *m_cmd;
 };
 
 #endif // _LINKINTERFACE_H_

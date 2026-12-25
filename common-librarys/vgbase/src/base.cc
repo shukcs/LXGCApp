@@ -118,6 +118,15 @@ Application::Application()
 }
 
 
+Application::~Application()
+{
+}
+
+void Application::ProcessLinkRecv(LinkInterface *link, const QByteArray &arr)
+{
+    ProcessLinkRecv(link, arr.data(), arr.size());
+}
+
 Application * Application::Instance()
 {
     return s_instance;

@@ -70,10 +70,6 @@ public:
 
     void signalBytesWritten(void);
 
-    // LinkInterface methods
-    virtual QString getName(void) const;
-    virtual bool isConnected(void) const;
-
     qint64 getCurrentInDataRate() const;
     qint64 getCurrentOutDataRate() const;
 
@@ -95,7 +91,7 @@ private:
     virtual bool _connect(void);
     virtual void _disconnect(void);
 
-    bool _hardwareConnect();
+    void _hardwareConnect();
     void _restartConnection();
 signals:
 #ifdef TCPLINK_READWRITE_DEBUG
@@ -105,10 +101,7 @@ signals:
 private:
     friend class TCPCommand;
     friend class LinkManager;
-    TCPCommand          * m_tcpConfig;
     QTcpSocket*         m_socket;
-    QThread             *m_thread;
-    bool                m_connectState;
     int                 m_timerId;
 };
 

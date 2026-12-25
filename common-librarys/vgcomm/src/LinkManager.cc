@@ -5,6 +5,7 @@
 #include <QSettings>
 #include <QTimerEvent>
 #include <QAbstractListModel>
+#include <QThread>
 
 #ifndef __ios__
 #include "SerialPortInfo.h"
@@ -257,10 +258,7 @@ LinkManager::LinkManager(QObject *parent) : QObject(parent), m_mavlinkChannelsUs
 
 LinkManager::~LinkManager()
 {
-    while (m_linkCmds.count() > 0)
-    {
-        delete m_linkCmds.takeFirst();
-    }
+    qDeleteAll(m_linkCmds);
 }
 
 void LinkManager::_checkUdpLink()
@@ -270,7 +268,7 @@ void LinkManager::_checkUdpLink()
 
     if (!m_udpCmd)
     {
-        m_udpCmd = new UDPCommand(this);
+        m_udpCmd = (UDPCommand*)LinkCommand::createSettings(LinkCommand::TypeUdp, nullptr);
         connect(m_udpCmd, &UDPCommand::udpLinkAdd, this, &LinkManager::_prcsNewLink);
     }
     if (m_udpCmd && m_udpCmd->isDisconnect())
@@ -289,11 +287,12 @@ void LinkManager::_checkTcpLink()
 			static QSet<LinkCommand::Link_Stat> sRst = { LinkCommand::St_Connecting,  LinkCommand::St_Connected };
 			if (sRst.contains(cmd->GetLinkStat()))
 				return;
-			cmd->deleteLater();
+			delete cmd;
+            m_linkCmds.removeAll(cmd);
 		}
     }
 
-    if (auto config = LinkCommand::createSettings(LinkCommand::TypeTcp, this))
+    if (auto config = LinkCommand::createSettings(LinkCommand::TypeTcp, nullptr))
     {
         config->connectLink();
         addLink(config->link());
@@ -373,7 +372,7 @@ void LinkManager::_updateSerialLinks()
             if (cmd->isDisconnect())
             {
                 cmd->connectLink();
-                addLink(cmd->link(), true);
+                _prcsNewLink(cmd->link());
                 continue;
             };
         }
@@ -413,32 +412,26 @@ void LinkManager::_mavChannelUnsed(uint16_t ch)
     m_mavlinkChannelsUsedBitMask &= ~(1 << ch);
 }
 
-void LinkManager::addLink(LinkInterface *link, bool bAutoSerials)
+void LinkManager::addLink(LinkInterface *link)
 {
     if (!link || !link->getLinkCommand())
         return;
 
     if (!containsLink(link))
     {
-        _addCmd(link->getLinkCommand(), bAutoSerials);
+        _addCmd(link->getLinkCommand());
         _prcsNewLink(link);
     }
 }
  
-void LinkManager::_addCmd(LinkCommand *cmd, bool bAutoSerials)
+void LinkManager::_addCmd(LinkCommand *cmd)
 {
-    if (!bAutoSerials && !m_linkCmds.contains(cmd))
+    QSet<LinkCommand::LinkType> sIgnore = { LinkCommand::TypeSerial, LinkCommand::TypeUdp };
+    if (cmd && !m_linkCmds.contains(cmd) && !sIgnore.contains(cmd->type()))
     {
         m_linkCmds.append(cmd);
         connect(cmd, &QObject::destroyed, this, [=](QObject *obj) {
             m_linkCmds.removeAll((LinkCommand*)obj);
-        });
-    }
-    else if (bAutoSerials && !m_serialCmds.contains((SerialCommand*)cmd))
-    {
-        m_serialCmds.append((SerialCommand*)cmd);
-        connect(cmd, &QObject::destroyed, this, [=](QObject *obj) {
-            m_serialCmds.removeAll((SerialCommand*)obj);
         });
     }
 }
@@ -501,11 +494,7 @@ bool LinkManager::containsLink(LinkInterface *link)const
         if (itr->link() == link)
             return true;
     }
-    for (LinkCommand *itr : m_serialCmds)
-    {
-        if (itr->link() == link)
-            return true;
-    }
+
     return false;
 }
 
@@ -539,20 +528,6 @@ void LinkManager::endCreateLinkCmd(LinkCommand *cmd, bool bLink)
     addLink(cmd->link());
 }
 
-void LinkManager::setBautSerial(const QString &name, int baut)
-{
-    if (name.isEmpty() || baut < 1)
-        return;
-    for (auto itr : m_serialCmds)
-    {
-        if (itr && SerialCommand::cleanPortDisplayname(itr->getName())==name)
-        {
-            itr->setBaud(baut);
-            return;
-        }
-    }
-}
-
 bool LinkManager::isLinked(const QString &name, int tp)
 {
     if (tp == LinkCommand::TypeSerial)
@@ -570,13 +545,6 @@ bool LinkManager::isLinked(const QString &name, int tp)
     }
 
     return false;
-}
-
-int LinkManager::serialBautIndex(const QString &name)
-{
-    auto st = m_serialCmdModel->getByName(name);
-    auto baud = st ? st->baut : 57600;
-    return serialBaudRates().indexOf(QString::number(baud));
 }
 
 void LinkManager::shutdownBlueTooth()
@@ -620,14 +588,6 @@ void LinkManager::timerEvent(QTimerEvent *e)
         return;
     }
     QObject::timerEvent(e);
-}
-
-bool LinkManager::isAutoconnectLink(LinkCommand *cmd)const
-{
-    if (!cmd || cmd->type() != LinkCommand::TypeSerial)
-        return false;
-
-    return m_serialCmds.contains((SerialCommand*)cmd);
 }
 
 void LinkManager::setUAVRadioBaud(long baud)

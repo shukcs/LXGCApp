@@ -43,13 +43,16 @@ public:
 
     void sendDatagram(const QHostAddress&a, uint16_t p, const void *buff, int len);
     void connectLink()override;
+    bool containsLink(LinkInterface *l)const override;
 protected:
     LinkInterface *CreateLink();
+    void timerEvent(QTimerEvent *event)override;
 signals:
     void localPortChanged(quint16 port);
     void hostChanged(const QString &host);
     void udpLinkAdd(LinkInterface *);
 private:
+    void checkLinks();
     void readBytes();
     void _registerZeroconf(uint16_t port, const std::string& regType);
     void _deregisterZeroconf();
@@ -59,15 +62,14 @@ private:
     DNSServiceRef  _dnssServiceRef;
 #endif
     QUdpSocket          *m_socket;
-    QThread             *m_thread;
     QString             m_hostName;         ///< Exposed to QML
     quint16             m_localPort;
     QList<UDPLink*>     m_links;
+    int                 m_timerId = -1;
 };
 
-class VGCOMMSHARED_EXPORT UDPLink : public LinkInterface
+class UDPLink : public LinkInterface
 {
-    Q_OBJECT
 public:
     ~UDPLink();
     void requestReset() { }
@@ -78,24 +80,17 @@ public:
     void reset()override;
     void writeBytes(const void *buff, int len) override;
     void rcvd(const QByteArray &arr);
-protected:
-    void timerEvent(QTimerEvent *event)override;
-signals:
-    void newSender(LinkInterface *link);
+    bool IsTimeOut(int64_t curMs)const;
 private:
     // Links are only created/destroyed by LinkManager so constructor/destructor is not public
     UDPLink(UDPCommand* config, const QHostAddress &a, uint16_t p);
 
     virtual bool _connect(void);
     virtual void _disconnect(void);
-
     bool _hardwareConnect();
-    void _restartConnection();
-
     UDPCommand * udpCommand()const;
 private:
     friend class UDPCommand;
-    int                 m_timerId;
     QHostAddress        m_rcvHost;
     quint16             m_rcvPort;         ///< ("host", port)
     int64_t             m_tmLastRcv;

@@ -30,8 +30,6 @@ public:
     QAbstractItemModel *serialPorts()const;
 
     bool containsLink(LinkInterface *link)const;
-    /// @return true: specified link is an autoconnect link
-    bool isAutoconnectLink(LinkCommand *cmd)const;
     // Override from QGCTool
     void setUAVRadioBaud(long baud); //set baud rate for UAV radio station
     bool IsOpenUdp()const;
@@ -41,19 +39,16 @@ public:
     void SetOpenTcp(bool b);
 
     QList<LinkCommand *> linkCmds()const;
-    void DeleteLink(LinkInterface *cmd);
     bool IsBleAutotLink()const;
     void SetBleAutotLink(bool b);
 protected:
     Q_INVOKABLE LinkCommand *createLinkCmd(int tp);
     Q_INVOKABLE void endCreateLinkCmd(LinkCommand* cmd, bool bLink = true);
-    Q_INVOKABLE void setBautSerial(const QString &name, int baut);
     Q_INVOKABLE bool isLinked(const QString &name, int tp);
-    Q_INVOKABLE int serialBautIndex(const QString &name);
     Q_INVOKABLE void shutdownBlueTooth();
     bool IsAutoLinkPX4()const;
     void SetAutoLinkPX4(bool b);
-    void addLink(LinkInterface *link, bool bAutoSerials = false);
+    void addLink(LinkInterface *link);
 
     QList<LinkCommand *> _getLinkCmds(LinkCommand::LinkType tp);
     void timerEvent(QTimerEvent *);
@@ -66,7 +61,7 @@ signals:
     void _shutdownBlueTooth();
 private:
     void _updateAutoConnectLinks(void);
-	void _addCmd(LinkCommand *cmd, bool bAutoSerials=false);
+	void _addCmd(LinkCommand *cmd);
     void _checkUdpLink();
     void _checkTcpLink();
     void _checkBleLink();
@@ -85,11 +80,11 @@ private:                 ///< true: Link configurations have been loaded
     bool            m_bOpenTcp;
     bool            m_bBleAutoLink;
     bool            m_bCheckPx4;
-    long            m_UAVRadioBaud;         //波特率
-    class UDPCommand        *m_udpCmd = nullptr;
+    long            m_UAVRadioBaud;         ///波特率
+    class UDPCommand        *m_udpCmd = nullptr; ///udp只开一个端口，允许不同IP:port连接，不同IP:port生成一个连接
     QList<LinkCommand *>    m_linkCmds;
-    QList<SerialCommand *>  m_serialCmds;
-    class SerialStatModel *m_serialCmdModel;
+    class SerialStatModel   *m_serialCmdModel;
+    class QThread           *m_threadUdp=nullptr;
 };
 
 #endif

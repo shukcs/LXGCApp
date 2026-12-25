@@ -139,10 +139,19 @@ void VGVehicle::_mavlinkMessageReceived(const mavlink_message_t &message)
         m_mgrMission->handleMessage(message);
 }
 
+void VGVehicle::setUavId(const QString &id)
+{
+    if (m_idUav != id)
+    {
+        m_idUav = id;
+        emit vehickeIdChanged(this, m_idUav);
+    }
+}
+
 void VGVehicle::_sendMessageOnLink(LinkInterface* link, const mavlink_message_t &message)
 {
     // Make sure this is still a good link
-    if (!link || !m_links.contains(link) || !link->isConnected())
+    if (!link || !m_links.contains(link) || !link->IsActive())
         return;
 
     // Write message into buffer, prepending start sign
@@ -166,7 +175,7 @@ void VGVehicle::_sendMessage(const mavlink_message_t &message)
     // Emit message on all links that are currently connected
     for (LinkInterface* link : m_links)
     {
-        if (link->isConnected())
+        if (link->IsActive())
         {
             _sendMessageOnLink(link, message);
         }
@@ -210,7 +219,7 @@ void VGVehicle::sendRTCM(const QList<uint16_t> idxs, const QList<QByteArray> &rt
 
 bool VGVehicle::sendMessageOnLink(LinkInterface* link, const mavlink_message_t &message)
 {
-    if (!link || !m_links.contains(link) || !link->isConnected())
+    if (!link || !m_links.contains(link) || !link->IsActive())
         return false;
 
     _sendMessageOnLink(link, message);
@@ -590,7 +599,7 @@ LinkInterface* VGVehicle::priorityLink(void)
 {
 #ifndef __ios__
     for (LinkInterface* link : m_links) {
-        if (link->isConnected())
+        if (link->IsActive())
 		{
 			if (link->linkType()== LinkCommand::TypeSerial)
 			{
@@ -921,10 +930,7 @@ void VGVehicle::_handleParameter(const mavlink_message_t& message)
         QVariant v;
         QString id = VGMavLinkCode::DecodeParameter(message, v, nullptr);
         if (id == "BRD_SERIAL_NUM")
-        {
-            m_idUav = QString("Vehi:%1").arg(v.toInt(), 8, 16, QChar('0'));
-            emit vehickeIdChanged(this, m_idUav);
-        }
+            setUavId(QString("Vehi:%1").arg(v.toInt(), 8, 16, QChar('0')));
     }
 }
 
