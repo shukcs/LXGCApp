@@ -1231,11 +1231,8 @@ bool VGPlantInformation::DealPlantParameter(const QString &key, const QVariant &
     _removeParamOp(key);
     if (!m_params->Contains(key))
         qvgApp->parameters()->ParameterAdd(key);
-    if("BRD_SERIAL_NUM" == key && m_planeId.isEmpty())
-    {
-        m_planeId = QString("Vehi:%1").arg(v.toInt(), 8, 16, QChar('0'));
-        emit planeIdChanged(m_planeId);
-    }
+    if ("BRD_SERIAL_NUM" == key)
+        setPlaneId(QString("Vehi:%1").arg(v.toInt(), 8, 16, QChar('0')));
 
     m_params->insert(key, v);
     m_lastParamTm = QDateTime::currentMSecsSinceEpoch();
