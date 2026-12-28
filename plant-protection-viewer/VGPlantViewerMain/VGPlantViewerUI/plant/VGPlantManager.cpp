@@ -16,6 +16,7 @@
 #include "VGMapManager.h"
 #include "VGController.h"
 #include "VGVehicleMission.h"
+#include "VGVehicleManager.h"
 #include "px4_custom_mode.h"
 #include "PlantStat.h"
 
@@ -811,19 +812,10 @@ void VGPlantManager::prcsUavMavlink(VGPlantInformation *info, const mavlink_mess
         _prcsMissionCur(*info, msg); break;
     case MAVLINK_MSG_ID_PARAM_VALUE:
         _prcsParamVal(*info, msg); break;
-    case MAVLINK_MSG_ID_SYS_STATUS:
-        info->_prcsSysStatus(msg); break;
-    case MAVLINK_MSG_ID_BATTERY_STATUS:
-        info->_prcsBattaryStatus(msg); break;
-    case MAVLINK_MSG_ID_ATTITUDE:
-        _prcsAttitude(*info, msg); break;
-    case MAVLINK_MSG_ID_MISSION_COUNT:
-        _prcsMissionCount(*info, msg, finish); break;
-    case MAVLINK_MSG_ID_MISSION_ITEM_INT:
-    case MAVLINK_MSG_ID_MISSION_ITEM:
-        _prcsMissionItem(*info, msg, finish); break;
-    case MAVLINK_MSG_ID_HOME_POSITION:
-        _prcsHome(*info, msg); break;
+    case MAVLINK_MSG_ID_RC_CHANNELS:
+        _prcsRcChannels(*info, msg); break;
+    case MAVLINK_MSG_ID_STATUSTEXT:
+        _prcsStatustext(info->planeId(), msg); break;
     //case MAVLINK_MSG_ID_VIGA_EVENT:
     //    _prcsUavEvent(info->planeId(), msg); break;
     //case MAVLINK_MSG_ID_QX_ACCOUNT:
@@ -836,22 +828,10 @@ void VGPlantManager::prcsUavMavlink(VGPlantInformation *info, const mavlink_mess
     //    _prcsQXSdkCmd(*info, msg); break;
     //case MAVLINK_MSG_ID_ASSIST_POSITION:
     //    _prcsSupport(*info, msg);  break;
-    case MAVLINK_MSG_ID_RC_CHANNELS:
-        _prcsRcChannels(*info, msg); break;
     //case MAVLINK_MSG_ID_SPRAY_VALUE:
     //    _prcsSprayVal(*info, msg); break;
-    case MAVLINK_MSG_ID_STATUSTEXT:
-        _prcsStatustext(info->planeId(), msg); break;
-    case MAVLINK_MSG_ID_FPV_STATUS:
-        info->_prcsFPV_STATUS(msg); break;
-    case MAVLINK_MSG_ID_XMT_STATUS:
-        info->_prcsXMT_STATUS(msg); break;
-    case MAVLINK_MSG_ID_PARAM_ERROR:
-        info->_prcsParamError(msg); break;
-    case MAVLINK_MSG_ID_GNSS_STATUS:
-        info->_prcsGnssStat(msg); break;
     default:
-        break;
+        info->prcsMavlink(msg, finish);
     }
 }
 
@@ -922,6 +902,8 @@ void VGPlantManager::SetCurrentPlant(VGPlantInformation *pl)
     QString strTmp = pl ? pl->planeId() : QString();
     m_plantCur = pl;
     _addMonitorPant(strTmp);
+    if (auto mgr = qvgApp->vehicleManager())
+        mgr->setActiveVehicle(m_plantCur ? m_plantCur->DirectLink() : nullptr);
     qvgApp->controller()->SetCurUav(pl);
 
     emit currentPlantChanged();
@@ -1217,9 +1199,9 @@ void VGPlantManager::onChildDestroyed(QObject *obj)
         m_plants.removeAt(idx);
 
     if (m_plantCur == obj)
-        SetCurrentPlant(NULL);
+        SetCurrentPlant(nullptr);
     if (m_plantSurvey == obj)
-        SetSurveyUav(NULL);
+        SetSurveyUav(nullptr);
 }
 
 void VGPlantManager::_readConfig()
@@ -1301,42 +1283,6 @@ void VGPlantManager::_prcsMissionCur(VGPlantInformation &p, const mavlink_messag
     p.SetCurrentExecuteItem(missionCurrent.seq);
 }
 
-void VGPlantManager::_prcsAttitude(VGPlantInformation &p, const mavlink_message_t &msg)
-{
-    mavlink_attitude_t attitude;
-    mavlink_msg_attitude_decode(&msg, &attitude);
-    double activeCompass = attitude.yaw;
-    double activeRoll;
-    double activePitch;
-
-    if (qt_is_inf(attitude.roll))
-        activeRoll = 0;
-    else
-        activeRoll = attitude.roll * (180.0 / M_PI);
-
-    if (qt_is_inf(attitude.pitch))
-        activePitch = 0;
-    else
-        activePitch = attitude.pitch * (180.0 / M_PI);
-
-    if (qt_is_inf(attitude.yaw))
-    {
-        activeCompass = 0;
-    }
-    else
-    {
-        activeCompass = attitude.yaw * (180.0 / M_PI);
-        if (activeCompass > 180)
-            activeCompass -= 360;
-    }
-    if (auto st = p.moreStat())
-    {
-        st->SetCompassAngle(activeCompass);
-        st->SetRollAngle(activeRoll);
-        st->SetPitchAngle(activePitch);
-    }
-}
-
 void VGPlantManager::_prcsParamVal(VGPlantInformation &p, const mavlink_message_t &m)
 {
     QVariant v;
@@ -1345,27 +1291,6 @@ void VGPlantManager::_prcsParamVal(VGPlantInformation &p, const mavlink_message_
     if (auto link = p.DirectLink())
         link->removeParamQue(key);
     DealParam(&p, key, v, count);
-}
-
-void VGPlantManager::_prcsMissionCount(VGPlantInformation &p, const mavlink_message_t &msg, bool b)
-{
-    mavlink_mission_count_t msCount;
-    mavlink_msg_mission_count_decode(&msg, &msCount);
-    p.SetMissionCount(msCount.count, b);
-}
-
-void VGPlantManager::_prcsMissionItem(VGPlantInformation &p, const mavlink_message_t &m, bool b)
-{
-    MissionItem item;
-    if (VGMavLinkCode::DecodeMissionItem(m, item))
-        p.SetMissionItem(item, b);
-}
-
-void VGPlantManager::_prcsHome(VGPlantInformation &p, const mavlink_message_t &msg)
-{
-    QGeoCoordinate c;
-    if (VGMavLinkCode::DecodeHomePos(msg, c))
-        p.SetHome(c, true);
 }
 
 void VGPlantManager::_prcsUavEvent(const QString &id, const mavlink_message_t &msg)

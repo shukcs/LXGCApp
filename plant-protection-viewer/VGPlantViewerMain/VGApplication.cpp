@@ -419,8 +419,7 @@ void VGApplication::_initMember()
     m_plantEvents = new VGPlantEvents(this);
     m_toolBox = new VGToolBox(this);
     if (m_controller = new VGController(this))
-        connect(plantManager(), &VGPlantManager::paramChanged,
-            m_controller, &VGController::OnParamChanged);
+        connect(plantManager(), &VGPlantManager::paramChanged, m_controller, &VGController::OnParamChanged);
     m_oisFD02 = new OisFD02(m_toolBox->linkManager());
 }
 

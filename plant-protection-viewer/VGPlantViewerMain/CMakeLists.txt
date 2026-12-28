@@ -70,6 +70,7 @@ list(APPEND VG_SOURCES
     ${_ui}/land/VGWayPointPlan.cpp
     ${_ui}/land/VGEdgeTip.cpp
     ${_ui}/plant/VGPlantInformation.cpp
+    ${_ui}/plant/VGPlantInformation_Mav.cpp
     ${_ui}/plant/PlantStat.cpp
     ${_ui}/plant/VGPlantManager.cpp
     ${_ui}/plant/VGVehicleMission.cpp

@@ -105,7 +105,7 @@ public:
     double GetRoitRadius(double sprayWidth)const;
     VGPlantInformation *GetCurrentPlant()const;
 
-    void prcsUavMavlink(VGPlantInformation *info, const mavlink_message_t &msg, bool finish);
+    void prcsUavMavlink(VGPlantInformation *info, const mavlink_message_t &msg, bool finish=true);
     void procssOisFD02(const mavlink_optic_integrfd02_t &oisFD02);
 public:
     static bool IsPlantId(const QString &id);
@@ -182,11 +182,7 @@ protected:
 
     void _prcsCmdAck(VGPlantInformation &p, const mavlink_message_t &m);
     void _prcsMissionCur(VGPlantInformation &p, const mavlink_message_t &m);
-    void _prcsAttitude(VGPlantInformation &p, const mavlink_message_t &m);
     void _prcsParamVal(VGPlantInformation &p, const mavlink_message_t &m);
-    void _prcsMissionCount(VGPlantInformation &p, const mavlink_message_t &m, bool b);
-    void _prcsMissionItem(VGPlantInformation &p, const mavlink_message_t &m, bool b);
-    void _prcsHome(VGPlantInformation &p, const mavlink_message_t &m);
     void _prcsUavEvent(const QString &id, const mavlink_message_t &m);
     void _prcsQXAccount(VGPlantInformation &p, const mavlink_message_t &m);
     void _prcsQXCmd(VGPlantInformation &p, const mavlink_message_t &m);

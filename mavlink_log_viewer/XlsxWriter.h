@@ -22,7 +22,6 @@ public:
     bool addSheet(const QString &name);
     bool appendRow(int sheetIndex, const QVariantList &cells);
     bool close(QString *error = nullptr);
-
 private:
     struct Entry
     {

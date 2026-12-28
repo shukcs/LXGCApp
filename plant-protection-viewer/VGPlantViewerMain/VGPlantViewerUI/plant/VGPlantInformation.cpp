@@ -18,7 +18,6 @@
 #include "VGMapManager.h"
 #include "VGToolBox.h"
 #include "VGVehicle.h"
-#include "MAVLinkProtocol.h"
 #include "VGBlock.h"
 #include "VGWayPointPlan.h"
 #include "VGLandManager.h"
@@ -26,10 +25,7 @@
 #include "px4_custom_mode.h"
 #include "PlantStat.h"
 
-#define MAXHEIGHT 1000
-#define DOUBLELIIM 1000000
-#define ISEQDouble(f1, f2) (int)((f1)*DOUBLELIIM)==(int)((f2)*DOUBLELIIM)
-#define TESTMOTORPALSEW 1150
+#define MAXHEIGHT 3000
 #define TMOUT_CONNECT   5000
 #define MINVTGFORMS   3.7
 
@@ -84,12 +80,11 @@ VGPlantInformation::BlockInfo::BlockInfo(int32_t lat, int32_t lon, int32_t angle
 {
     m_coor.setLatitude(lat / 1e7);
     m_coor.setLongitude(lon / 1e7);
-    m_coor = VGGlobalFunc::gpsCorrect(m_coor);
 }
 
 QGeoCoordinate VGPlantInformation::BlockInfo::GetCoordinate() const
 {
-    return m_coor;
+    return VGGlobalFunc::gpsCorrect(m_coor);
 }
 
 float VGPlantInformation::BlockInfo::GetAngle() const
@@ -366,13 +361,9 @@ void VGPlantInformation::SetDirectLink(VGVehicle *v)
     if (m_directLink == v)
         return;
 
-    if (v)
-    { 
-        ChangeFlightMode(v->flightMode());
-        if (m_moreStat)
-            m_moreStat->SetFixType(v->GetFixType());
-    }
     m_directLink = v;
+    if (m_directLink && m_moreStat)
+        m_moreStat->SetFixType(v->GetFixType());
 }
 
 bool VGPlantInformation::IsLanded() const
@@ -444,26 +435,6 @@ void VGPlantInformation::syncPlanFlight(VGVehicleMission *vm)
 MapAbstractItem::MapItemType VGPlantInformation::ItemType() const
 {
     return Type_PlantInfo;
-}
-
-void VGPlantInformation::SetHome(const QGeoCoordinate &c, bool bRcv)
-{
-    if (!c.isValid())
-        return;
-
-    if (!m_homeCoor)
-    {
-        m_homeCoor = new VGCoordinate(c, bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet, this);
-        m_homeCoor->Show(true);
-    }
-    else
-    {
-        m_homeCoor->SetId(bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet);
-        m_homeCoor->SetCoordinate(c);
-    }
-
-    if (m_homeCoor && GetSelected() && !m_homeCoor->GetSelected())
-        m_homeCoor->SetSelected(true);
 }
 
 void VGPlantInformation::PrcsCommandRes(unsigned short cmd, bool res)
@@ -681,36 +652,8 @@ void VGPlantInformation::SetSysStatus(uint8_t st)
     }
     if (m_moreStat)
         m_moreStat->SetRestrain(0 != (st & 0x40));
-}
-
-void VGPlantInformation::SetMissionCount(int c, bool finish)
-{
-    m_missionCount = c;
-    if (finish)
-    {
-        if (!m_rtl)
-        {
-            m_rtl = new VGSupportPolyline(this);
-            m_rtl->SetBorderColor(Qt::green);
-        }
-        m_rtl->Show(false);
-        m_rtl->Clear();
-        reqMissionFromNet(0);
-    }
-}
-
-void VGPlantInformation::SetMissionItem(const MissionItem &item, bool finish)
-{
-    QGeoCoordinate coor = VGGlobalFunc::gpsCorrect(item.coordinate());
-    if(m_rtl->CountPoint() == item.sequenceNumber() && m_missionCount>0)
-    {
-        m_rtl->AddPoint(coor);
-        if (finish)
-            reqMissionFromNet(m_rtl->CountPoint());
-    }
-
-    if (item.sequenceNumber() + 1 == m_missionCount)
-        m_rtl->Show(GetSelected());
+    
+    setLastConnected();
 }
 
 void VGPlantInformation::SetDownMisson(bool b)
@@ -739,20 +682,6 @@ void VGPlantInformation::SetQxwzStat(int stat)
 QString VGPlantInformation::GetQxwzStat() const
 {
     return m_qxwzStat;
-}
-
-void VGPlantInformation::SendSetHome(const QGeoCoordinate &c)
-{
-    bool bValid = c.isValid();
-    if(bValid)
-    {
-        SetHome(c);
-        if (m_homeCoor)
-            m_homeCoor->SetId(VGCoordinate::HomeSet);
-    }
-    m_statSupport &= ~(SetHomePos | UAVSetHome);
-    m_statSupport |= bValid ? SetHomePos : UAVSetHome;
-    sendSetHome(!bValid, c);
 }
 
 void VGPlantInformation::ReceiveSupports(const QGeoCoordinate &beg, const QGeoCoordinate &end, int st)
@@ -866,12 +795,12 @@ void VGPlantInformation::GetQXSdkAccount()
 {
     if (m_directLink)
     {
-        if (MAVLinkProtocol *p = qvgApp->mavLink())
-        {
+        //if (MAVLinkProtocol *p = qvgApp->mavLink())
+        //{
             //mavlink_message_t message;
             //mavlink_msg_qxsdk_acc_cmd_pack(p->getSystemId(), p->getComponentId(), &message, MAV_QX_ACC_CMD_READ);
             //m_directLink->sendMessage(message);
-        }
+        //}
     }
     else if (VGNetManager *nm = qvgApp->netManager())
     {
@@ -1593,6 +1522,26 @@ void VGPlantInformation::requestFromUav(uint32_t mavType)
     }
 }
 
+void VGPlantInformation::_setHome(const QGeoCoordinate &c, bool bRcv)
+{
+    if (!c.isValid())
+        return;
+
+    if (!m_homeCoor)
+    {
+        m_homeCoor = new VGCoordinate(c, bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet, this);
+        m_homeCoor->Show(true);
+    }
+    else
+    {
+        m_homeCoor->SetId(bRcv ? VGCoordinate::Home : VGCoordinate::HomeSet);
+        m_homeCoor->SetCoordinate(c);
+    }
+
+    if (m_homeCoor && GetSelected() && !m_homeCoor->GetSelected())
+        m_homeCoor->SetSelected(true);
+}
+
 void VGPlantInformation::_setCoordinate(const QGeoCoordinate &coor)
 {
     bool bValidLast = m_lastPosition.isValid();
@@ -1731,102 +1680,6 @@ void VGPlantInformation::_removeParamOp(const QString &key)
             m_strLsReqParams.erase(itr);
             return;
         }
-    }
-}
-
-void VGPlantInformation::_prcsSysStatus(const mavlink_message_t &msg)
-{
-    mavlink_sys_status_t sysStatus;
-    mavlink_msg_sys_status_decode(&msg, &sysStatus);
-
-    if (m_moreStat)
-    {
-        m_moreStat->SetPowerPercent(sysStatus.battery_remaining);
-        m_moreStat->SetVoltage(sysStatus.voltage_battery);
-    }
-    if (sysStatus.errors_count1 <= 16)
-        SetVoltErr(sysStatus.errors_count1);
-
-}
-
-void VGPlantInformation::_prcsBattaryStatus(const mavlink_message_t &msg)
-{
-    mavlink_battery_status_t bat_status;
-    mavlink_msg_battery_status_decode(&msg, &bat_status);
-    if (m_moreStat)
-        m_moreStat->SetPowerPercent(bat_status.battery_remaining);
-}
-
-void VGPlantInformation::_prcsParamError(const mavlink_message_t &msg)
-{
-    mavlink_param_error_t errs;
-    mavlink_msg_param_error_decode(&msg, &errs);
-    auto id = QString::fromUtf8(QByteArray(errs.param_id, MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN));
-    if (m_directLink)
-        m_directLink->removeParamQue(id);
-    _removeParamOp(id);
-}
-
-void VGPlantInformation::_prcsXMT_STATUS(const mavlink_message_t &msg)
-{
-    mavlink_xmt_status_t st;
-    mavlink_msg_xmt_status_decode(&msg, &st);
-    auto lat = st.lat *  90.0 / 0x7fffffff;
-    auto lon = st.lon *  180.0 / 0x7fffffff;
-    auto spN = st.speed_N * 100.0 / (0xffff);
-    auto spE = st.speed_E * 100.0 / (0xffff);
-    auto ms = QDateTime::currentMSecsSinceEpoch();
-    if (ms - m_tmPrcsXmt > 80)
-    {
-        m_tmPrcsXmt = ms;
-        _setCoordinate(QGeoCoordinate(lat, lon));
-        SetAltitude(st.altitude*.1 - 500.0);
-        if (m_moreStat)
-        {
-            m_moreStat->SetSpeedHor(sqrt(spN*spN + spE*spE));
-            m_moreStat->SetSpeedVert(st.speed_G * 100.0 / (0x7fff));
-            m_moreStat->SetCompassAngle(st.yaw *  180.0 / 0x7fff);
-            m_moreStat->SetPitchAngle(st.pitch *  90.0 / 0x7fff);
-            m_moreStat->SetRollAngle(st.roll *  180.0 / 0x7fff);
-            m_moreStat->SetXmtStatus(st.sys_stat);
-        }
-    }
-}
-
-void VGPlantInformation::_prcsFPV_STATUS(const mavlink_message_t &msg)
-{
-    mavlink_fpv_status_t st;
-    mavlink_msg_fpv_status_decode(&msg, &st);
-    auto lat = st.lat *  90.0 / 0x7fffffff;
-    auto lon = st.lon *  180.0 / 0x7fffffff;
-    auto spN = st.speed_N * 100.0 / (0x7fff);
-    auto spE = st.speed_E * 100.0 / (0x7fff);
-    auto ms = QDateTime::currentMSecsSinceEpoch();
-    if (ms - m_tmPrcsXmt > 80)
-    {
-        m_tmPrcsXmt = ms;
-        _setCoordinate(QGeoCoordinate(lat, lon));
-        SetAltitude(st.altitude*.1 - 500.0);
-        if (m_moreStat)
-        {
-           m_moreStat->SetSpeedHor(sqrt(spN*spN + spE*spE));
-           m_moreStat->SetSpeedVert(st.speed_G * 100.0 / (0x7fff));
-           m_moreStat->SetCompassAngle(st.yaw *  180.0 / 0x7fff);
-           m_moreStat->SetPitchAngle(st.pitch *  180.0 / 0x7fff);
-           m_moreStat->SetRollAngle(st.roll *  180.0 / 0x7fff);
-           m_moreStat->SetXmtStatus(st.sys_stat);
-        }
-    }
-}
-
-void VGPlantInformation::_prcsGnssStat(const mavlink_message_t &msg)
-{
-    if (m_moreStat)
-    {
-        mavlink_gnss_status_t gst;
-        mavlink_msg_gnss_status_decode(&msg, &gst);
-        m_moreStat->SetGnsStat(gst.lon, gst.lat, gst.altitude, gst.speed_N, gst.speed_E, gst.speed_G, gst.pdop, gst.gnss_status);
-        m_moreStat->SetSatlateNumb(gst.sats);
     }
 }
 

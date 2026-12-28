@@ -18,10 +18,11 @@ public:
     VGVehicle* getVehicleById(int vehicleId, int fw);
     VGVehicle* activeVehicle()const;
     VGVehicle* surveyVehicle()const;
+
+    void setActiveVehicle(VGVehicle* vehicle);
 protected:
     void timerEvent(QTimerEvent *e)override;
 private:
-    void setActiveVehicle(VGVehicle* vehicle);
     void processSurveysMavLink(const mavlink_message_t &msg);
 
     VGVehicle* getVehicleByLink(LinkInterface *link);
@@ -53,11 +54,9 @@ private slots:
     void onConnectionLostChanged(bool b);
     void onNewMissionItemsAvailable(bool b, enum MAV_MISSION_TYPE tp);
     void onSysAvalibleChange(bool b);
-    void onModeChanged(const QString &mode);
     void onMavCommandResult(int cmd, bool res);
     void onMissionPrcs(double par, bool b);
     void onSyschFinish(bool error);
-    void onSysStatus(uint8_t st);
     void onRecvSuspend(const QGeoCoordinate &c, int type);
     void onVehicleDestroyed(QObject *v);
 private:

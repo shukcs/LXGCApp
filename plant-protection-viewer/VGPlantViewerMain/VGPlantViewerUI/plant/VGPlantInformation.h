@@ -169,11 +169,7 @@ public:
     bool IsSpsPermission();
     void SendSupport(bool bEnter, VGCoordinate *spt);
     void SetSysStatus(uint8_t st);
-    void SetMissionCount(int c, bool finish);
-    void SetMissionItem(const MissionItem &item, bool finish);
     void SetDownMisson(bool b);
-    void SendSetHome(const QGeoCoordinate &c=QGeoCoordinate());
-    void SetHome(const QGeoCoordinate &c, bool bRcv = false);
     void ReceiveSupports(const QGeoCoordinate &beg, const QGeoCoordinate &end, int st);
     void SetQxAccount(const QString &acc, const QString &pswd, bool bSend=true);
     void GetQxAccount();
@@ -204,8 +200,7 @@ protected:
     bool IsSetArm()const;
     void SetArm(bool b);
     bool IsMissionValible()const;
-    QString GetPosTip()const;
-    void   showContent(bool b);
+    void showContent(bool b);
     void _arm(bool bArm);
     void _sysFlightMode();
     VGVehicleMission *GetVehicleMission()const;
@@ -264,8 +259,8 @@ private:
     void sendSetHome(bool uav, const QGeoCoordinate &c=QGeoCoordinate());
     void prcsSupportAndHome();
     void requestFromUav(uint32_t mavType);
+    void _setHome(const QGeoCoordinate &c, bool bRcv = false);
     void _setCoordinate(const QGeoCoordinate &coor);
-
     void _prcsArmOrDisarm(bool);
     void _prcsFligtMode(bool);
     void _prcsSetAssist(int, bool);
@@ -276,12 +271,19 @@ private:
     void _showBlocks(bool b);
     void _doParam(const QString &str, const QVariant &var = QVariant());
     void _removeParamOp(const QString &key);
+
+    void prcsMavlink(const mavlink_message_t &msg, bool bFinish);
+    void _prcsHeatbeat(const mavlink_message_t &msg);
     void _prcsSysStatus(const mavlink_message_t &msg);
     void _prcsBattaryStatus(const mavlink_message_t &msg);
     void _prcsParamError(const mavlink_message_t &msg);
+    void _prcsAttitude(const mavlink_message_t &msg);
     void _prcsXMT_STATUS(const mavlink_message_t &msg);
     void _prcsFPV_STATUS(const mavlink_message_t &msg);
     void _prcsGnssStat(const mavlink_message_t &msg);
+    void _prcsHome(const mavlink_message_t &msg);
+    bool _prcsMissionCount(const mavlink_message_t &msg);
+    bool _prcsMissionItem(const mavlink_message_t &msg, bool bFinish);
 
     void writeAllParam(class QTextStream *st);
 private:
@@ -334,9 +336,10 @@ private:
     VGCoordinate            *m_cntnCoor;    //中断点
     VGCoordinate            *m_aPointCoor;  //AB点的A
     VGCoordinate            *m_bPointCoor;  //AB点的B
-    unsigned                m_baseMode;
+    uint32_t                m_baseMode;
+    uint32_t                m_custMode;
     uint32_t                m_statSupport;
-    VGSupportPolyline       *m_rtl;
+    VGSupportPolyline       *m_rtl;///返航路劲提示
     QList<QPair<QString, QVariant>> m_strLsReqParams;
     QList<VGBlock *>        m_blocks;
     int                     m_idTimer;

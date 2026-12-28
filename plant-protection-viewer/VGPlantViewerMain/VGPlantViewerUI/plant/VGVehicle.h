@@ -87,7 +87,6 @@ public:
         , float param4 = 0.0f, int param5 = 0, int param6 = 0, float param7 = 0);
     void prcsVehicleParameter(const QString &strParam, const QVariant &param=QVariant());
     void getParameter(int idx);
-	QString flightMode()const;
     void getParametesList();
     void requestDataStream(MAV_DATA_STREAM tp, uint16_t rate);
     void sendMavCommandAck(MAV_CMD command, uint16_t rslt);
@@ -125,7 +124,6 @@ private:
 
     quint64 getUnixReferenceTime(quint64 time);    
 
-    void _handleHeartbeat(const mavlink_message_t& message);
     void _handleAttitudeQuaternion(const mavlink_message_t& message);
     void _handleAutopilotVersion(const mavlink_message_t& message);
     void _handleGlobalPositon(const mavlink_message_t& message);
@@ -157,7 +155,6 @@ signals:
     void    updateLogList(VGVehicle* vehicle, uint32_t time_utc, uint32_t size, uint16_t id, uint16_t num_logs);
     void    receivedLogData(VGVehicle* vehicle, uint32_t ofs, uint16_t id, uint8_t count, const uint8_t* data);
 
-	void	flightModeChanged(const QString &);
     void    sysAvalibleChanged(bool b);
     void    posTypeChanged(VGVehicle *v, int fix);
     void    sychMissionFinish(bool suc);

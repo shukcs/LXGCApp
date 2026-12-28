@@ -40,9 +40,6 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     link->SetActive(true);
     if (auto v = getVehicleByLink(link))
     {
-        if (bVehivle)
-            setActiveVehicle(v);
-
         if (auto p = qvgApp->plantManager()->GetPlantViaDrect(v))
             p->SetStatus(VGPlantInformation::Connected);
         return;
@@ -62,7 +59,6 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
     connect(vehicle, &VGVehicle::updateLogList, this, &VGVehicleManager::sltUpdateLogList);
     connect(vehicle, &VGVehicle::receivedLogData, this, &VGVehicleManager::sltReceiveLogData);
     connect(vehicle, &VGVehicle::sysAvalibleChanged, this, &VGVehicleManager::onSysAvalibleChange);
-    connect(vehicle, &VGVehicle::flightModeChanged, this, &VGVehicleManager::onModeChanged);
     connect(vehicle, &VGVehicle::mavCommandResult, this, &VGVehicleManager::onMavCommandResult);
     connect(vehicle, &VGVehicle::vehickeIdChanged, this, [=](VGVehicle* v, const QString &id) {
         if (VGPlantManager *mgr = qvgApp->plantManager())
@@ -75,10 +71,7 @@ void VGVehicleManager::onHeartbeat(LinkInterface *link, int vehicleId, int, int 
         connect(mm, &MissionManager::newMissionItemsAvailable, this, &VGVehicleManager::onNewMissionItemsAvailable);
         connect(mm, &MissionManager::progressPct, this, &VGVehicleManager::onMissionPrcs);
         connect(mm, &MissionManager::sendComplete, this, &VGVehicleManager::onSyschFinish);
-        connect(vehicle, &VGVehicle::sysStatus, this, &VGVehicleManager::onSysStatus);
         connect(vehicle, &VGVehicle::recvSuspend, this, &VGVehicleManager::onRecvSuspend);
-
-        setActiveVehicle(vehicle);
     }
     else if (VGSurveyMonitor *mnt = qvgApp->surveyMonitor())
     {
@@ -116,14 +109,6 @@ VGVehicle *VGVehicleManager::surveyVehicle() const
     return nullptr;
 }
 
-void VGVehicleManager::timerEvent(QTimerEvent *e)
-{
-    if (e->timerId() == m_idTimer)
-        sendVGHeartbeat();
-    else
-        QObject::timerEvent(e);
-}
-
 void VGVehicleManager::setActiveVehicle(VGVehicle* vehicle)
 {
     if (vehicle != _activeVehicle)
@@ -135,6 +120,14 @@ void VGVehicleManager::setActiveVehicle(VGVehicle* vehicle)
     }
     if (vehicle)
         vehicle->setAutoDisconnect(true);
+}
+
+void VGVehicleManager::timerEvent(QTimerEvent *e)
+{
+    if (e->timerId() == m_idTimer)
+        sendVGHeartbeat();
+    else
+        QObject::timerEvent(e);
 }
 
 void VGVehicleManager::processSurveysMavLink(const mavlink_message_t &msg)
@@ -153,6 +146,13 @@ void VGVehicleManager::processSurveysMavLink(const mavlink_message_t &msg)
         mavlink_sys_status_t sysStatus;
         mavlink_msg_sys_status_decode(&msg, &sysStatus);
         qvgApp->surveyMonitor()->SetPowerPercent(sysStatus.battery_remaining);
+    }
+        break;
+    case MAVLINK_MSG_ID_BATTERY_STATUS:
+    {
+        mavlink_battery_status_t bat_status;
+        mavlink_msg_battery_status_decode(&msg, &bat_status);
+        qvgApp->surveyMonitor()->SetPowerPercent(bat_status.battery_remaining);
     }
         break;
     default:
@@ -240,16 +240,6 @@ void VGVehicleManager::onSysAvalibleChange(bool)
 {
 }
 
-void VGVehicleManager::onModeChanged(const QString &mode)
-{
-    auto v = qobject_cast<VGVehicle*>(sender());
-    if (!v)
-        return;
-
-    if (VGPlantInformation *plant = qvgApp->plantManager()->GetPlantViaDrect(v))
-        plant->ChangeFlightMode(mode);
-}
-
 void VGVehicleManager::onMavCommandResult(int cmd, bool res)
 {
     if (auto v = qobject_cast<VGVehicle*>(sender()))
@@ -281,21 +271,6 @@ void VGVehicleManager::onSyschFinish(bool error)
         plant->SychFinish(!error);
 }
 
-void VGVehicleManager::onSysStatus(uint8_t st)
-{
-    auto v = qobject_cast<VGVehicle*>(sender());
-    if (!v)
-        return;
-
-    VGPlantInformation *plant = qvgApp->plantManager()->GetPlantViaDrect(v);
-    if (plant)
-    {
-        plant->SetSysStatus(st);
-        if (plant->getConnectedTime() > 1000)
-            plant->setLastConnected();
-    }
-}
-
 void VGVehicleManager::onRecvSuspend(const QGeoCoordinate &c, int type)
 {
     auto v = qobject_cast<VGVehicle*>(sender());
@@ -310,16 +285,19 @@ void VGVehicleManager::OnRecvMavlink(LinkInterface *link, const mavlink_message_
 {
     if (auto v = getVehicleByLink(link))
     {
-        v->_mavlinkMessageReceived(msg);
         if (v->vehicleType() == MAVTYPESURVEY)
         {
             processSurveysMavLink(msg);
         }
         else if (VGPlantInformation *plant = qvgApp->plantManager()->GetPlantViaDrect(v))
         {
-            qvgApp->plantManager()->prcsUavMavlink(plant, msg, true);
+            qvgApp->plantManager()->prcsUavMavlink(plant, msg);
             if (qvgApp->plantManager()->GetCurrentPlant() == plant)
                 qvgApp->getSensorsMgr()->PrcsMavlink(msg);
+        }
+        else
+        {
+            v->_mavlinkMessageReceived(msg);
         }
     }
 }

@@ -98,8 +98,6 @@ void VGVehicle::_mavlinkMessageReceived(const mavlink_message_t &message)
 
     switch (message.msgid)
     {
-    case MAVLINK_MSG_ID_HEARTBEAT: //心跳
-        _handleHeartbeat(message); return;
     case MAVLINK_MSG_ID_GPS_RAW_INT:
         _handleGpsSatellite(message); break;
     case MAVLINK_MSG_ID_GPS_STATUS: //GPS状态
@@ -116,8 +114,6 @@ void VGVehicle::_mavlinkMessageReceived(const mavlink_message_t &message)
         _handleVfrHud(message); return;
     case MAVLINK_MSG_ID_ATTITUDE_TARGET:
         return;
-    case MAVLINK_MSG_ID_BATTERY_STATUS://电池
-        _handleBattery(message); return;
     case MAVLINK_MSG_ID_ALTITUDE://高度
         emit _handleAltitude(message); return;
 	case MAVLINK_MSG_ID_AUTOPILOT_VERSION:
@@ -256,28 +252,6 @@ quint64 VGVehicle::getUnixReferenceTime(quint64 time)
         // a Unix epoch timestamp. Do nothing.
         return time/1000;
     }
-}
-
-void VGVehicle::_handleHeartbeat(const mavlink_message_t &message)
-{
-    if (MAVTYPESURVEY == m_vehicleType)
-        return;
-
-    mavlink_heartbeat_t heartbeat;
-	mavlink_msg_heartbeat_decode(&message, &heartbeat);
-	if (heartbeat.base_mode != m_baseMode || heartbeat.custom_mode != m_customMode)
-    {
-		m_baseMode = heartbeat.base_mode;
-		if (m_customMode != heartbeat.custom_mode)
-        {
-            m_customMode = heartbeat.custom_mode;
-		    emit flightModeChanged(flightMode());
-        }
-    }
-    m_bArm = MAV_STATE_ACTIVE == (MAV_STATE_ACTIVE & heartbeat.system_status);
-    emit sysStatus(heartbeat.system_status);
-//    if (heartbeat.system_status & 0x20)
-//        loadFromVehicle(MAV_MISSION_TYPE_AOBPATH);
 }
 
 void VGVehicle::setAutoDisconnect(bool autoDisconnect)
@@ -693,11 +667,6 @@ void VGVehicle::getParameter(int idx)
     }
 }
 
-QString VGVehicle::flightMode() const
-{
-	return VGMavLinkCode::GetFlightModeName(m_customMode);
-}
-
 void VGVehicle::getParametesList()
 {
     if (LinkInterface *link = priorityLink())
@@ -866,17 +835,6 @@ void VGVehicle::_handleVfrHud(const mavlink_message_t& message)
     m_altitude = hud.alt;
     emit speedChanged(this, hud.groundspeed, hud.climb);
     emit altitudeChanged(this, m_altitude, m_altitudeRelative);
-}
-
-void VGVehicle::_handleBattery(const mavlink_message_t& message)
-{
-    if (auto mnt = vehicleType() == MAVTYPESURVEY ? qvgApp->surveyMonitor() : nullptr)
-    {
-        mavlink_battery_status_t bat_status;
-        mavlink_msg_battery_status_decode(&message, &bat_status);
-        mnt->SetPowerPercent(bat_status.battery_remaining);
-        return;
-    }
 }
 
 void VGVehicle::_handleLogEntry(const mavlink_message_t& message)
