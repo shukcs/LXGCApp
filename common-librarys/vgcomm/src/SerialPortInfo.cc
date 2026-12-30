@@ -78,25 +78,11 @@ bool SerialPortInfo::isBootloader(void) const
     return boardTypePixhawk() && description().contains("BL");
 }
 
-#ifndef __android__
-// Added by qianyong of VIGA
+
 bool SerialPortInfo::boardTypeGPS(void) const
 {
-    BoardType_t boardType = this->boardType();
-
-	return boardType == BoardTypeUBloxGPS;
+	return boardType() == BoardTypeUBloxGPS;
 }
-
-// Added by qianyong of VIGA
-// 0-others,1-ublox,...
-int SerialPortInfo::gpsType(void) const
-{
-	if (boardType() == BoardTypeUBloxGPS)
-		return 1;
-	else 
-		return 0;
-}
-#endif
 
 void SerialPortInfo::_loadJsonData()
 {

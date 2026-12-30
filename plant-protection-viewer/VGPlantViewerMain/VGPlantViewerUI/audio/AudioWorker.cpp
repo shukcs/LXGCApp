@@ -1,14 +1,28 @@
 ﻿#include "AudioWorker.h"
+#include <QTextToSpeech>
 #include <QTimer>
+#include <QThread>
+#include <QVoice>
+#include <QVector>
+#include <QCoreApplication>
 
 static QString sStrNum ;
 
 AudioWorker::AudioWorker(QObject *parent) : QObject(parent)
 ,m_tts(new QTextToSpeech)
 {
+    auto strLs = m_tts->availableEngines();
+    strLs.clear();
+    for (auto &itr : m_tts->availableVoices())strLs << itr.name();
+    auto speed = m_tts->rate();
     sStrNum = tr("0123456789");//"0一二三四五六七八九"
     if(m_tts)
-        connect(m_tts, &QTextToSpeech::stateChanged, this, &AudioWorker::onStateChanged);
+    {
+        connect(m_tts, &QTextToSpeech::stateChanged, this, [=](QTextToSpeech::State state) {onStateChanged(state); });
+        connect(m_tts, &QTextToSpeech::voiceChanged, this, &AudioWorker::voiceChanged);
+        connect(m_tts, static_cast<void(QTextToSpeech::*)(double)>(&QTextToSpeech::volumeChanged), this, &AudioWorker::volumeChanged);
+        connect(m_tts, &QTextToSpeech::pitchChanged, this, &AudioWorker::pitchChanged);
+    }
 
     connect(this, &AudioWorker::begingSay, this, &AudioWorker::onPrcsSayQue);
 }
@@ -16,6 +30,7 @@ AudioWorker::AudioWorker(QObject *parent) : QObject(parent)
 AudioWorker::~AudioWorker()
 {
     m_tts->stop();
+    QThread::msleep(50);
     delete m_tts;
 }
 
@@ -29,7 +44,69 @@ int AudioWorker::countVoiceQue()
     return m_queAudioLoop.size();
 }
 
-void AudioWorker::onStateChanged(QTextToSpeech::State state)
+static QString voidName(const QVoice &v)
+{
+    return v.name() + QCoreApplication::translate("AudioWorker", ":")
+        + QVoice::ageName(v.age()) + QCoreApplication::translate("AudioWorker", ":")
+        + QVoice::genderName(v.gender());
+}
+
+QStringList AudioWorker::GetVoices() const
+{
+    static QStringList strLs;
+    if (strLs.isEmpty())
+    {
+        for (auto &itr : m_tts->availableVoices())
+        {
+            strLs << voidName(itr);
+        }
+    }
+    return strLs;
+}
+
+QString AudioWorker::GetVoice() const
+{
+    return m_tts ? voidName(m_tts->voice()) : QString();
+}
+
+void AudioWorker::SetVoice(const QString &str)
+{
+    if (!m_tts)
+        return;
+
+    for (auto &itr : m_tts->availableVoices())
+    {
+        if (voidName(itr) == str)
+        {
+            m_tts->setVoice(itr);
+            break;
+        }
+    }
+}
+
+double AudioWorker::GetVolume() const
+{
+    return m_tts ? m_tts->volume() : 0;
+}
+
+void AudioWorker::SetVolume(double v)
+{
+    if (m_tts)
+        m_tts->setVolume(v);
+}
+
+double AudioWorker::GetPitch() const
+{
+    return m_tts ? m_tts->pitch() : 0;
+}
+
+void AudioWorker::SetPitch(double v)
+{
+    if (m_tts)
+        m_tts->setPitch(v);
+}
+
+void AudioWorker::onStateChanged(int state)
 {
 	switch (state)
 	{
@@ -86,21 +163,29 @@ void AudioWorker::_speak()
 {
     if (m_tts && m_tts->state() == QTextToSpeech::Ready)
     {
+        QString strSpeak;
         if (m_queAudioMed.count() > 0)
         {
-            m_tts->say(_genSpeakString(m_queAudioMed.takeFirst()));
-            return;
+            strSpeak = _genSpeakString(m_queAudioMed.takeFirst());
         }
-
-        if(m_queAudioLoop.count()>0)
+        else if(m_queAudioLoop.count()>0)
         {
             AudioItem item = m_queAudioLoop.takeFirst();
-            QString strSpeak = _genSpeakString(item.first);
+            strSpeak = _genSpeakString(item.first);
             for (const QString &itr : item.second)
             {
                 strSpeak = strSpeak.arg(_genSpeakString(itr, true));
             }
             m_tts->say(strSpeak);
+        }
+        if (!strSpeak.isEmpty())
+        {
+            QTimer::singleShot(200, this, [=] {
+                m_tts->blockSignals(true);
+                m_tts->stop();
+                m_tts->blockSignals(false);
+                m_tts->say(strSpeak);
+            });
         }
     }
 }

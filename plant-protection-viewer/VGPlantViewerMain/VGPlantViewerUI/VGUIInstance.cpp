@@ -17,6 +17,7 @@
 #include "VGNetManager.h"
 #include "VGPlantManager.h"
 #include "VGSurveyMonitor.h"
+#include "audio/AudioWorker.h"
 #include "VGBDLocation.h"
 #include "VGLandPolygon.h"
 #include "VGVehicleMission.h"
@@ -79,6 +80,7 @@ VGUIInstance::VGUIInstance(QObject* parent) : QObject(parent)
     qmlRegisterUncreatableType<VGMapManager>("VGGroundControl", 1, 0, "VGMapManager", "Reference only");
     qmlRegisterUncreatableType<VGVehicleMission>("VGGroundControl", 1, 0, "VGVehicleMission", "Reference only");
     qmlRegisterUncreatableType<VGMissionItem>("VGGroundControl", 1, 0, "VGMissionItem", "Reference only");
+    qmlRegisterUncreatableType<AudioWorker>("VGGroundControl", 1, 0, "AudioWorker", "Reference only");
     qmlRegisterUncreatableType<VGQXManager>("VGGroundControl", 1, 0, "VGQXManager", "Reference only");
     qmlRegisterUncreatableType<ParametersMgr>("VGGroundControl", 1, 0, "ParametersMgr", "Reference only");
     qmlRegisterUncreatableType<VGPlantEvent>("VGGroundControl", 1, 0, "VGPlantEvent", "Reference only");
@@ -140,6 +142,7 @@ void VGUIInstance::createQml()
     m_qmlEngine->rootContext()->setContextProperty("bdLocation", qvgApp->GetBDLocation());
     m_qmlEngine->rootContext()->setContextProperty("friendsManager", m_friendsManager);
     m_qmlEngine->rootContext()->setContextProperty("qxManager", qvgApp->qxManager());
+    m_qmlEngine->rootContext()->setContextProperty("ttsAudio", qvgApp->audioOutput());
     m_qmlEngine->rootContext()->setContextProperty("parameters", qvgApp->parameters());
     m_qmlEngine->rootContext()->setContextProperty("plantEvents", qvgApp->plantEvents());
     m_qmlEngine->rootContext()->setContextProperty("controller", qvgApp->controller());

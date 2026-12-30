@@ -86,7 +86,7 @@ static const mavlink_field_info_t *findFieldInfo(const mavlink_message_info_t *i
 }
 
 // 取标量字段的原始数值(数组/字符串返回 false)
-static bool fieldRawNumber(const mavlink_field_info_t &finfo, const mavlink_message_t &msg, double *out)
+static bool fieldRawNumber(const mavlink_field_info_t &finfo, const mavlink_message_t &msg, QVariant *out)
 {
     if (finfo.array_length != 0)
         return false;
@@ -102,10 +102,11 @@ static bool fieldRawNumber(const mavlink_field_info_t &finfo, const mavlink_mess
     case MAVLINK_TYPE_UINT64_T: *out = double(qFromLittleEndian<quint64>(p)); return true;
     case MAVLINK_TYPE_INT64_T:  *out = double(qFromLittleEndian<qint64>(p));  return true;
     case MAVLINK_TYPE_FLOAT:    *out = double(qFromLittleEndian<float>(p));   return true;
-    case MAVLINK_TYPE_DOUBLE:   *out = qFromLittleEndian<double>(p);          return true;
-    default:                    return false;
+    case MAVLINK_TYPE_DOUBLE:   *out = qFromLittleEndian<double>(p);          return true;                
     }
+    return false;
 }
+
 // 计算完整 MAVLink 帧字节数(从 STX 算起, 不含时间戳)
 static uint16_t calcFrameLen(const uint8_t *frame, int available)
 {
@@ -592,21 +593,21 @@ void MainWindow::onExportXlsx()
         const QString fileName = QDir(dir).filePath(safeFileName(xmsg.name) + ".xlsx");
         XlsxWriter writer;
         QString error;
-        if (!writer.open(fileName, &error)) {
+        if (!writer.open(fileName, QStringList() << tr("字段定义") << tr("数据"), &error)) {
             failures << QString("%1: %2").arg(xmsg.name, error);
             continue;
         }
 
         // ---- 表1: 字段定义 ----
-        writer.addSheet(tr("字段定义"));
-        writer.appendRow(0, QVariantList()
+        writer.startSheet();
+        writer.appendRow(QVariantList()
                             << tr("消息") << QString("%1 (%2)").arg(xmsg.name).arg(xmsg.id));
-        writer.appendRow(0, QVariantList()
+        writer.appendRow(QVariantList()
                             << tr("字段名") << tr("类型") << tr("单位") << tr("字节区间")
                             << tr("LSB 表达式") << tr("LSB") << tr("offset") << tr("说明"));
         for (int fi = 0; fi < xmsg.fields.size(); ++fi) {
             const XmtField &f = xmsg.fields.at(fi);
-            writer.appendRow(0, QVariantList()
+            writer.appendRow(QVariantList()
                                 << f.name
                                 << f.type
                                 << f.units
@@ -618,14 +619,14 @@ void MainWindow::onExportXlsx()
         }
 
         // ---- 表2: 数据(物理值 = raw * LSB + offset) ----
-        writer.addSheet(tr("数据"));
+        writer.nextSheet();
         QVariantList header;
         header << tr("时间(UTC)");
         for (int fi = 0; fi < xmsg.fields.size(); ++fi) {
             const XmtField &f = xmsg.fields.at(fi);
             header << QString("%1 (%2)").arg(f.name, f.units.isEmpty() ? QString("-") : f.units);
         }
-        writer.appendRow(1, header);
+        writer.appendRow(header);
 
         const int rows = recs.size();
 
@@ -639,17 +640,16 @@ void MainWindow::onExportXlsx()
                 const XmtField &f = xmsg.fields.at(fi);
                 const mavlink_field_info_t *finfo = findFieldInfo(info, f.name);
 
-                double raw = 0.0;
-                if (finfo && fieldRawNumber(*finfo, rec->msg, &raw)) {
-                    row << raw * f.scale() + (f.hasOffset ? f.offset : 0.0);
-                } else if (finfo) {
-                    const QString text = fieldValueAsString(*finfo, rec->msg, nullptr);
-                    row << text;
-                } else {
+                QVariant raw;
+                bool bSuc = fieldRawNumber(*finfo, rec->msg, &raw);
+                if ((f.hasOffset || f.hasLsb) && finfo && bSuc)
+                    row << raw.toDouble() * f.scale() + (f.hasOffset ? f.offset : 0.0);
+                else if (finfo && bSuc)
+                    row << raw;
+                else
                     row << QString() << QString();
-                }
             }
-            writer.appendRow(1, row);
+            writer.appendRow(row);
         }
 
         if (!writer.close(&error)) {

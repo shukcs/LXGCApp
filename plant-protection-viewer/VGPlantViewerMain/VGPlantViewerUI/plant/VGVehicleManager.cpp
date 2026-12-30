@@ -222,7 +222,7 @@ void VGVehicleManager::onConnectionLostChanged(bool b)
     }
 }
 
-void VGVehicleManager::onNewMissionItemsAvailable(bool, MAV_MISSION_TYPE tp)
+void VGVehicleManager::onNewMissionItemsAvailable(bool, int tp)
 {
     MissionManager *mm = qobject_cast<MissionManager*>(sender());
     if (!mm || !mm->vehicle())

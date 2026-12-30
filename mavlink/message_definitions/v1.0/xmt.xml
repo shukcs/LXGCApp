@@ -45,7 +45,7 @@
       <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field>
       <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB: 180/(2^31-1)</field>
       <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB: 90 /(2^31-1)</field>
-      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB: 0.1, offset:  -500</field>
+      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB: 0.1, offset: -500</field>
       <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
       <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
     </message>
@@ -54,7 +54,7 @@
       <field type="uint32_t" name="time_boot_ms" units="ms">Timestamp (time since system boot).</field> 
       <field type="int32_t" name="lat" units="degree" >latitude of target, [-180,180], LSB: 180/(2^31-1)</field>
       <field type="int32_t" name="lon" units="degree" >longitude of target, [-90,90], LSB: 90 /(2^31-1)</field>
-      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB: 0.1, offset:  -500</field>
+      <field type="uint16_t" name="atitude" units="m" >atitude of target, [-500,3000], LSB: 0.1, offset: -500</field>
       <field type="uint8_t" name="sin_Y_mode" units="m/s" >Y-信模式</field>
       <field type="uint8_t" name="trigger_c" units="m/s">trigger condition</field>
       <field type="uint8_t" name="result" units="m/s">trigger condition</field>
@@ -64,7 +64,7 @@
       <field type="uint32_t" name="time_boot_ms" units="ms">系统时标(字节 1~4)</field>
       <field type="int32_t" name="lon" units="degree">经度(字节 5~8), [-180,180], LSB: 180/(2^31-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
       <field type="int32_t" name="lat" units="degree">纬度(字节 9~12), [-90,90], LSB: 90/(2^31-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
-      <field type="uint16_t" name="altitude" units="m">高度(字节 13~14), [-500,5000], LSB: 0.1, 零偏: -500; 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
+      <field type="uint16_t" name="altitude" units="m">高度(字节 13~14), [-500,5000], LSB: 0.1, offset: -500; 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
       <field type="int16_t" name="speed_N" units="m/s">北向速度(字节 15~16), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
       <field type="int16_t" name="speed_E" units="m/s">东向速度(字节 17~18), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
       <field type="int16_t" name="speed_G" units="m/s">地向速度(字节 19~20), [-100,100], LSB: 100/(2^15-1); 来自 Nav 原始解(不可用时回退 AHRS), 原始 GPS 见 GNSS_STATUS(13005)</field>
@@ -131,7 +131,7 @@
       <field type="uint32_t" name="time_boot_ms" units="ms">系统时标</field>
       <field type="int32_t" name="lon" units="deg">经度, LSB: 180.0/(2^31-1)</field>
       <field type="int32_t" name="lat" units="deg">纬度, LSB: 90.0/(2^31-1)</field>
-      <field type="uint16_t" name="altitude" units="m">高度, LSB: 0.1, 零偏 -500</field>
+      <field type="uint16_t" name="altitude" units="m">高度, LSB: 0.1, offset: -500</field>
       <field type="int16_t" name="speed_N" units="m/s">北向速度, LSB: 100.0/(2^15-1)</field>
       <field type="int16_t" name="speed_E" units="m/s">东向速度, LSB: 100.0/(2^15-1)</field>
       <field type="int16_t" name="speed_G" units="m/s">地向速度, LSB: 100.0/(2^15-1)</field>

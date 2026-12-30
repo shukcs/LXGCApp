@@ -12,8 +12,8 @@
 
 VGToolBox::VGToolBox(QObject *parent) : QObject(parent) , m_linkManager(new LinkManager(this))
 , m_mavlinkProtocol(new MAVLinkProtocol(this)), m_vgVehicleManager(new VGVehicleManager(this))
-, m_vgAudioWorker(new AudioWorker), m_vgLogManager(new VGVehicleLogManager(NULL))
-, m_logThread(new QThread(m_vgLogManager))
+, m_vgAudioWorker(new AudioWorker), m_vgLogManager(new VGVehicleLogManager(nullptr))
+, m_thread(new QThread(m_vgLogManager))
 {
     qRegisterMetaType<uint32_t>("uint32_t");
     qRegisterMetaType<uint16_t>("uint16_t");
@@ -41,14 +41,14 @@ VGToolBox::VGToolBox(QObject *parent) : QObject(parent) , m_linkManager(new Link
 		connect(this, &VGToolBox::sigSetActiveVehicle, m_vgLogManager, &VGVehicleLogManager::setVehicle);
 		connect(this, &VGToolBox::sigSetLogDownloadedDir, m_vgLogManager, &VGVehicleLogManager::setLogDownloadDir);
 
-		m_vgLogManager->moveToThread(m_logThread);
+		m_vgLogManager->moveToThread(m_thread);
 	}
 	if (m_linkManager)
 		connect(m_linkManager, &LinkManager::communicationError, this, &VGToolBox::sltLinkManagerError);
 
     qRegisterMetaType<VGVehicle*>("VGVehicle*");
 
-    m_logThread->start();
+    m_thread->start();
     QString qStLogDir = qvgApp->GetDefualtPath() + QString("/vgUAVLog/");
     if (QDir::root().exists(qStLogDir))
         QDir::root().mkpath(qStLogDir);
@@ -58,7 +58,8 @@ VGToolBox::VGToolBox(QObject *parent) : QObject(parent) , m_linkManager(new Link
 
 VGToolBox::~VGToolBox()
 {
-    m_logThread->terminate();
+    m_thread->quit();
+    m_thread->wait();
     delete m_vgLogManager;
 
     delete m_vgAudioWorker;

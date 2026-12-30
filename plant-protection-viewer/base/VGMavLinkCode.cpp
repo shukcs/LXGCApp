@@ -95,7 +95,7 @@ void VGMavLinkCode::EncodeRTCM(mavlink_message_t &msg, const QByteArray arr, int
         ,ch , &msg, &packet_in);
 }
 
-void VGMavLinkCode::EncodeCommandSt(mavlink_message_t &msg, int cpnt, MAV_CMD cmd,
+void VGMavLinkCode::EncodeCommandSt(mavlink_message_t &msg, int cpnt, int cmd,
     int ch /*= 0*/, int sysId, float p1 /*= 0*/, float p2 /*= 0*/, float p3 /*= 0*/,
     float p4 /*= 0*/, float p5 /*= 0*/, float p6 /*= 0*/, float p7 /*= 0*/ )
 {
@@ -119,7 +119,7 @@ void VGMavLinkCode::EncodeCommandSt(mavlink_message_t &msg, int cpnt, MAV_CMD cm
         ch, &msg, &cmdMav);
 }
 
-void VGMavLinkCode::EncodeCommandInt(mavlink_message_t &msg, int cpnt, MAV_CMD cmd,
+void VGMavLinkCode::EncodeCommandInt(mavlink_message_t &msg, int cpnt, int cmd,
     int ch, int sysId, float p1, float p2, float p3,
     float p4, int p5, int p6, float p7)
 {
@@ -144,7 +144,7 @@ void VGMavLinkCode::EncodeCommandInt(mavlink_message_t &msg, int cpnt, MAV_CMD c
         ch, &msg, &cmdMav);
 }
 
-void VGMavLinkCode::EncodeMissionCount(mavlink_message_t &msg, uint32_t count, MAV_MISSION_TYPE tp, int ch, int cmp, int sysId)
+void VGMavLinkCode::EncodeMissionCount(mavlink_message_t &msg, uint32_t count, int tp, int ch, int cmp, int sysId)
 {
     auto p = qvgApp->mavLink();
     uint8_t locSys = p ? p->getSystemId() : 0;
@@ -290,7 +290,7 @@ bool VGMavLinkCode::EncodeSetMode(mavlink_message_t &msg, const QString &mod, ui
     return false;
 }
 
-void VGMavLinkCode::EncodeReadItem(mavlink_message_t &msg, int seq, bool bInt, MAV_MISSION_TYPE tp, int ch, int sysId)
+void VGMavLinkCode::EncodeReadItem(mavlink_message_t &msg, int seq, bool bInt, int tp, int ch, int sysId)
 {
     if (bInt)
     {
@@ -446,7 +446,7 @@ bool VGMavLinkCode::DecodeMissionItem(const mavlink_message_t &msg, MissionItem 
     return false;
 }
 
-bool VGMavLinkCode::DecodeCommandAck(const mavlink_message_t &msg, uint16_t &command, MAV_RESULT &result)
+bool VGMavLinkCode::DecodeCommandAck(const mavlink_message_t &msg, uint16_t &command, int &result)
 {
     if (msg.msgid == MAVLINK_MSG_ID_COMMAND_ACK)
     {

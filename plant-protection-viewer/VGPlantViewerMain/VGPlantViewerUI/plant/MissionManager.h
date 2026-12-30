@@ -91,7 +91,7 @@ public:
 	static QString missionResultToString(MAV_MISSION_RESULT result);
 protected:
 signals:
-    void newMissionItemsAvailable(bool removeAllRequested, MAV_MISSION_TYPE tp);
+    void newMissionItemsAvailable(bool removeAllRequested, int tp);
     void inProgressChanged(bool inProgress);
     void error(int errorCode, const QString& errorMsg);
     void resumeMissionReady(void);

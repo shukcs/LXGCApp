@@ -56,6 +56,7 @@ public:
     SensorsMgr              *getSensorsMgr()const;
     class OisFD02           *oisFD02()const;
     VGBDLocation            *GetBDLocation()const;
+    class  AudioWorker      *audioOutput()const;
 
     int                     getNetConnectStat()const;
 	QString					GetUserId()const;

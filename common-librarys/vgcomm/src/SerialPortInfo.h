@@ -68,11 +68,7 @@ public:
     /// @return true: Board is currently in bootloader
     bool isBootloader(void) const;
 
-#ifndef __android__
-	// Added by qianyong of VIGA
 	bool boardTypeGPS(void) const;
-	int gpsType(void) const;
-#endif
 private:
     static BoardType_t _boardClassStringToType(const QString& boardClass);
     static void _loadJsonData();

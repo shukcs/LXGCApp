@@ -55,7 +55,7 @@ private:
     VGVehicleManager        *m_vgVehicleManager;
     AudioWorker             *m_vgAudioWorker;
     VGVehicleLogManager     *m_vgLogManager;
-    QThread                 *m_logThread;
+    QThread                 *m_thread;
 };
 
 #endif // VGTOOLBOX_H

@@ -38,9 +38,6 @@ typedef struct __mavlink_message mavlink_message_t;
 class MissionItem;
 class QVariant;
 class QGeoCoordinate;
-enum MAV_CMD;
-enum MAV_RESULT;
-enum MAV_MISSION_TYPE;
 namespace VGMavLinkCode {
     uint32_t GetFlightModeByString(const QString &mode); 
     QString GetFlightModeName(uint32_t mode);
@@ -49,24 +46,24 @@ namespace VGMavLinkCode {
 
     bool InitMavMessage(mavlink_message_t &msg, uint8_t id, const void *payload, int len);
     void EncodeRTCM(mavlink_message_t &msg, const QByteArray arr, int flag=1, int ch = 0, int sysId = 0);
-    void EncodeCommandSt(mavlink_message_t &msg, int cpnt, MAV_CMD cmd, int ch = 0, int sysId=0,
+    void EncodeCommandSt(mavlink_message_t &msg, int cpnt, int cmd, int ch = 0, int sysId=0,
         float p1 = 0, float p2 = 0, float p3 = 0, float p4 = 0, float p5 = 0, float p6 = 0, float p7 = 0 );
-    void EncodeCommandInt(mavlink_message_t &msg, int cpnt, MAV_CMD cmd, int ch = 0, int sysId=0,
+    void EncodeCommandInt(mavlink_message_t &msg, int cpnt, int cmd, int ch = 0, int sysId=0,
         float p1 = 0, float p2 = 0, float p3 = 0, float p4 = 0, int p5 = 0, int p6 = 0, float p7 = 0);
-    void EncodeMissionCount(mavlink_message_t &msg, uint32_t count, MAV_MISSION_TYPE tp, int ch = 0, int cmp=1, int sysId = 1);
+    void EncodeMissionCount(mavlink_message_t &msg, uint32_t count, int tp, int ch = 0, int cmp=1, int sysId = 1);
     void EncodeMissionItem(mavlink_message_t &msg, const MissionItem &item, bool cur, int ch = 0, int sysId = 1);
     void EncodeMissionItemInt(mavlink_message_t &msg, const MissionItem &item, bool cur, int ch = 0, int sysId = 1);
     bool EncodeSetParameter(mavlink_message_t &msg, const QString &key, const QVariant &v, int ch = 0, int sysId = 0);
     bool EncodeGetParameter(mavlink_message_t &msg, const QString &key, int c = 0, int sysId = 0, int idx=-1);
     bool EncodeSetMode(mavlink_message_t &msg, const QString &mod, uint8_t baseMod = 0xFC, int ch = 0, int sysId = 0);
-    void EncodeReadItem(mavlink_message_t &msg, int seq, bool bInt, MAV_MISSION_TYPE tp, int ch = 0, int sysId = 0);
+    void EncodeReadItem(mavlink_message_t &msg, int seq, bool bInt, int tp, int ch = 0, int sysId = 0);
     void EncodeQXAccount(mavlink_message_t &msg, const QString &acc, const QString &pswd, int ch = 0);
     void EncodeQXSdkAccount(mavlink_message_t &msg, const QString &key, const QString &secret,const QString &id, const QString &type, int ch = 0);
 
     QString DecodeParameter(const mavlink_message_t &msg, QVariant &v, int *count);
     int DecodeMissionRequest(const mavlink_message_t &msg, uint16_t *type=nullptr);
     bool DecodeMissionItem(const mavlink_message_t &msg, MissionItem &item);
-    bool DecodeCommandAck(const mavlink_message_t &msg, uint16_t &command, MAV_RESULT &result);
+    bool DecodeCommandAck(const mavlink_message_t &msg, uint16_t &command, int &result);
     bool DecodeHomePos(const mavlink_message_t &msg, QGeoCoordinate &home);
     int DecodeSupport(const mavlink_message_t &msg, QGeoCoordinate &cEtr, QGeoCoordinate &cRet);
     bool DecodeGlobalPos(const mavlink_message_t &msg, QGeoCoordinate &pos, double &vHor, double &vVer, double &alt);

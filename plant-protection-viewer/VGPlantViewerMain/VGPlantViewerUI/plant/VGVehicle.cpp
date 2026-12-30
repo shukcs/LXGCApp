@@ -855,7 +855,7 @@ void VGVehicle::_handleLogData(const mavlink_message_t& message)
 void VGVehicle::_handleCommandAck(const mavlink_message_t& message)
 {
     uint16_t cmd = 0;
-    MAV_RESULT result = MAV_RESULT_ACCEPTED;
+    int result = MAV_RESULT_ACCEPTED;
     if (VGMavLinkCode::DecodeCommandAck(message, cmd, result))
     {
         emit mavCommandResult(cmd, result == MAV_RESULT_ACCEPTED);

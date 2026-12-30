@@ -1271,7 +1271,7 @@ void VGPlantManager::_addMonitorPant(const QString &id)
 void VGPlantManager::_prcsCmdAck(VGPlantInformation &p, const mavlink_message_t &m)
 {
     uint16_t cmd;
-    MAV_RESULT result;
+    int result;
     if (VGMavLinkCode::DecodeCommandAck(m, cmd, result))
         p.PrcsCommandRes(cmd, result == MAV_RESULT_ACCEPTED);
 }

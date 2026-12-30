@@ -17,14 +17,9 @@
 #include <QTextStream>
 #include <QJsonObject>
 #include <QGeoCoordinate>
-
-#include "mavlink_types.h"
 #include "mavlink.h"
 //#include "QGC.h"
 //#include "MavlinkQmlSingleton.h"
-#include "QmlObjectListModel.h"
-//#include "Fact.h"
-//#include "QGCLoggingCategory.h"
 #include "QmlObjectListModel.h"
 
 class SurveyMissionItem;

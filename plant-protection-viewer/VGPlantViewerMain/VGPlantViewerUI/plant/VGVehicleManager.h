@@ -52,7 +52,7 @@ private slots:
     void onPrecisionChanged(VGVehicle* vehicle, double pre);
     void sltSetActiveVehiclePhase2(void);        //延迟设定当前生效飞机
     void onConnectionLostChanged(bool b);
-    void onNewMissionItemsAvailable(bool b, enum MAV_MISSION_TYPE tp);
+    void onNewMissionItemsAvailable(bool b, int tp);
     void onSysAvalibleChange(bool b);
     void onMavCommandResult(int cmd, bool res);
     void onMissionPrcs(double par, bool b);

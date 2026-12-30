@@ -312,7 +312,12 @@ VGBDLocation *VGApplication::GetBDLocation() const
     if (VGLandManager *mgr = landManager())
         return mgr->GetBDLocation();
 
-    return NULL;
+    return nullptr;
+}
+
+class AudioWorker * VGApplication::audioOutput() const
+{
+    return m_toolBox->audioOutput();
 }
 
 bool VGApplication::IsPcApp() const
