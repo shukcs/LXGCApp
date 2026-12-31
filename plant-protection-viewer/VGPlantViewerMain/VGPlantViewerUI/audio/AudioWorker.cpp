@@ -6,8 +6,17 @@
 #include <QVector>
 #include <QCoreApplication>
 
-static QString sStrNum ;
+static QString sStrNum;
 
+static QString voidName(const QVoice &v)
+{
+    return v.name() + QCoreApplication::translate("AudioWorker", ":")
+        + QVoice::ageName(v.age()) + QCoreApplication::translate("AudioWorker", ":")
+        + QVoice::genderName(v.gender());
+}
+/*****************************************************************************
+* AudioWorker
+*****************************************************************************/
 AudioWorker::AudioWorker(QObject *parent) : QObject(parent)
 ,m_tts(new QTextToSpeech)
 {
@@ -20,7 +29,7 @@ AudioWorker::AudioWorker(QObject *parent) : QObject(parent)
     {
         connect(m_tts, &QTextToSpeech::stateChanged, this, [=](QTextToSpeech::State state) {onStateChanged(state); });
         connect(m_tts, &QTextToSpeech::voiceChanged, this, &AudioWorker::voiceChanged);
-        connect(m_tts, static_cast<void(QTextToSpeech::*)(double)>(&QTextToSpeech::volumeChanged), this, &AudioWorker::volumeChanged);
+        connect(m_tts, &QTextToSpeech::rateChanged, this, &AudioWorker::rateChanged);
         connect(m_tts, &QTextToSpeech::pitchChanged, this, &AudioWorker::pitchChanged);
     }
 
@@ -44,11 +53,9 @@ int AudioWorker::countVoiceQue()
     return m_queAudioLoop.size();
 }
 
-static QString voidName(const QVoice &v)
+int AudioWorker::GetVoiceIndex() const
 {
-    return v.name() + QCoreApplication::translate("AudioWorker", ":")
-        + QVoice::ageName(v.age()) + QCoreApplication::translate("AudioWorker", ":")
-        + QVoice::genderName(v.gender());
+    return GetVoices().indexOf(GetVoice());
 }
 
 QStringList AudioWorker::GetVoices() const
@@ -66,7 +73,8 @@ QStringList AudioWorker::GetVoices() const
 
 QString AudioWorker::GetVoice() const
 {
-    return m_tts ? voidName(m_tts->voice()) : QString();
+    auto ret = m_tts ? voidName(m_tts->voice()) : QString();
+    return ret;
 }
 
 void AudioWorker::SetVoice(const QString &str)
@@ -84,15 +92,15 @@ void AudioWorker::SetVoice(const QString &str)
     }
 }
 
-double AudioWorker::GetVolume() const
+double AudioWorker::GetRate() const
 {
-    return m_tts ? m_tts->volume() : 0;
+    return m_tts ? m_tts->rate() : 0;
 }
 
-void AudioWorker::SetVolume(double v)
+void AudioWorker::SetRate(double v)
 {
     if (m_tts)
-        m_tts->setVolume(v);
+        m_tts->setRate(v);
 }
 
 double AudioWorker::GetPitch() const
@@ -176,7 +184,6 @@ void AudioWorker::_speak()
             {
                 strSpeak = strSpeak.arg(_genSpeakString(itr, true));
             }
-            m_tts->say(strSpeak);
         }
         if (!strSpeak.isEmpty())
         {

@@ -27,6 +27,9 @@
 #include <QProgressBar>
 
 #include <QtEndian>
+
+#include "ui_MainWindow.h"
+
 #pragma execution_character_set("utf-8")
 
 // 允许 STX 不在记录边界: 找到下一个有效 MAVLink 帧起点
@@ -193,22 +196,11 @@ static QString fieldTypeToString(unsigned int t, unsigned int array_len)
 // MainWindow
 //==========================================================================
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
-, m_udp(nullptr), m_xmtSchema(new XmtSchema)
+, ui(new Ui::MainWindow)
+, m_udp(nullptr), m_curTm(0), m_curSnd(0), m_xmtSchema(new XmtSchema)
 {
-    setupUi();
-
-    QMenu *fileMenu = menuBar()->addMenu(tr("文件"));
-    QAction *openAction = new QAction(tr("打开 .mavlink 日志文件"), this);
-    openAction->setShortcut(QKeySequence::Open);
-    connect(openAction, &QAction::triggered, this, &MainWindow::onOpenFile);
-    fileMenu->addAction(openAction);
-
-    QAction *exportAction = new QAction(tr("导出 xlsx (按 xmt.xml 全部消息)"), this);
-    connect(exportAction, &QAction::triggered, this, &MainWindow::onExportXlsx);
-    fileMenu->addAction(exportAction);
-
-    m_fileLabel->setText(tr("未打开文件"));
-    m_summaryLabel->setText(tr("请通过 文件 -> 打开 载入日志"));
+    ui->setupUi(this);
+    _initUi();
 
     QString error;
     if (!m_xmtSchema->load(xmtXmlPath(), &error)) {
@@ -219,107 +211,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
 MainWindow::~MainWindow()
 {
+    delete ui;
     delete m_xmtSchema;
-}
-
-void MainWindow::setupUi()
-{
-    auto *central = new QWidget(this);
-    auto *mainLayout = new QVBoxLayout(central);
-
-    // 顶部信息栏
-    auto hly = new QHBoxLayout;
-    hly->setSpacing(15);
-    m_fileLabel = new QLabel(central);
-    hly->addWidget(m_fileLabel);
-    auto cb = new QCheckBox(tr("Udp发送"), central);
-    cb->setChecked(true);
-    cb->setCheckable(true);
-    hly->addWidget(cb);
-    connect(cb, &QCheckBox::stateChanged, this, [=](int st) {
-        if (st == Qt::Checked && !m_bSend)
-        {
-            m_bSend = true;
-            m_curTm = 0;
-            _sendUdp();
-        }
-        else if (st == Qt::Unchecked)
-        {
-            m_bSend = false;
-        }
-    });
-    auto btn = new QPushButton(tr("重置Udp发送"), central);
-    hly->addWidget(btn);
-    connect(btn, &QPushButton::clicked, this, [=] {
-            m_curTm = 0;
-            if (m_curSnd > 0)
-                m_curSnd = 0;
-            else if(!m_allRecords.isEmpty())
-                _sendUdp();
-    });
-
-    hly->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Expanding));
-
-    m_bar = new QProgressBar(central);
-    m_bar->setFixedWidth(200);
-    m_bar->setMaximum(0);
-    m_bar->setValue(0);
-    m_bar->setAlignment(Qt::AlignCenter);
-    m_bar->setOrientation(Qt::Horizontal);
-    m_bar->setFormat("%v/%m");
-    hly->addWidget(m_bar);
-    m_summaryLabel = new QLabel(central);
-    m_summaryLabel->setStyleSheet("color: #666;");
-
-    mainLayout->addLayout(hly);
-    mainLayout->addWidget(m_summaryLabel);
-
-    // 三栏分割: msg id 列表 | 记录列表 | 字段详情
-    auto *splitter = new QSplitter(Qt::Horizontal, central);
-    // --- 左侧: msg ID 列表 ---
-    m_msgIdTable = new QTableWidget(0, 3, splitter);
-    m_msgIdTable->setHorizontalHeaderLabels({tr("消息 ID"), tr("名称"), tr("条数")});
-    m_msgIdTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_msgIdTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_msgIdTable->verticalHeader()->setVisible(false);
-    m_msgIdTable->horizontalHeader()->setStretchLastSection(true);
-    m_msgIdTable->setSortingEnabled(true);
-    splitter->addWidget(m_msgIdTable);
-
-    // --- 中间: 记录列表 ---
-    m_recordTable = new QTableWidget(0, 5, splitter);
-    m_recordTable->setHorizontalHeaderLabels({tr("时间(UTC)"), tr("消息 ID"),
-                                              tr("消息名"), tr("Sys/Comp"), tr("Seq")});
-    m_recordTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_recordTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_recordTable->verticalHeader()->setVisible(false);
-    m_recordTable->horizontalHeader()->setStretchLastSection(true);
-    m_recordTable->setSortingEnabled(true);
-    m_recordTable->setAlternatingRowColors(true);
-    splitter->addWidget(m_recordTable);
-
-    // --- 右侧: 字段详情 ---
-    m_fieldTable = new QTableWidget(0, 3, splitter);
-    m_fieldTable->setHorizontalHeaderLabels({tr("字段名"), tr("类型"), tr("值")});
-    m_fieldTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_fieldTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_fieldTable->verticalHeader()->setVisible(false);
-    m_fieldTable->horizontalHeader()->setStretchLastSection(true);
-    splitter->addWidget(m_fieldTable);
-
-    splitter->setStretchFactor(0, 2);
-    splitter->setStretchFactor(1, 4);
-    splitter->setStretchFactor(2, 3);
-    splitter->setSizes(QList<int>() << 220 << 520 << 400);
-
-    mainLayout->addWidget(splitter, 1);
-    setCentralWidget(central);
-    resize(1280, 720);
-
-    connect(m_msgIdTable, &QTableWidget::itemSelectionChanged,
-            this, &MainWindow::onMsgIdSelectionChanged);
-    connect(m_recordTable, &QTableWidget::itemSelectionChanged,
-            this, &MainWindow::onRecordSelectionChanged);
 }
 
 void MainWindow::onOpenFile()
@@ -338,7 +231,7 @@ void MainWindow::onOpenFile()
         return;
     }
 
-    m_fileLabel->setText(tr("文件: %1  (共 %2 条记录)")
+    m_tip->setText(tr("文件: %1  (共 %2 条记录)")
                          .arg(QFileInfo(path).fileName()).arg(m_allRecords.size()));
 
     // 汇总按 msgid 计数
@@ -347,23 +240,25 @@ void MainWindow::onOpenFile()
         counts[m_allRecords.at(i).msg.msgid]++;
 
     // 填左侧 msg ID 列表
-    m_msgIdTable->setSortingEnabled(false);
-    m_msgIdTable->setRowCount(counts.size() + 1);   // +1 "全部" 行
+    ui->msgIdTable->setSortingEnabled(false);
+    ui->msgIdTable->setRowCount(counts.size() + 1);   // +1 "全部" 行
     int row = 0;
-    m_msgIdTable->setItem(row, 0, new QTableWidgetItem(tr("(全部)")));
-    m_msgIdTable->setItem(row, 1, new QTableWidgetItem(tr("—")));
-    m_msgIdTable->setItem(row, 2, new QTableWidgetItem(QString::number(m_allRecords.size())));
+    ui->msgIdTable->setItem(row, 0, new QTableWidgetItem(tr("(全部)")));
+    ui->msgIdTable->setItem(row, 1, new QTableWidgetItem(tr("—")));
+    ui->msgIdTable->setItem(row, 2, new QTableWidgetItem(QString::number(m_allRecords.size())));
     ++row;
     for (auto it = counts.begin(); it != counts.end(); ++it) {
-        m_msgIdTable->setItem(row, 0, new QTableWidgetItem(QString::number(it.key())));
-        m_msgIdTable->setItem(row, 1, new QTableWidgetItem(msgName(it.key())));
-        m_msgIdTable->setItem(row, 2, new QTableWidgetItem(QString::number(it.value())));
+        ui->msgIdTable->setItem(row, 0, new QTableWidgetItem(QString::number(it.key())));
+        ui->msgIdTable->setItem(row, 1, new QTableWidgetItem(msgName(it.key())));
+        ui->msgIdTable->setItem(row, 2, new QTableWidgetItem(QString::number(it.value())));
         ++row;
     }
-    m_msgIdTable->setSortingEnabled(true);
-    m_msgIdTable->selectRow(0);
+    ui->msgIdTable->setSortingEnabled(true);
+    ui->msgIdTable->selectRow(0);
 
     onMsgIdSelectionChanged();
+    if (m_bSend)
+        _sendUdp();
 }
 
 bool MainWindow::parseLog(const QString &filePath)
@@ -404,21 +299,19 @@ bool MainWindow::parseLog(const QString &filePath)
     }
     m_curSnd = 0;
     m_curTm = 0;
-    m_bar->setMaximum(m_allRecords.size());
-    if (m_bSend)
-        _sendUdp();
+    ui->progressBar->setMaximum(m_allRecords.size());
 
     return true;
 }
 
 void MainWindow::onMsgIdSelectionChanged()
 {
-    int row = m_msgIdTable->currentRow();
-    if (row < 0 || row >= m_msgIdTable->rowCount()) row = 0;
+    int row = ui->msgIdTable->currentRow();
+    if (row < 0 || row >= ui->msgIdTable->rowCount()) row = 0;
 
     uint32_t selectedMsgId = 0xFFFFFFFF;
     if (row > 0) {
-        QTableWidgetItem *item = m_msgIdTable->item(row, 0);
+        QTableWidgetItem *item = ui->msgIdTable->item(row, 0);
         selectedMsgId = item->text().toUInt();
     }
 
@@ -429,32 +322,34 @@ void MainWindow::onMsgIdSelectionChanged()
     }
 
     // 填中间记录列表
-    m_recordTable->setSortingEnabled(false);
-    m_recordTable->setRowCount(m_filteredIndices.size());
+
+    ui->recordTable->setTextElideMode(Qt::ElideLeft);
+    ui->recordTable->setSortingEnabled(false);
+    ui->recordTable->setRowCount(m_filteredIndices.size());
     for (int r = 0; r < m_filteredIndices.size(); ++r) {
         const LogRecord &rec = m_allRecords.at(m_filteredIndices.at(r));
-        m_recordTable->setItem(r, 0,
-            new QTableWidgetItem(formatTimestamp(rec.timestampUsec)));
-        m_recordTable->setItem(r, 1,
+        auto item = new QTableWidgetItem(formatTimestamp(rec.timestampUsec));
+        ui->recordTable->setItem(r, 0, item);
+        ui->recordTable->setItem(r, 1,
             new QTableWidgetItem(QString::number(rec.msg.msgid)));
-        m_recordTable->setItem(r, 2,
+        ui->recordTable->setItem(r, 2,
             new QTableWidgetItem(msgName(rec.msg.msgid)));
-        m_recordTable->setItem(r, 3,
+        ui->recordTable->setItem(r, 3,
             new QTableWidgetItem(QString("%1/%2").arg(rec.msg.sysid).arg(rec.msg.compid)));
-        m_recordTable->setItem(r, 4,
+        ui->recordTable->setItem(r, 4,
             new QTableWidgetItem(QString::number(rec.msg.seq)));
     }
-    m_recordTable->setSortingEnabled(true);
+    ui->recordTable->setSortingEnabled(true);
 
-    m_fieldTable->setRowCount(0);
-    if (!m_filteredIndices.isEmpty()) m_recordTable->selectRow(0);
+    ui->fieldTable->setRowCount(0);
+    if (!m_filteredIndices.isEmpty()) ui->recordTable->selectRow(0);
 }
 
 void MainWindow::onRecordSelectionChanged()
 {
-    int row = m_recordTable->currentRow();
+    int row = ui->recordTable->currentRow();
     if (row < 0 || row >= m_filteredIndices.size()) {
-        m_fieldTable->setRowCount(0);
+        ui->fieldTable->setRowCount(0);
         return;
     }
     showRecordDetail(m_allRecords.at(m_filteredIndices.at(row)));
@@ -484,11 +379,11 @@ void MainWindow::showRecordDetail(const LogRecord &rec)
         headVals << QString::fromLatin1("-");
     }
     int row = 0;
-    m_fieldTable->setRowCount(headNames.size() + (info ? info->num_fields : 0));
+    ui->fieldTable->setRowCount(headNames.size() + (info ? info->num_fields : 0));
     for (int i = 0; i < headNames.size(); ++i) {
-        m_fieldTable->setItem(row, 0, new QTableWidgetItem(headNames[i]));
-        m_fieldTable->setItem(row, 1, new QTableWidgetItem(tr("header")));
-        m_fieldTable->setItem(row, 2, new QTableWidgetItem(headVals[i]));
+        ui->fieldTable->setItem(row, 0, new QTableWidgetItem(headNames[i]));
+        ui->fieldTable->setItem(row, 1, new QTableWidgetItem(tr("header")));
+        ui->fieldTable->setItem(row, 2, new QTableWidgetItem(headVals[i]));
         ++row;
     }
 
@@ -496,10 +391,10 @@ void MainWindow::showRecordDetail(const LogRecord &rec)
         auto xmtMsg = m_xmtSchema->findById(rec.msg.msgid);
         for (unsigned int i = 0; i < info->num_fields; ++i) {
             const mavlink_field_info_t &finfo = info->fields[i];
-            m_fieldTable->setItem(row, 0, new QTableWidgetItem(QString::fromLatin1(finfo.name)));
-            m_fieldTable->setItem(row, 1,
+            ui->fieldTable->setItem(row, 0, new QTableWidgetItem(QString::fromLatin1(finfo.name)));
+            ui->fieldTable->setItem(row, 1,
                 new QTableWidgetItem(fieldTypeToString(finfo.type, finfo.array_length)));
-            m_fieldTable->setItem(row, 2,
+            ui->fieldTable->setItem(row, 2,
                 new QTableWidgetItem(fieldValueAsString(finfo, rec.msg, xmtMsg? xmtMsg->getFieldByName(finfo.name) : nullptr)));
             ++row;
         }
@@ -535,7 +430,7 @@ void MainWindow::_sendUdp()
                 auto len = mavlink_msg_to_send_buffer(buff, &msg);
                 m_udp->writeDatagram((const char*)buff, len, QHostAddress::LocalHost, 14550);
             }
-            m_bar->setValue(i+1);
+            ui->progressBar->setValue(i+1);
             continue;
         }
         auto ms = (itr.timestampUsec - m_curTm)/1000;
@@ -546,6 +441,52 @@ void MainWindow::_sendUdp()
         return;
     }
     m_curTm = 0;
+}
+
+void MainWindow::_initUi()
+{
+    m_tip = new QLabel(tr("请通过 文件 -> 打开 载入日志"));
+    ui->statusBar->addWidget(m_tip);
+    // 菜单动作
+    connect(ui->actionOpen, &QAction::triggered, this, &MainWindow::onOpenFile);
+    connect(ui->actionExport, &QAction::triggered, this, &MainWindow::onExportXlsx);
+
+    // 顶部 Udp 发送控制
+    connect(ui->udpCheck, &QCheckBox::stateChanged, this, [this](int st) {
+        if (st == Qt::Checked && !m_bSend)
+        {
+            m_bSend = true;
+            m_curTm = 0;
+            _sendUdp();
+        }
+        else if (st == Qt::Unchecked)
+        {
+            m_bSend = false;
+        }
+    });
+    connect(ui->resetUdpButton, &QPushButton::clicked, this, [this] {
+        m_curTm = 0;
+        if (m_curSnd > 0)
+            m_curSnd = 0;
+        else if (!m_allRecords.isEmpty())
+            _sendUdp();
+    });
+
+    // 三栏宽度分配
+    ui->splitter->setStretchFactor(0, 2);
+    ui->splitter->setStretchFactor(1, 4);
+    ui->splitter->setStretchFactor(2, 3);
+    ui->splitter->setSizes(QList<int>() << 220 << 520 << 400);
+
+    ui->msgIdTable->setColumnWidth(0, 60);
+    ui->msgIdTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
+    ui->msgIdTable->setColumnWidth(2, 100);
+    ui->msgIdTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Fixed);
+
+    connect(ui->msgIdTable, &QTableWidget::itemSelectionChanged,
+        this, &MainWindow::onMsgIdSelectionChanged);
+    connect(ui->recordTable, &QTableWidget::itemSelectionChanged,
+        this, &MainWindow::onRecordSelectionChanged);
 }
 
 QString MainWindow::formatTimestamp(quint64 usec) const
@@ -635,7 +576,7 @@ void MainWindow::onExportXlsx()
             const mavlink_message_info_t *info = mavlink_get_message_info(&rec->msg);
 
             QVariantList row;
-            row << formatTimestamp(rec->timestampUsec);
+            row << QDateTime::fromMSecsSinceEpoch(rec->timestampUsec / 1000);
             for (int fi = 0; fi < xmsg.fields.size(); ++fi) {
                 const XmtField &f = xmsg.fields.at(fi);
                 const mavlink_field_info_t *finfo = findFieldInfo(info, f.name);
@@ -666,6 +607,7 @@ void MainWindow::onExportXlsx()
                           .arg(fileCount).arg(rowCount).arg(dir);
 
     if (!failures.isEmpty())
-        summary += tr("\n失败:\n") + failures.join(QLatin1Char('\n'));
-    QMessageBox::information(this, tr("导出完成"), summary);
+        QMessageBox::warning(this, tr("导出失败"), tr("\n失败:\n") + failures.join(QLatin1Char('\n')));
+    else
+        QMessageBox::information(this, tr("导出完成"), summary);
 }

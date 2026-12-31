@@ -6,6 +6,10 @@
 
 #include "mavlink.h"
 
+namespace Ui {
+class MainWindow;
+}
+
 // 一条日志记录
 struct LogRecord
 {
@@ -27,29 +31,21 @@ private slots:
 private:
     void onOpenFile();
     bool parseLog(const QString &filePath);
-    void setupUi();
     QString formatTimestamp(quint64 usec) const;
     QString msgName(uint32_t msgid) const;
     void showRecordDetail(const LogRecord &rec);
     void _sendUdp();
+    void _initUi();
 private:
-    // 全部记录
+    Ui::MainWindow *ui;
+    class QLabel *m_tip = nullptr;
     QVector<LogRecord> m_allRecords;
-    // 当前筛选后显示的记录在 m_allRecords 里的索引
     QVector<int> m_filteredIndices;
-
-    // UI 控件(裸指针, 父对象自动销毁)
-    class QLabel     *m_fileLabel;
-    class QLabel     *m_summaryLabel;
-    class QTableWidget *m_msgIdTable;
-    class QTableWidget *m_recordTable;
-    class QTableWidget *m_fieldTable;
-    class QProgressBar  *m_bar;
-    class QUdpSocket    *m_udp;
-    int64_t             m_curTm;
-    int                 m_curSnd;
-    class XmtSchema     *m_xmtSchema;
-    bool                m_bSend=true;
+    class QUdpSocket *m_udp;
+    int64_t            m_curTm;
+    int                m_curSnd;
+    class XmtSchema   *m_xmtSchema;
+    bool               m_bSend = true;
 };
 
 #endif // MAINWINDOW_H

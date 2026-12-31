@@ -10,6 +10,7 @@ add_executable(mavlink_log_viewer WIN32
     main.cpp
     MainWindow.cpp
     MainWindow.h
+    MainWindow.ui
     XmtSchema.cpp
     XmtSchema.h
     XlsxWriter.cpp

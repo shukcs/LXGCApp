@@ -17,7 +17,7 @@
     <message>
         <location filename="res/qml/AllParametersView.qml" line="40"/>
         <source>Save all parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>保存参数</translation>
     </message>
     <message>
         <location filename="res/qml/AllParametersView.qml" line="50"/>
@@ -48,32 +48,38 @@
 <context>
     <name>AudioWorker</name>
     <message>
-        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="9"/>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="13"/>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="14"/>
+        <source>:</source>
+        <translation>:</translation>
+    </message>
+    <message>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="27"/>
         <source>0123456789</source>
         <translation>0一二三四五六七八九</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="123"/>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="215"/>
         <source>negative</source>
         <translation>负</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="127"/>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="219"/>
         <source>dot</source>
         <translation>点</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="148"/>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="240"/>
         <source>To</source>
         <translation>至</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="150"/>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="242"/>
         <source>magic correct 1</source>
         <translation>校磁</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="150"/>
+        <location filename="VGPlantViewerUI/audio/AudioWorker.cpp" line="242"/>
         <source>magic correct 2</source>
         <translation>较磁</translation>
     </message>
@@ -199,7 +205,7 @@
 <context>
     <name>GUISettings</name>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="43"/>
+        <location filename="res/qml/GUISettings.qml" line="42"/>
         <source>Setting</source>
         <translation>设置</translation>
     </message>
@@ -208,64 +214,64 @@
         <translation type="vanished">千寻定位设置</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="76"/>
+        <location filename="res/qml/GUISettings.qml" line="75"/>
         <source>Voice setting</source>
         <translation>语音播报设置</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="104"/>
+        <location filename="res/qml/GUISettings.qml" line="103"/>
         <source>Start setting</source>
         <translation>启动作业设置</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="115"/>
+        <location filename="res/qml/GUISettings.qml" line="114"/>
         <source>Start by one key</source>
         <translation>一键启动</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="123"/>
+        <location filename="res/qml/GUISettings.qml" line="122"/>
         <source>Start after upload mission</source>
         <translation>发送航线后再点击启动</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="158"/>
+        <location filename="res/qml/GUISettings.qml" line="157"/>
         <source>Map switch</source>
         <translation>卫星地图切换</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="169"/>
+        <location filename="res/qml/GUISettings.qml" line="168"/>
         <source>Google map</source>
         <translation>谷歌卫星地图</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="177"/>
+        <location filename="res/qml/GUISettings.qml" line="176"/>
         <source>Gaode map</source>
         <translation>高德交通地图</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="184"/>
+        <location filename="res/qml/GUISettings.qml" line="183"/>
         <source>Bing map</source>
         <translation>Bing地图</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="198"/>
+        <location filename="res/qml/GUISettings.qml" line="197"/>
         <source>Map center</source>
         <translation>地图定位</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="209"/>
+        <location filename="res/qml/GUISettings.qml" line="208"/>
         <source>Latitude:</source>
         <oldsource>Latitude</oldsource>
         <translation>纬度:</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="226"/>
+        <location filename="res/qml/GUISettings.qml" line="225"/>
         <source>Longitude:</source>
         <oldsource>Longitude</oldsource>
         <translation>经度:</translation>
     </message>
     <message>
-        <location filename="res/qml/GUISettings.qml" line="242"/>
+        <location filename="res/qml/GUISettings.qml" line="241"/>
         <source>Position</source>
         <translation>定位</translation>
     </message>
@@ -608,17 +614,17 @@
 <context>
     <name>LinkManager</name>
     <message>
-        <location filename="../../common-librarys/vgcomm/src/LinkManager.cc" line="479"/>
+        <location filename="../../common-librarys/vgcomm/src/LinkManager.cc" line="472"/>
         <source>Serial</source>
         <translation>串口</translation>
     </message>
     <message>
-        <location filename="../../common-librarys/vgcomm/src/LinkManager.cc" line="481"/>
+        <location filename="../../common-librarys/vgcomm/src/LinkManager.cc" line="474"/>
         <source>UDP</source>
         <translation>UDP</translation>
     </message>
     <message>
-        <location filename="../../common-librarys/vgcomm/src/LinkManager.cc" line="484"/>
+        <location filename="../../common-librarys/vgcomm/src/LinkManager.cc" line="477"/>
         <source>BlueTooth</source>
         <translation>蓝牙</translation>
     </message>
@@ -1297,117 +1303,117 @@
 <context>
     <name>PlantStat</name>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="61"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="62"/>
         <source>Speed:%1</source>
         <translation>速度:%1</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="143"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="144"/>
         <source>satellites:%1</source>
         <translation>星数:%1</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="159"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="160"/>
         <source>electric charge too low, please return hurry</source>
         <translation>可用电量过低，请及时返航</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="278"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="279"/>
         <source>N/A</source>
         <translation>N/A</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="287"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="288"/>
         <source>Self checking</source>
         <translation>自检中</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="289"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="290"/>
         <source>Self checked</source>
         <translation>自检好</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="291"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="292"/>
         <source>Self check fault</source>
         <translation>自检故障</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="299"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="300"/>
         <source>Located</source>
         <translation>已定位</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="299"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="300"/>
         <source>Unlocated</source>
         <translation>未定位</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="305"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="306"/>
         <source>Received</source>
         <translation>已接收</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="305"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="306"/>
         <source>Unreceived</source>
         <translation>未接收</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="314"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="315"/>
         <source>Preparing</source>
         <translation>准备</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="316"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="317"/>
         <source>Aligning</source>
         <translation>对准中</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="318"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="319"/>
         <source>Aligned/Binded</source>
         <translation>对准/装订完成</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="320"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="321"/>
         <source>Aligned fault</source>
         <translation>对准失败</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="326"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="327"/>
         <source>A Simulation binding</source>
         <translation>B仿真装订</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="326"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="327"/>
         <source>B Transfer alignment</source>
         <translation>A传递对准</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="332"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="333"/>
         <source>Integrated navigation</source>
         <translation>组合导航</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="332"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="333"/>
         <source>Pure inertia</source>
         <translation>纯惯性</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="338"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="339"/>
         <source>Observation effective</source>
         <translation>观测有效</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="338"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="339"/>
         <source>Observation invalid</source>
         <translation>观测无效</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="344"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="345"/>
         <source>Search</source>
         <translation>搜索</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="344"/>
+        <location filename="VGPlantViewerUI/plant/PlantStat.cpp" line="345"/>
         <source>Lock</source>
         <translation>锁定</translation>
     </message>
@@ -1672,12 +1678,12 @@
         <translation>发送失败 - 连接%1已断开！</translation>
     </message>
     <message>
-        <location filename="../../common-librarys/vgcomm/src/SerialLink.cc" line="280"/>
+        <location filename="../../common-librarys/vgcomm/src/SerialLink.cc" line="278"/>
         <source>Error on link %1. %2</source>
         <translation>通讯错误%1：%2</translation>
     </message>
     <message>
-        <location filename="../../common-librarys/vgcomm/src/SerialLink.cc" line="281"/>
+        <location filename="../../common-librarys/vgcomm/src/SerialLink.cc" line="279"/>
         <source>Serial link error</source>
         <translation>串口通信错误</translation>
     </message>
@@ -1695,12 +1701,12 @@
         <translation>串口列表:</translation>
     </message>
     <message>
-        <location filename="res/qml/SerialSettings.qml" line="41"/>
+        <location filename="res/qml/SerialSettings.qml" line="42"/>
         <source>Baud:</source>
         <translation>波特率:</translation>
     </message>
     <message>
-        <location filename="res/qml/SerialSettings.qml" line="61"/>
+        <location filename="res/qml/SerialSettings.qml" line="66"/>
         <source>Link</source>
         <translation>连接</translation>
     </message>
@@ -2802,17 +2808,17 @@
         <translation type="vanished">隐藏系统状态</translation>
     </message>
     <message>
-        <location filename="res/qml/VGOperationHeader.qml" line="73"/>
+        <location filename="res/qml/VGOperationHeader.qml" line="74"/>
         <source>Show System status and GNSS</source>
         <translation>显示系统状态及GNSS</translation>
     </message>
     <message>
-        <location filename="res/qml/VGOperationHeader.qml" line="93"/>
+        <location filename="res/qml/VGOperationHeader.qml" line="86"/>
         <source>lat:</source>
         <translation>经度:</translation>
     </message>
     <message>
-        <location filename="res/qml/VGOperationHeader.qml" line="103"/>
+        <location filename="res/qml/VGOperationHeader.qml" line="96"/>
         <source>lon:</source>
         <translation>纬度:</translation>
     </message>
@@ -2828,336 +2834,336 @@
 <context>
     <name>VGPlantInformation</name>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="54"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="50"/>
         <source>success</source>
         <translation>成功</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="55"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="51"/>
         <source>fail</source>
         <translation>失败</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="261"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="259"/>
         <source>disarmed</source>
         <translation>已加锁</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="261"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="259"/>
         <source>armed</source>
         <translation>已解锁</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="298"/>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1245"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="296"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1174"/>
         <source>height:%1</source>
         <translation>高度:%1</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="321"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="319"/>
         <source>Speed of flow:%1</source>
         <translation>流速:%1</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="398"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="392"/>
         <source>Mission support 100 items at most!</source>
         <translation>飞机每次任务最多支持100航路点！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="403"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="397"/>
         <source>Point of boundary and block less than 100!</source>
         <translation>边界点加障碍物点不能超过100！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="408"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="402"/>
         <source>Upload mission unsafe while armed!</source>
         <translation>飞行中上传航线不安全！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="620"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="594"/>
         <source>please upload mission first!</source>
         <oldsource>please upload mission first</oldsource>
         <translation>请先上传航线再设置辅助点！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="720"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="666"/>
         <source>Download safe route completely!</source>
         <translation>下载飞机避障路线完成！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1176"/>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1181"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1108"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1113"/>
         <source>Unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="985"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="917"/>
         <source>%1 download waypoints</source>
         <translation>飞机%1下载航点</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1165"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1097"/>
         <source>Hold</source>
         <translation>悬停</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1162"/>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1171"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1094"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1103"/>
         <source>Return</source>
         <translation>返航</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1163"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1095"/>
         <source>Landing</source>
         <translation>着陆</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1159"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1091"/>
         <source>STABILIZE</source>
         <translation>全手动</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1159"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1091"/>
         <source>ACRO</source>
         <translation>特技</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1160"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1092"/>
         <source>ALT_HOLD</source>
         <translation>定高</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1160"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1092"/>
         <source>AUTO Mod</source>
         <translation>任务</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1161"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1093"/>
         <source>GUIDED</source>
         <translation>导引</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1161"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1093"/>
         <source>LOITER</source>
         <translation>转向</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1162"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1094"/>
         <source>CIRCLE</source>
         <translation>盘旋</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1163"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1095"/>
         <source>DRIFT</source>
         <translation>半自动</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1164"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1096"/>
         <source>SPORT</source>
         <translation>运动</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1164"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1096"/>
         <source>FLIP</source>
         <translation>自翻滚</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1165"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1097"/>
         <source>AUTOTUNE</source>
         <translation>定点</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1166"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1098"/>
         <source>BRAKE</source>
         <translation>刹车</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1166"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1098"/>
         <source>THROW</source>
         <translation>发射</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1167"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1099"/>
         <source>AVOID_ADSB</source>
         <translation>避障</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1167"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1099"/>
         <source>GUIDED_NOGPS</source>
         <translation>导引控制</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1168"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1100"/>
         <source>SMART_RTL</source>
         <translation>自返</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1168"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1100"/>
         <source>FLOWHOLD</source>
         <translation>光流跟随</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1169"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1101"/>
         <source>FOLLOW</source>
         <translation>跟随</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1169"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1101"/>
         <source>ZIGZAG</source>
         <translation>Z字飞行</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1170"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1102"/>
         <source>SYSTEMID</source>
         <translation>系统识别</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1170"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1102"/>
         <source>AUTOROTATE</source>
         <translation>自旋</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1171"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1103"/>
         <source>TURTLE</source>
         <translation>碰撞翻转</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1183"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1115"/>
         <source>QXWZSOCK UNINIT</source>
         <translation>千寻未初始化</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1185"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1117"/>
         <source>QXWZTASK BEGIN</source>
         <translation>千寻开始运行</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1187"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1119"/>
         <source>QXWZ READGPS</source>
         <translation>千寻读GPS有效信号</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1189"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1121"/>
         <source>QXWZ NBEGIN</source>
         <translation>千寻进入ntrip模式</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1191"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1123"/>
         <source>QXWZ NGETACC</source>
         <translation>千寻读ntrip账号密码</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1193"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1125"/>
         <source>QXWZ NNOSOCK</source>
         <translation>千寻ntrip方式创建sock</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1195"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1127"/>
         <source>QXWZ NCONNECT</source>
         <translation>千寻ntrip方式connect</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1197"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1129"/>
         <source>QXWZ NLOGIN</source>
         <translation>千寻ntrip方式登录</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1199"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1131"/>
         <source>QXWZ NUNAUTHORIZD</source>
         <translation>千寻ntrip方式账号未授权</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1201"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1133"/>
         <source>QXWZ NRECRTCM</source>
         <translation>千寻ntrip方式账号未授权</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1203"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1135"/>
         <source>QXWZ NSENDGGA</source>
         <translation>千寻ntrip方式正发送GGA</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1205"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1137"/>
         <source>QXWZ SDKBEGIN</source>
         <translation>千寻进入SDK模式</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1207"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1139"/>
         <source>QXWZ SDKGETACC</source>
         <translation>千寻读SDK账号密码</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1209"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1141"/>
         <source>QXWZ SDKNOSOCK</source>
         <translation>千寻SDK方式创建sock</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1211"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1143"/>
         <source>QXWZ SDKCONNECT</source>
         <translation>千寻SDK方式connect</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1213"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1145"/>
         <source>QXWZ SDKLOGIN</source>
         <translation>千寻SDK方式登录</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1215"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1147"/>
         <source>QXWZ SDKUNAUTHORIZD</source>
         <translation>千寻SDK方式账号未授权</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1217"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1149"/>
         <source>QXWZ SDKEXPIRETIME</source>
         <translation>千寻SDK方式账号过期</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1219"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1151"/>
         <source>QXWZ SDKRECRTCM</source>
         <translation>千寻SDK方式正接收rtcm</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1221"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1153"/>
         <source>QXWZ SDKSENDGGA</source>
         <translation>千寻SDK方式正发送GGA</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1324"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1253"/>
         <source>Upload mission success!</source>
         <translation>上传航线到飞机成功！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1324"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1253"/>
         <source>Upload mission fail!</source>
         <translation>上传航线到飞机失败！</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1355"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1284"/>
         <source>Battery charge too low, please change battery!</source>
         <translation>电池电压低，请更换电池再作业!</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1618"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1567"/>
         <source>UAV %1 %2</source>
         <translation>飞机%1-%2</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1618"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1567"/>
         <source>disarm</source>
         <translation>加锁</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1618"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1567"/>
         <source>arm</source>
         <translation>解锁</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1653"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1602"/>
         <source>change flight model fail</source>
         <translation>设置飞行模式失败</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1674"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantInformation.cpp" line="1623"/>
         <source>%1 set home point %2!</source>
         <translation>%1设置Home点%2!</translation>
     </message>
@@ -3165,32 +3171,32 @@
 <context>
     <name>VGPlantManager</name>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="232"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="227"/>
         <source>while Magic correct,mast close Imitation!</source>
         <translation>空中校磁，必须先关闭仿地!</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="802"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="792"/>
         <source>No authorize control UAV %1</source>
         <translation>无权控制飞机 %1</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="804"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="794"/>
         <source>UAV %1 invalid</source>
         <translation>飞机%1 无效</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="806"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="796"/>
         <source>UAV %1 denied</source>
         <translation>飞机%1 被禁用</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="442"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="432"/>
         <source>Synchronize mission to UAV(%1)</source>
         <translation>同步航线到飞机(%1%)</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="1182"/>
+        <location filename="VGPlantViewerUI/plant/VGPlantManager.cpp" line="1153"/>
         <source>Hold time must between 0 and 5!</source>
         <translation>停留时间必须在0--5之间!</translation>
     </message>
@@ -3466,37 +3472,37 @@
 <context>
     <name>VGVehicle</name>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="372"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="355"/>
         <source>Internal error</source>
         <translation>内部错误</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="375"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="358"/>
         <source>Device respond timeout</source>
         <translation>等待设备回应超时</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="378"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="361"/>
         <source>Request order of mission item error</source>
         <translation>任务点请求序列错误</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="381"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="364"/>
         <source>Request mission item out of range</source>
         <translation>请求范围错误</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="384"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="367"/>
         <source>Item not fit</source>
         <translation>任务点不匹配</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="387"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="370"/>
         <source>Respond of device timeout</source>
         <translation>等待设备回应超时</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="390"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicle.cpp" line="373"/>
         <source>Mission request error</source>
         <translation>任务请求错误</translation>
     </message>
@@ -3514,12 +3520,12 @@
         <translation>设备已连接</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicleManager.cpp" line="268"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicleManager.cpp" line="258"/>
         <source>Download mission (%1%)</source>
         <translation>下载设备航线(%1%)</translation>
     </message>
     <message>
-        <location filename="VGPlantViewerUI/plant/VGVehicleManager.cpp" line="270"/>
+        <location filename="VGPlantViewerUI/plant/VGVehicleManager.cpp" line="260"/>
         <source>Synchronize mission (%1%)</source>
         <translation>同步航线到设备(%1%)</translation>
     </message>
@@ -3620,27 +3626,42 @@
         <translation>语音播报设置</translation>
     </message>
     <message>
-        <location filename="res/qml/VoiceSetting.qml" line="43"/>
+        <location filename="res/qml/VoiceSetting.qml" line="49"/>
+        <source>Voice select:</source>
+        <translation>波音员:</translation>
+    </message>
+    <message>
+        <location filename="res/qml/VoiceSetting.qml" line="68"/>
+        <source>Voice Rate:</source>
+        <translation>语速:</translation>
+    </message>
+    <message>
+        <location filename="res/qml/VoiceSetting.qml" line="88"/>
+        <source>Voice pitch:</source>
+        <translation>语调:</translation>
+    </message>
+    <message>
+        <location filename="res/qml/VoiceSetting.qml" line="103"/>
         <source>Height</source>
         <translation>高度</translation>
     </message>
     <message>
-        <location filename="res/qml/VoiceSetting.qml" line="50"/>
+        <location filename="res/qml/VoiceSetting.qml" line="110"/>
         <source>Speed</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="res/qml/VoiceSetting.qml" line="57"/>
+        <location filename="res/qml/VoiceSetting.qml" line="117"/>
         <source>velocity of flow</source>
         <translation>流速</translation>
     </message>
     <message>
-        <location filename="res/qml/VoiceSetting.qml" line="64"/>
+        <location filename="res/qml/VoiceSetting.qml" line="124"/>
         <source>Satellities</source>
         <translation>星数</translation>
     </message>
     <message>
-        <location filename="res/qml/VoiceSetting.qml" line="71"/>
+        <location filename="res/qml/VoiceSetting.qml" line="131"/>
         <source>Stat text</source>
         <translation>文字事件</translation>
     </message>

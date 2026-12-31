@@ -1,5 +1,4 @@
 ﻿#include "XlsxWriter.h"
-
 #include <QDateTime>
 #include <QDir>
 #include <QTemporaryFile>
@@ -61,38 +60,44 @@ void putU32(QByteArray &buf, quint32 v)
         buf.append(char((v >> (8 * i)) & 0xFF));
 }
 
-QString xmlEscaped(const QString &text)
+QByteArray xmlEscaped(const QString &text)
 {
-    QString out;
-    out.reserve(text.size());
+    QByteArray out;
+    out.reserve(text.toUtf8().size());
     for (int i = 0; i < text.size() && out.size() < 32000; ++i)
     {
-        const QChar c = text.at(i);
-        switch (c.unicode())
+        const auto c = text.at(i).unicode();
+        switch (c)
         {
         case '&':  out += "&amp;";  break;
         case '<':  out += "&lt;";   break;
         case '>':  out += "&gt;";   break;
         case '"':  out += "&quot;"; break;
         default:
-            if (c.unicode() < 0x20 && c != QLatin1Char('\t')
-                && c != QLatin1Char('\n') && c != QLatin1Char('\r'))
-                break;                       // 控制字符会让 Excel 报文件损坏
-            out += c;
+            if (c < 0x20 && c != '\t' && c != '\n' && c != '\r')/// 控制字符会让 Excel 报文件损坏
+                break;
+            else if (c < 0x80)
+                out.append((char)c);
+            else
+                out += QString(c).toUtf8();
             break;
         }
     }
     return out;
 }
 
-QString columnName(int index)
+QByteArray cellName(uint32_t row, uint32_t col)
 {
-    QString name;
-    while (index >= 0)
+    QByteArray name;
+    for (;;)
     {
-        name.prepend(QChar('A' + index % 26));
-        index = index / 26 - 1;
+        name.prepend('A' + col % 26);
+        if (col < 26)
+            break;
+
+        col = col / 26 - 1;///计数0开始
     }
+    name += QByteArray::number(row);
     return name;
 }
 
@@ -240,7 +245,6 @@ bool XlsxWriter::startSheet()
     return true;
 }
 
-
 bool XlsxWriter::nextSheet()
 {
     if (m_failed || !m_file.isOpen())
@@ -276,8 +280,7 @@ bool XlsxWriter::appendRow(const QVariantList &cells)
     for (int c = 0; c < cells.size(); ++c)
     {
         const QVariant &v = cells.at(c);
-        const QByteArray ref = (columnName(c) + QString::number(rowIndex)).toUtf8();
-
+        const QByteArray ref = cellName(rowIndex, c);
         switch (v.type())
         {
         case QVariant::Double:
@@ -297,9 +300,13 @@ bool XlsxWriter::appendRow(const QVariantList &cells)
             rowXml += "<c r=\"" + ref + "\"><v>"
                       + QByteArray::number(v.toULongLong()) + "</v></c>\n";
             break;
+        case QVariant::DateTime:
+            rowXml += "<c r=\"" + ref + "\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"
+                      + v.toDateTime().toString("yyyy-MM-dd HH:mm:ss.zzz").toUtf8() + "</t></is></c>\n";
+            break;
         default:
             rowXml += "<c r=\"" + ref + "\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"
-                      + xmlEscaped(v.toString()).toUtf8() + "</t></is></c>\n";
+                      + xmlEscaped(v.toString()) + "</t></is></c>\n";
             break;
         }
     }
@@ -443,7 +450,7 @@ bool XlsxWriter::writeMetaParts()
         "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" "
         "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets>";
     for (int i = 0; i < m_sheets.size(); ++i)
-        workbook += "<sheet name=\"" + xmlEscaped(m_sheets.at(i).name).toUtf8()
+        workbook += "<sheet name=\"" + xmlEscaped(m_sheets.at(i).name)
                     + "\" sheetId=\"" + QByteArray::number(i + 1)
                     + "\" r:id=\"rId" + QByteArray::number(i + 1) + "\"/>";
     workbook += "</sheets></workbook>";
